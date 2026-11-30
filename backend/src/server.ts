@@ -1,9 +1,10 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import rootRouter from './api/routes';
 import { errorHandler } from './middlewares/error.middleware';
-import './config/env.config';
+import { config } from './config/env.config';
 import { startCronJobs } from './api/shared/cron.service';
 import { logger } from './config/logger.config';
 import { pinoHttp } from 'pino-http';
@@ -13,8 +14,9 @@ const app = express();
 app.use(pinoHttp({ logger }));
 
 app.use(express.json());
+app.use(cookieParser());
 
-const PORT = process.env.PORT || 3000;
+const PORT = config.port;
 
 // enabling cross origin resources in helmet
 // so the frontend can show files originating from the backend
@@ -26,7 +28,7 @@ app.use(
 
 app.use(
   cors({
-    origin: 'http://localhost:5000',
+    origin: config.corsOrigin,
     credentials: true,
   }),
 );

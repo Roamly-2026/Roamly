@@ -172,15 +172,30 @@ export const changePassword = async (
   }
 
   const hashedPassword = await hashPassword(newPassword);
+  const now = new Date();
 
-  await prisma.users.update({
-    where: {
-      user_id: user.user_id,
-    },
-    data: {
-      password: hashedPassword,
-    },
-  });
+  await prisma.$transaction([
+    prisma.users.update({
+      where: {
+        user_id: user.user_id,
+      },
+      data: {
+        password: hashedPassword,
+      },
+    }),
+    // Revoke active sessions when password changes (no grace period)
+    prisma.refreshToken.updateMany({
+      where: {
+        userId: user.user_id,
+        revoked: false,
+      },
+      data: {
+        revoked: true,
+        revokedAt: now,
+        replacedByTokenId: null,
+      },
+    }),
+  ]);
 };
 
 export const uploadProfilePicture = async (
