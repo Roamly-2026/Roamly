@@ -1,45 +1,97 @@
 // frontend/app/composables/useAuth.ts
-import { useCookie, useState, computed } from '#imports';
-import { useQueryCache } from '@pinia/colada';
-import type { UserOutDto } from '~/types/user.type';
+import { useCookie, useNuxtApp } from '#imports';
+import { storeToRefs } from 'pinia';
 import { authService } from '~/services/authService';
+import { useAuthStore } from '~/stores/auth.store';
 import type { LoginFormState } from '~/utils/schemas/login.schema';
 
+interface FetchPluginProvide {
+  $refreshSession?: () => Promise<string | null>;
+  $markSessionActive?: () => void;
+  $clearSessionState?: () => void;
+  $broadcastLogout?: () => void;
+}
+
+let isLoggingOut = false;
+
 /**
- * Manages user authentication state, session persistence via cookies, and query cache cleanup.
+ * Manages user authentication state via Pinia auth store, session persistence indicator cookie,
+ * silent refresh restoration, and query cache cleanup.
  */
 export const useAuth = () => {
-  const token = useCookie<string | null>('auth_token', {/* ... */});
-  const queryCache = useQueryCache();
+  const nuxtApp = useNuxtApp() as ReturnType<typeof useNuxtApp> & FetchPluginProvide;
+  const authStore = useAuthStore();
+  const { accessToken, user, isAuthenticated, isInitialized } = storeToRefs(authStore);
 
-  // Purges Pinia Colada query cache
-  const clearAppDataAndCache = () => {
-    queryCache.cancelQueries();
-    // inactive entries are left over from the previous session: remove them so they can't be read
-    for (const entry of queryCache.getEntries({ active: false })) {
-      queryCache.remove(entry);
-    }
-    // Mark stale only, never refetch here: a refetch without a valid token gets a 401, whose
-    // handler calls logout() -> this function again, looping forever (and wiping a fresh login token)
-    queryCache.invalidateQueries(undefined, false);
-  };
-
-  // SSR-friendly global state for the authenticated user's profile
-  const user = useState<UserOutDto | null>('user_profile', () => null);
-  const isAuthenticated = computed(() => !!token.value);
+  const hasSessionCookie = useCookie<string | null>('roamly_has_session', {
+    path: '/',
+    maxAge: 60 * 60 * 24 * 7,
+    sameSite: 'lax',
+  });
 
   const login = async (credentials: LoginFormState) => {
     const response = await authService.login(credentials);
-    clearAppDataAndCache();
-    token.value = response.token;
+    nuxtApp.$clearSessionState?.();
+    authStore.setAccessToken(response.accessToken);
+    authStore.markInitialized();
+    nuxtApp.$markSessionActive?.();
     return response;
   };
 
   const logout = () => {
-    clearAppDataAndCache();
-    token.value = null;
-    user.value = null;
+    if (isLoggingOut) {
+      return;
+    }
+
+    isLoggingOut = true;
+    const hadSession = !!authStore.accessToken || !!hasSessionCookie.value;
+
+    // Clear client state synchronously so immediate router.push('/login') passes guest middleware
+    nuxtApp.$clearSessionState?.();
+    nuxtApp.$broadcastLogout?.();
+
+    if (hadSession) {
+      void authService
+        .logout()
+        .catch(() => {
+          // Ignore network/token errors during logout; local state is already cleared
+        })
+        .finally(() => {
+          isLoggingOut = false;
+        });
+    } else {
+      isLoggingOut = false;
+    }
   };
 
-  return { token, user, isAuthenticated, login, logout };
+  const ensureSession = async (): Promise<boolean> => {
+    if (authStore.accessToken) {
+      authStore.markInitialized();
+      return true;
+    }
+
+    if (isInitialized.value) {
+      return false;
+    }
+
+    if (!hasSessionCookie.value) {
+      authStore.markInitialized();
+      return false;
+    }
+
+    await nuxtApp.$refreshSession?.();
+    authStore.markInitialized();
+    return !!authStore.accessToken;
+  };
+
+  return {
+    token: accessToken,
+    accessToken,
+    user,
+    isAuthenticated,
+    isInitialized,
+    login,
+    logout,
+    ensureSession,
+  };
 };
