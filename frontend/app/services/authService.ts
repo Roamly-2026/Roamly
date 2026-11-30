@@ -5,9 +5,23 @@ import type { LoginFormState } from '../utils/schemas/login.schema';
 export const authService = {
   login(credentials: LoginFormState) {
     const api = useApi();
-    return api<{ token: string; message: string }>('/auth/login', {
+    return api<{ accessToken: string; message: string }>('/auth/login', {
       method: 'POST',
       body: credentials,
+    });
+  },
+
+  refresh() {
+    const api = useApi();
+    return api<{ status: string; accessToken: string }>('/auth/refresh', {
+      method: 'POST',
+    });
+  },
+
+  logout() {
+    const api = useApi();
+    return api<{ status: string; message: string }>('/auth/logout', {
+      method: 'POST',
     });
   },
 
