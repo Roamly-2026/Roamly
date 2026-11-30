@@ -5,12 +5,21 @@ import {
   BadRequestError,
   ConflictError,
   EmailDeliveryError,
+  ForbiddenError,
   NotFoundError,
   UnauthorizedError,
 } from '../../utils/ServerError';
 import * as sendMail from '../shared/email.service';
 import crypto from 'crypto';
 import { logger } from '../../config/logger.config';
+import { config } from '../../config/env.config';
+import { generateAccessToken, generateRefreshToken, hashRefreshToken } from '../../utils/jwt.utils';
+
+export interface SessionTokensResult {
+  accessToken: string;
+  rawRefreshToken: string | null;
+  expiresAt: Date | null;
+}
 
 // 6 characters long code
 const generateOtp = (): string => crypto.randomInt(100000, 1000000).toString();
@@ -170,6 +179,167 @@ export const loginUser = async (email: string, password: string): Promise<users>
   return user;
 };
 
+export const issueSessionTokens = async (user: users): Promise<SessionTokensResult> => {
+  const { rawToken, tokenHash, expiresAt } = generateRefreshToken();
+  const familyId = crypto.randomUUID();
+
+  await prisma.refreshToken.create({
+    data: {
+      token: tokenHash,
+      userId: user.user_id,
+      familyId,
+      expiresAt,
+    },
+  });
+
+  const accessToken = generateAccessToken({ uuid: user.uuid });
+
+  return {
+    accessToken,
+    rawRefreshToken: rawToken,
+    expiresAt,
+  };
+};
+
+export const refreshAuthSession = async (rawToken: string): Promise<SessionTokensResult> => {
+  const tokenHash = hashRefreshToken(rawToken);
+  const record = await prisma.refreshToken.findUnique({
+    where: { token: tokenHash },
+    include: { user: true },
+  });
+
+  if (!record) {
+    throw new UnauthorizedError('Invalid refresh token!');
+  }
+
+  const now = new Date();
+
+  if (record.revoked) {
+    const withinGracePeriod =
+      record.replacedByTokenId !== null &&
+      record.revokedAt !== null &&
+      now.getTime() - record.revokedAt.getTime() <= config.jwt.refreshGracePeriodMs;
+
+    if (withinGracePeriod) {
+      const activeFamilyToken = await prisma.refreshToken.findFirst({
+        where: {
+          familyId: record.familyId,
+          revoked: false,
+          expiresAt: { gt: now },
+        },
+      });
+
+      if (activeFamilyToken) {
+        // Concurrent multi-tab refresh within grace period: issue access token without overwriting cookie
+        return {
+          accessToken: generateAccessToken({ uuid: record.user.uuid }),
+          rawRefreshToken: null,
+          expiresAt: null,
+        };
+      }
+    }
+
+    // Reuse detected outside grace period or after explicit revocation: revoke entire token family
+    await prisma.refreshToken.updateMany({
+      where: {
+        familyId: record.familyId,
+        revoked: false,
+      },
+      data: {
+        revoked: true,
+        revokedAt: now,
+        replacedByTokenId: null,
+      },
+    });
+
+    throw new ForbiddenError('Refresh token has been revoked!');
+  }
+
+  if (record.expiresAt < now) {
+    throw new UnauthorizedError('Refresh token has expired!');
+  }
+
+  const {
+    rawToken: newRawToken,
+    tokenHash: newTokenHash,
+    expiresAt: newExpiresAt,
+  } = generateRefreshToken();
+
+  const rotated = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const newRecord = await tx.refreshToken.create({
+      data: {
+        token: newTokenHash,
+        userId: record.userId,
+        familyId: record.familyId,
+        expiresAt: newExpiresAt,
+      },
+    });
+
+    const updatedOld = await tx.refreshToken.updateMany({
+      where: {
+        id: record.id,
+        revoked: false,
+      },
+      data: {
+        revoked: true,
+        revokedAt: now,
+        replacedByTokenId: newRecord.id,
+      },
+    });
+
+    if (updatedOld.count === 0) {
+      // Another request won the exact sub-millisecond race: clean up the unused child token
+      await tx.refreshToken.delete({ where: { id: newRecord.id } });
+      return false;
+    }
+
+    return true;
+  });
+
+  if (!rotated) {
+    return {
+      accessToken: generateAccessToken({ uuid: record.user.uuid }),
+      rawRefreshToken: null,
+      expiresAt: null,
+    };
+  }
+
+  return {
+    accessToken: generateAccessToken({ uuid: record.user.uuid }),
+    rawRefreshToken: newRawToken,
+    expiresAt: newExpiresAt,
+  };
+};
+
+export const revokeRefreshToken = async (rawToken?: string): Promise<void> => {
+  if (!rawToken) {
+    return;
+  }
+
+  const tokenHash = hashRefreshToken(rawToken);
+  const record = await prisma.refreshToken.findUnique({
+    where: { token: tokenHash },
+    select: { familyId: true },
+  });
+
+  if (!record) {
+    return;
+  }
+
+  const now = new Date();
+  await prisma.refreshToken.updateMany({
+    where: {
+      familyId: record.familyId,
+      revoked: false,
+    },
+    data: {
+      revoked: true,
+      revokedAt: now,
+      replacedByTokenId: null,
+    },
+  });
+};
+
 export const requestForgottenPasswordReset = async (email: string): Promise<void> => {
   const user = await prisma.users.findUnique({
     where: {
@@ -234,14 +404,27 @@ export const resetForgottenPassword = async (
   }
 
   const hashedNewPassword = await hashPassword(newPassword);
+  const now = new Date();
 
   await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-    await tx.users.update({
+    const updatedUser = await tx.users.update({
       where: {
         email,
       },
       data: {
         password: hashedNewPassword,
+      },
+    });
+
+    await tx.refreshToken.updateMany({
+      where: {
+        userId: updatedUser.user_id,
+        revoked: false,
+      },
+      data: {
+        revoked: true,
+        revokedAt: now,
+        replacedByTokenId: null,
       },
     });
 

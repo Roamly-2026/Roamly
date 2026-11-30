@@ -43,3 +43,8 @@ export const emailPasswordBodySchema = z.object({
   email: emailSchema,
   newPassword: newPasswordSchema,
 });
+
+export const refreshTokenValueSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-f0-9]{64}$/i, 'Invalid refresh token format!');

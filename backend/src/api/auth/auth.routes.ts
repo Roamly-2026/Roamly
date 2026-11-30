@@ -2,7 +2,7 @@ import { Router } from 'express';
 import authController from './auth.controller';
 import { validateData } from '../../middlewares/validate.middleware';
 import * as zodSchemas from './auth.validation';
-import { createOtpLimiter } from '../../middlewares/rateLimiter.middleware';
+import { createOtpLimiter, refreshLimiter } from '../../middlewares/rateLimiter.middleware';
 
 const router = Router();
 
@@ -25,6 +25,8 @@ router.post(
 );
 
 router.post('/login', validateData(zodSchemas.loginSchema, 'body'), authController.loginUser);
+router.post('/refresh', refreshLimiter, authController.refreshToken);
+router.post('/logout', authController.logoutUser);
 
 router.post(
   '/forgot-password',

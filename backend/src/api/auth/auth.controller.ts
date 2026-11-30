@@ -1,8 +1,13 @@
 import { Request, Response } from 'express';
 import * as authService from './auth.service';
-import { generateToken } from '../../utils/jwt.utils';
+import {
+  clearRefreshTokenCookie,
+  REFRESH_TOKEN_COOKIE_NAME,
+  setRefreshTokenCookie,
+} from '../../utils/jwt.utils';
+import { refreshTokenValueSchema } from './auth.validation';
 import { BaseController } from '../../utils/BaseController';
-import { UnauthorizedError } from '../../utils/ServerError';
+import { ForbiddenError, UnauthorizedError } from '../../utils/ServerError';
 
 class AuthController extends BaseController {
   public registerUser = this.handleAsync(async (req: Request, res: Response): Promise<void> => {
@@ -48,16 +53,64 @@ class AuthController extends BaseController {
     const validLogin = await authService.loginUser(email, password);
 
     if (validLogin) {
-      const token = generateToken({ uuid: validLogin.uuid });
+      const session = await authService.issueSessionTokens(validLogin);
+
+      if (session.rawRefreshToken && session.expiresAt) {
+        setRefreshTokenCookie(res, session.rawRefreshToken, session.expiresAt);
+      }
 
       res.status(200).json({
         status: 'success',
         message: `Logged in succesfully as: ${validLogin.username}!`,
-        token: token,
+        accessToken: session.accessToken,
       });
     } else {
       throw new UnauthorizedError('Incorrect email or password!');
     }
+  });
+
+  public refreshToken = this.handleAsync(async (req: Request, res: Response): Promise<void> => {
+    const rawCookie: unknown = req.cookies?.[REFRESH_TOKEN_COOKIE_NAME];
+    const parsedCookie = refreshTokenValueSchema.safeParse(rawCookie);
+
+    if (!parsedCookie.success) {
+      clearRefreshTokenCookie(res);
+      throw new UnauthorizedError('Missing or invalid refresh token!');
+    }
+
+    try {
+      const session = await authService.refreshAuthSession(parsedCookie.data);
+
+      if (session.rawRefreshToken && session.expiresAt) {
+        setRefreshTokenCookie(res, session.rawRefreshToken, session.expiresAt);
+      }
+
+      res.status(200).json({
+        status: 'success',
+        accessToken: session.accessToken,
+      });
+    } catch (error: unknown) {
+      if (error instanceof UnauthorizedError || error instanceof ForbiddenError) {
+        clearRefreshTokenCookie(res);
+      }
+      throw error;
+    }
+  });
+
+  public logoutUser = this.handleAsync(async (req: Request, res: Response): Promise<void> => {
+    const rawCookie: unknown = req.cookies?.[REFRESH_TOKEN_COOKIE_NAME];
+    const parsedCookie = refreshTokenValueSchema.safeParse(rawCookie);
+
+    if (parsedCookie.success) {
+      await authService.revokeRefreshToken(parsedCookie.data);
+    }
+
+    clearRefreshTokenCookie(res);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Logged out successfully!',
+    });
   });
 
   public requestForgottenPasswordReset = this.handleAsync(
