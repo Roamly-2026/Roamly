@@ -70,6 +70,7 @@ export const LAYOUT_CONFIG = {
   authWrapper: `w-[92vw] sm:w-[28rem] max-w-[28rem] shrink-0 ${SPACING_TOKENS.mx.auto} flex flex-col ${SPACING_TOKENS.responsive.gridGap}`,
   mobileAuthWrapper: `w-[92vw] max-w-[28rem] shrink-0 ${SPACING_TOKENS.mx.auto} flex flex-col ${SPACING_TOKENS.gap.lg}`,
   formWrapper: `w-full max-w-full min-w-0 flex flex-col ${SPACING_TOKENS.responsive.listGap}`,
+  formLinkRight: 'flex justify-end',
   formActions: `flex items-center justify-between ${SPACING_TOKENS.mt.md} ${SPACING_TOKENS.pt.lg} ${SPACING_TOKENS.mb.xs} ${SPACING_TOKENS.px.xs}`,
 
   // ------------------- GROUPS, MEMBERS & LIST CARDS -------------------

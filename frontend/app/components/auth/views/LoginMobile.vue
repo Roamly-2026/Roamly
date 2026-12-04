@@ -32,6 +32,15 @@
           :ui="{ base: SPACING_TOKENS.pxImportant.md }"
         />
 
+        <div :class="LAYOUT_CONFIG.formLinkRight">
+          <BaseButton
+            :to="{ path: '/forgot-password', query: form.email ? { email: form.email } : {} }"
+            :label="UI_TEXT.auth.forgotPasswordPrompt"
+            variant="link"
+            :class="TYPOGRAPHY_CONFIG.authResendBtn"
+          />
+        </div>
+
         <div v-if="error" :class="TYPOGRAPHY_CONFIG.formStatusError">
           {{ getErrorMessage(error) }}
         </div>
