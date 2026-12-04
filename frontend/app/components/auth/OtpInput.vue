@@ -8,6 +8,7 @@
       v-model="otpCells[i]"
       type="text"
       inputmode="numeric"
+      autocomplete="one-time-code"
       maxlength="1"
       :class="[
         OTP_INPUT_CONFIG[variant],
