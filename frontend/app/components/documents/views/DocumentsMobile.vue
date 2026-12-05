@@ -136,7 +136,7 @@
                   </div>
                 </div>
 
-                <div :class="LAYOUT_CONFIG.documentCardImage" class="h-40!">
+                <div :class="LAYOUT_CONFIG.documentCardImage">
                   <UIcon
                     :name="getFileIcon(doc.mime_type, doc.file_name)"
                     class="w-12 h-12 text-content-muted/50"
@@ -350,7 +350,7 @@
                   <p :class="TYPOGRAPHY_CONFIG.documentHeaderTitle">{{ doc.file_name }}</p>
                 </div>
 
-                <div :class="LAYOUT_CONFIG.documentCardImage" class="h-32!">
+                <div :class="LAYOUT_CONFIG.documentCardImage">
                   <UIcon name="i-heroicons-document-text" class="w-12 h-12 text-content-muted/50" />
                   <div :class="`absolute bottom-2 ${SPACING_TOKENS.px.md} w-full flex justify-end`">
                     <BaseButton

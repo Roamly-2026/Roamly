@@ -3,22 +3,24 @@
   <div :class="LAYOUT_CONFIG.pageWrapper">
     <h1 :class="TYPOGRAPHY_CONFIG.pageTitle">{{ UI_TEXT.groups.heading }}</h1>
 
-    <div :class="LAYOUT_CONFIG.actionGroup">
+    <div :class="LAYOUT_CONFIG.flexBetween">
       <div :class="LAYOUT_CONFIG.headerSearchWrapper">
-        <BaseSearchInput v-model="searchQuery" :placeholder="UI_TEXT.events.searchPlaceholder" />
+        <BaseSearchInput v-model="searchQuery" :placeholder="UI_TEXT.groups.searchGroups" />
       </div>
-      <BaseButton
-        icon="i-heroicons-plus"
-        variant="glassIconButton"
-        :tooltip="UI_TEXT.tooltips.createGroup"
-        @click="groupsStore.openCreateModal()"
-      />
-      <BaseButton
-        icon="i-heroicons-envelope"
-        variant="glassIconButton"
-        to="/groups/invites"
-        :tooltip="UI_TEXT.tooltips.viewInvites"
-      />
+      <div :class="LAYOUT_CONFIG.actionGroup">
+        <BaseButton
+          icon="i-heroicons-plus"
+          variant="glassIconButton"
+          :tooltip="UI_TEXT.tooltips.createGroup"
+          @click="groupsStore.openCreateModal()"
+        />
+        <BaseButton
+          icon="i-heroicons-envelope"
+          variant="glassIconButton"
+          to="/groups/invites"
+          :tooltip="UI_TEXT.tooltips.viewInvites"
+        />
+      </div>
     </div>
 
     <ClientOnly>

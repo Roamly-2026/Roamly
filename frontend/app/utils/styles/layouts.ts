@@ -22,7 +22,7 @@ export const LAYOUT_CONFIG = {
   headerDropdownTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.sm}`,
 
   // Mobile Shared Page & Toolbar Layouts
-  mobilePageWrapper: `flex flex-col flex-1 ${SPACING_TOKENS.gap.md} w-full ${SPACING_TOKENS.p.md} pb-20`,
+  mobilePageWrapper: `flex flex-col flex-1 ${SPACING_TOKENS.gap.md} w-full ${SPACING_TOKENS.py.md} sm:${SPACING_TOKENS.px.md} pb-20`,
   mobileMainWrapper: `${SPACING_TOKENS.p.sm} flex flex-col ${SPACING_TOKENS.gap.md}`,
   mobileContentWrapper: `${GLASS_TOKENS.medium} ${RADIUS_TOKENS.md} ${BORDER_TOKENS.ringSubtle} ${SHADOW_TOKENS.lg} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.mt.md} flex-1 flex flex-col ${SPACING_TOKENS.gap.sm}`,
   mobileTopActions: `flex items-center justify-between w-full ${SPACING_TOKENS.px.sm} ${SPACING_TOKENS.mb.sm}`,
@@ -40,6 +40,8 @@ export const LAYOUT_CONFIG = {
   rightButtonWrapper: `${SPACING_TOKENS.mt.md} flex justify-start w-full`,
   divider: `${SPACING_TOKENS.my.xs} ${BORDER_TOKENS.dividerTop} w-full`,
   flexBetween: 'flex justify-between items-center w-full',
+  // Title + action: stacked on phones, side by side from sm
+  sectionHeaderWithAction: `flex flex-col sm:flex-row sm:justify-between sm:items-center w-full ${SPACING_TOKENS.gap.md}`,
   cardCornerLeft: `absolute top-4 left-4 ${Z_INDEX_TOKENS.base}`,
   cardCornerRight: `absolute top-4 right-4 ${Z_INDEX_TOKENS.base}`,
   infiniteScrollTrigger: `${SIZE_TOKENS.controlHeight.md} w-full flex items-center justify-center`,
@@ -77,6 +79,8 @@ export const LAYOUT_CONFIG = {
 
   // ------------------- GROUPS, MEMBERS & LIST CARDS -------------------
   cardGrid: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${SPACING_TOKENS.responsive.gridGap} w-full`,
+  // Member cards: as many columns as fit at >=19rem, so usernames don't get cut at 1024px
+  memberGrid: `grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] ${SPACING_TOKENS.responsive.gridGap} w-full`,
   cardContent: `flex flex-col ${SPACING_TOKENS.gap.lg} w-full ${SPACING_TOKENS.pt.sm}`,
   cardFooter: `flex items-end justify-between w-full ${SPACING_TOKENS.pt.md} ${BORDER_TOKENS.dividerTop} ${TEXT_SIZES.xs} ${COLOR_TOKENS.text.primaryMuted}`,
 
@@ -104,7 +108,7 @@ export const LAYOUT_CONFIG = {
   documentGrid: `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 ${SPACING_TOKENS.responsive.gridGap} w-full ${SPACING_TOKENS.mt.md}`,
   documentCardHeader: `absolute top-0 left-0 w-full ${SPACING_TOKENS.p.md} flex justify-between items-start ${Z_INDEX_TOKENS.base} bg-linear-to-b from-black/50 to-transparent ${COLOR_TOKENS.text.onMedia}`,
   documentCardImage:
-    'w-full h-40 bg-surface-card-hover/30 flex flex-col items-center justify-center relative overflow-hidden',
+    'w-full h-32 sm:h-40 bg-surface-card-hover/30 flex flex-col items-center justify-center relative overflow-hidden',
   documentCardMeta: `${SPACING_TOKENS.p.md} flex flex-col ${SPACING_TOKENS.gap.xs} ${TEXT_SIZES.xs} ${COLOR_TOKENS.text.primarySoft}`,
   documentCardBottomActions: `absolute bottom-2 ${SPACING_TOKENS.px.md} w-full flex justify-between`,
   documentCardBottomActionEnd: `absolute bottom-2 ${SPACING_TOKENS.px.md} w-full flex justify-end`,
