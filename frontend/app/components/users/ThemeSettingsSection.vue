@@ -85,8 +85,8 @@
       <!-- BACKGROUND IMAGE SELECTOR -->
       <BaseCard>
         <div :class="['flex flex-col', SPACING_TOKENS.gap.md]">
-          <div :class="LAYOUT_CONFIG.flexBetween">
-            <div>
+          <div :class="LAYOUT_CONFIG.sectionHeaderWithAction">
+            <div class="min-w-0">
               <h3 :class="TYPOGRAPHY_CONFIG.cardTitle">
                 {{ UI_TEXT.appearance.backgroundTitle }}
               </h3>
@@ -95,7 +95,7 @@
               </p>
             </div>
 
-            <div>
+            <div class="shrink-0">
               <input
                 ref="fileInputRef"
                 type="file"

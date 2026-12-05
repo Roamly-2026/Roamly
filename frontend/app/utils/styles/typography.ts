@@ -41,7 +41,8 @@ export const TYPOGRAPHY_CONFIG = {
 
   cardTitle: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.primary} truncate block w-full`,
   cardTitleSm: `${TEXT_SIZES.sm} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} truncate`,
-  cardTitleCenter: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} text-center ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.primary} w-full`,
+  // px-8 keeps centered titles clear of the absolute corner buttons (leave/delete)
+  cardTitleCenter: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} text-center ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.primary} w-full ${SPACING_TOKENS.px.xl} break-words`,
   cardTitleInverseCenter: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} text-center ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.inverse} w-full`,
   documentHeaderTitle: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.sm} ${SPACING_TOKENS.pr.sm} truncate`,
 
@@ -102,6 +103,8 @@ export const TYPOGRAPHY_CONFIG = {
   // ------------------- PROFILE TEXTS -------------------
   profileLabel: `w-28 ${FONT_WEIGHTS.medium} ${COLOR_TOKENS.text.primaryMuted} shrink-0`,
   profileValue: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.lg} ${COLOR_TOKENS.text.primary} truncate`,
+  // Long values (email) wrap instead of being cut off on phones
+  profileValueWrap: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.lg} ${COLOR_TOKENS.text.primary} break-all min-w-0`,
   profileValueLg: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.xl} ${COLOR_TOKENS.text.primary} ${TEXT_LEADING.none}`,
 
   // ------------------- MODAL TEXTS & FORMS -------------------

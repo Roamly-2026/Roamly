@@ -73,7 +73,7 @@
             <div :class="LAYOUT_CONFIG.profileDetailRow">
               <p :class="TYPOGRAPHY_CONFIG.profileLabel">{{ UI_TEXT.auth.emailLabel }}</p>
               <div :class="[LAYOUT_CONFIG.actionGroup, LAYOUT_CONFIG.flex1MinW0]">
-                <p :class="TYPOGRAPHY_CONFIG.profileValue">{{ currentUser.email }}</p>
+                <p :class="TYPOGRAPHY_CONFIG.profileValueWrap">{{ currentUser.email }}</p>
                 <BaseButton
                   icon="i-heroicons-pencil"
                   variant="ghostDangerIconButton"
