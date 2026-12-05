@@ -24,14 +24,15 @@
                       : currentGroupDetails?.name || UI_TEXT.documents.selectGroup
                   }}
                 </ClientOnly>
+                <UIcon
+                  name="i-heroicons-chevron-down"
+                  :class="[
+                    TYPOGRAPHY_CONFIG.iconDropdownChevron,
+                    TYPOGRAPHY_CONFIG.inlineTitleChevron,
+                    isGroupDropdownOpen ? 'rotate-180' : '',
+                  ]"
+                />
               </h1>
-              <UIcon
-                name="i-heroicons-chevron-down"
-                :class="[
-                  TYPOGRAPHY_CONFIG.iconDropdownChevron,
-                  isGroupDropdownOpen ? 'rotate-180' : '',
-                ]"
-              />
             </div>
             <p :class="TYPOGRAPHY_CONFIG.pageSubtitle">
               {{ UI_TEXT.documents.groupDocuments }}
@@ -563,7 +564,7 @@ const getMemberDocUser = (doc: PrivateDocumentMetadata): FileUserDto | null => {
   return doc.creator || doc.owner || null;
 };
 
-const viewMode = useLocalStorage<ViewMode>('roamly_files_view_mode', 'grid');
+const viewMode = useLocalStorage<ViewMode>('roamly_documents_view_mode', 'grid');
 
 // the list rows only emit open, the documents are opened in a new tab like in the grid view
 const openInNewTab = (file: GroupFile | PrivateDocumentMetadata) => {

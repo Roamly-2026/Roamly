@@ -93,7 +93,7 @@
         </div>
 
         <div v-else :class="[TYPOGRAPHY_CONFIG.captionMuted, 'text-center', SPACING_TOKENS.py.md]">
-          {{ UI_TEXT.documents.noMatchingDocuments }}
+          {{ UI_TEXT.files.noMatchingTags }}
         </div>
       </div>
     </template>

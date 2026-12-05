@@ -597,7 +597,7 @@ const getMemberDocUser = (doc: PrivateDocumentMetadata): FileUserDto | null => {
   return doc.creator || doc.owner || null;
 };
 
-const viewMode = useLocalStorage<ViewMode>('roamly_files_view_mode', 'grid');
+const viewMode = useLocalStorage<ViewMode>('roamly_documents_view_mode', 'grid');
 
 // the list rows only emit open, the documents are opened in a new tab like in the grid view
 const openInNewTab = (file: GroupFile | PrivateDocumentMetadata) => {
