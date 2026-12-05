@@ -26,4 +26,20 @@ export const authService = {
       body: { email },
     });
   },
+
+  forgotPassword(email: string) {
+    const api = useApi();
+    return api<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: { email },
+    });
+  },
+
+  resetPassword(email: string, otp: string, newPassword: string) {
+    const api = useApi();
+    return api<{ message: string }>('/auth/reset-password', {
+      method: 'POST',
+      body: { email, otp, newPassword },
+    });
+  },
 };
