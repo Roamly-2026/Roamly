@@ -63,7 +63,9 @@
         {{ UI_TEXT.documents.groupDocumentsHeading }}
       </div>
 
-      <div :class="LAYOUT_CONFIG.mobileToolbar">
+      <!-- TOOLBAR: tag filter + search + view + upload -->
+      <div :class="[LAYOUT_CONFIG.mobileToolbar, SPACING_TOKENS.mb.md]">
+        <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" compact />
         <BaseSearchInput v-model="searchQuery" :placeholder="UI_TEXT.documents.search" />
 
         <ViewSwitcher v-model="viewMode" />
@@ -75,11 +77,6 @@
           :tooltip="UI_TEXT.documents.uploadTitle"
           @click="emit('upload')"
         />
-      </div>
-
-      <!-- MULTI-TAG FILTER WITH AUTOCOMPLETE -->
-      <div :class="[LAYOUT_CONFIG.fullWidth, SPACING_TOKENS.mb.md]">
-        <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" />
       </div>
 
       <div>
@@ -110,7 +107,7 @@
             />
 
             <!-- GRID VIEW -->
-            <div v-else :class="`flex flex-col ${SPACING_TOKENS.gap.md} w-full`">
+            <div v-else :class="`grid grid-cols-1 sm:grid-cols-2 ${SPACING_TOKENS.gap.md} w-full`">
               <BaseCard
                 v-for="doc in section.items"
                 :key="`${section.key}-${doc.file_id}`"
@@ -342,7 +339,7 @@
             />
 
             <!-- GRID VIEW -->
-            <div v-else :class="`flex flex-col ${SPACING_TOKENS.gap.md} w-full`">
+            <div v-else :class="`grid grid-cols-1 sm:grid-cols-2 ${SPACING_TOKENS.gap.md} w-full`">
               <BaseCard
                 v-for="doc in filteredMemberDocuments(type.value)"
                 :key="doc.file_id"

@@ -35,9 +35,9 @@ export const TEXT_LEADING = {
 // 2. PREDEFINED SEMANTIC TYPOGRAPHY CLASSES
 export const TYPOGRAPHY_CONFIG = {
   // ------------------- GLOBAL TEXTS -------------------
-  pageTitle: `${TEXT_SIZES['3xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.inverse} ${TEXT_TRACKING.wide} text-center`,
+  pageTitle: `${TEXT_SIZES['3xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.inverse} ${TEXT_TRACKING.wide} text-center min-w-0 break-words line-clamp-2`,
   pageSubtitle: `${TEXT_SIZES.sm} ${OPACITY_TOKENS.soft} capitalize ${COLOR_TOKENS.text.inverse} ${FONT_WEIGHTS.semibold} ${SPACING_TOKENS.mt.xs}`,
-  sectionTitleTransparent: `${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.inverse} ${TEXT_TRACKING.wide} text-center flex-1 truncate`,
+  sectionTitleTransparent: `${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.inverse} ${TEXT_TRACKING.wide} text-center flex-1 min-w-0 break-words line-clamp-2`,
 
   cardTitle: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.primary} truncate block w-full`,
   cardTitleSm: `${TEXT_SIZES.sm} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} truncate`,

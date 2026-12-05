@@ -37,7 +37,7 @@ import { useGroupPermission } from '~/composables/useGroupPermission';
 
 const props = defineProps<{
   groupUuid?: string;
-  activeTab: 'members' | 'events' | 'media' | 'documents';
+  activeTab: 'members' | 'events' | 'map' | 'media' | 'documents';
   isMobile?: boolean;
 }>();
 

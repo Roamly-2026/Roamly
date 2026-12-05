@@ -124,6 +124,8 @@ export const SIZE_TOKENS = {
 
 export const Z_INDEX_TOKENS = {
   base: 'z-10',
+  // Page-level popovers: above cards (z-10), below the sticky header and modals
+  popover: 'z-40',
   header: 'z-50',
   overlay: 'z-[100]',
   modal: 'z-[101]',
