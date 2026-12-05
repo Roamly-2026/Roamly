@@ -34,7 +34,7 @@
 
       <!-- COLOR PALETTE SELECTOR -->
       <BaseCard>
-        <div :class="['flex flex-col', SPACING_TOKENS.gap.md]">
+        <div :class="['@container flex flex-col', SPACING_TOKENS.gap.md]">
           <div>
             <h3 :class="TYPOGRAPHY_CONFIG.cardTitle">{{ UI_TEXT.appearance.paletteTitle }}</h3>
             <p :class="TYPOGRAPHY_CONFIG.bodySmMuted">
@@ -42,7 +42,7 @@
             </p>
           </div>
 
-          <div :class="['grid grid-cols-2 md:grid-cols-4', SPACING_TOKENS.gap.md]">
+          <div :class="['grid grid-cols-2 @2xl:grid-cols-4', SPACING_TOKENS.gap.md]">
             <button
               v-for="palette in THEME_PALETTE_OPTIONS"
               :key="palette.id"
@@ -84,7 +84,7 @@
 
       <!-- BACKGROUND IMAGE SELECTOR -->
       <BaseCard>
-        <div :class="['flex flex-col', SPACING_TOKENS.gap.md]">
+        <div :class="['@container flex flex-col', SPACING_TOKENS.gap.md]">
           <div :class="LAYOUT_CONFIG.sectionHeaderWithAction">
             <div class="min-w-0">
               <h3 :class="TYPOGRAPHY_CONFIG.cardTitle">
@@ -113,7 +113,9 @@
             </div>
           </div>
 
-          <div :class="['grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5', SPACING_TOKENS.gap.md]">
+          <div
+            :class="['grid grid-cols-2 @sm:grid-cols-3 @3xl:grid-cols-6', SPACING_TOKENS.gap.md]"
+          >
             <!-- SYSTEM DEFAULT OPTION -->
             <button
               type="button"

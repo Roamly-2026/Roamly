@@ -40,8 +40,9 @@ export const LAYOUT_CONFIG = {
   rightButtonWrapper: `${SPACING_TOKENS.mt.md} flex justify-start w-full`,
   divider: `${SPACING_TOKENS.my.xs} ${BORDER_TOKENS.dividerTop} w-full`,
   flexBetween: 'flex justify-between items-center w-full',
-  // Title + action: stacked on phones, side by side from sm
-  sectionHeaderWithAction: `flex flex-col sm:flex-row sm:justify-between sm:items-center w-full ${SPACING_TOKENS.gap.md}`,
+  // Title + action: stacked in narrow cards, side by side once the card is >=32rem wide.
+  // Container-based (needs an '@container' parent): the same card can be narrow on a wide screen.
+  sectionHeaderWithAction: `flex flex-col @lg:flex-row @lg:justify-between @lg:items-center w-full ${SPACING_TOKENS.gap.md}`,
   cardCornerLeft: `absolute top-4 left-4 ${Z_INDEX_TOKENS.base}`,
   cardCornerRight: `absolute top-4 right-4 ${Z_INDEX_TOKENS.base}`,
   infiniteScrollTrigger: `${SIZE_TOKENS.controlHeight.md} w-full flex items-center justify-center`,
@@ -116,7 +117,7 @@ export const LAYOUT_CONFIG = {
 
   // Media reactions
   mediaReactionBar: `flex flex-wrap items-center ${SPACING_TOKENS.gap.xs}`,
-  mediaReactionChip: `inline-flex items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.px.sm} ${SPACING_TOKENS.py['2xs']} ${RADIUS_TOKENS.full} ${TEXT_SIZES.xs} ${FONT_WEIGHTS.semibold} ${INTERACTION_TOKENS.all} disabled:cursor-wait`,
+  mediaReactionChip: `inline-flex items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.px.sm} ${SPACING_TOKENS.py['2xs']} pointer-coarse:py-1.5 ${RADIUS_TOKENS.full} ${TEXT_SIZES.xs} ${FONT_WEIGHTS.semibold} ${INTERACTION_TOKENS.all} disabled:cursor-wait`,
   mediaReactionChipDefault: `${COLOR_TOKENS.surface.subtle} ${BORDER_TOKENS.ringSubtle} ${COLOR_TOKENS.text.primary} hover:bg-btn-primary/10`,
   mediaReactionChipActive: `${COLOR_TOKENS.surface.brandTint} ${BORDER_TOKENS.ringBrand} ${COLOR_TOKENS.text.brandAccent}`,
   mediaReactionChipOverlay:
@@ -149,7 +150,7 @@ export const LAYOUT_CONFIG = {
   modalSizeSm: `w-full ${SIZE_TOKENS.container.modalMd} !w-[90%] !mx-auto sm:!w-full`,
   modalSizeMd: `w-full ${SIZE_TOKENS.container.modalLg} !w-[90%] !mx-auto sm:!w-full`,
   modalSizeLg: `w-full ${SIZE_TOKENS.container.modalXl} !w-[90%] !mx-auto sm:!w-full`,
-  modalScrollBody: `flex flex-col ${SPACING_TOKENS.gap.md} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.pr.md} overflow-y-auto max-h-[70vh] overscroll-contain custom-scrollbar`,
+  modalScrollBody: `flex flex-col ${SPACING_TOKENS.gap.md} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.pr.md} overflow-y-auto max-h-[70vh] overscroll-contain custom-scrollbar scroll-fade-bottom`,
   modalMapWrapper: 'h-[45vh] w-full shrink-0',
   filePreviewChip: `flex items-center ${SPACING_TOKENS.gap.sm} ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.sm} ${RADIUS_TOKENS.sm} bg-surface-subtle ${BORDER_TOKENS.medium}`,
 

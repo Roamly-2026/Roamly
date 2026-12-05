@@ -121,7 +121,6 @@
                       v-if="canManageFile(doc)"
                       icon="i-heroicons-pencil-square"
                       variant="ghostInverseIconButton"
-                      class="w-6! h-6! p-0"
                       :tooltip="UI_TEXT.common.edit || 'Edit'"
                       @click="emit('edit', doc)"
                     />
@@ -129,7 +128,7 @@
                       v-if="canManageFile(doc)"
                       icon="i-heroicons-trash"
                       variant="ghostDangerIconButton"
-                      class="text-content-muted hover:text-status-error w-6! h-6! p-0"
+                      class="text-content-muted hover:text-status-error"
                       :tooltip="UI_TEXT.common.delete"
                       @click="emit('delete', doc)"
                     />
