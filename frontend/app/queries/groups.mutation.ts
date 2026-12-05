@@ -153,7 +153,7 @@ export const useInviteUserMutation = (options?: MutationOptions) => {
       data,
     }: {
       groupUuid: string;
-      data: { invitedUserEmail: string; inviteWithRole: string };
+      data: { invitedUserEmail: string; inviteWithRole: string; customRoleUuid?: string };
     }) => groupsService.inviteUser(groupUuid, data),
     onSuccess: () => {
       toast.add({

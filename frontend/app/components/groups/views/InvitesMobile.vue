@@ -22,6 +22,12 @@
           >
             <div :class="LAYOUT_CONFIG.cardContent">
               <h3 :class="TYPOGRAPHY_CONFIG.cardTitleCenter">{{ group.name }}</h3>
+              <p :class="TYPOGRAPHY_CONFIG.bodySmSoft">
+                {{ UI_TEXT.groups.roleLabel }}
+                <span :class="TYPOGRAPHY_CONFIG.metaHighlightCap">{{
+                  getGroupRoleLabel(group.system_role, group.custom_role)
+                }}</span>
+              </p>
               <div :class="LAYOUT_CONFIG.cardFooter">
                 <div>
                   <p :class="TYPOGRAPHY_CONFIG.metaLabelSoft">
@@ -56,6 +62,7 @@
 import { ref } from 'vue';
 import { useIntersectionObserver } from '@vueuse/core';
 import { useGroupsStore } from '~/stores/groups.modals.store';
+import { getGroupRoleLabel } from '~/utils/groups.utils';
 import type { GroupInvitesOutDto } from '~/types/groups.type';
 import type { ApiError } from '~/types/apiError.type';
 
