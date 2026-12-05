@@ -236,181 +236,189 @@
         <div :class="CALENDAR_CONFIG.columnHeader">
           {{ UI_TEXT.events.previewHeading }}
         </div>
-        <div
-          v-if="selectedEvent"
-          :class="[
-            CALENDAR_CONFIG.previewWrapper,
-            selectedEvent.isExpired ? OPACITY_TOKENS.subtle : '',
-          ]"
-        >
-          <div :class="CALENDAR_CONFIG.previewTitleRow">
-            <div :class="CALENDAR_CONFIG.previewTypeWrapper">
-              <UIcon
-                :name="selectedEvent.is_private ? 'i-heroicons-user' : 'i-heroicons-user-group'"
-                :class="CALENDAR_CONFIG.previewTypeIcon"
-              />
-              <span :class="CALENDAR_CONFIG.previewTypeText">{{
-                selectedEvent.is_private
-                  ? UI_TEXT.events.privateLabel
-                  : UI_TEXT.events.groupEventLabel
-              }}</span>
-            </div>
+        <div :class="CALENDAR_CONFIG.columnBody">
+          <div
+            v-if="selectedEvent"
+            :class="[
+              CALENDAR_CONFIG.previewWrapper,
+              selectedEvent.isExpired ? OPACITY_TOKENS.subtle : '',
+            ]"
+          >
+            <div :class="CALENDAR_CONFIG.previewTitleRow">
+              <div :class="CALENDAR_CONFIG.previewTypeWrapper">
+                <UIcon
+                  :name="selectedEvent.is_private ? 'i-heroicons-user' : 'i-heroicons-user-group'"
+                  :class="CALENDAR_CONFIG.previewTypeIcon"
+                />
+                <span :class="CALENDAR_CONFIG.previewTypeText">{{
+                  selectedEvent.is_private
+                    ? UI_TEXT.events.privateLabel
+                    : UI_TEXT.events.groupEventLabel
+                }}</span>
+              </div>
 
-            <div :class="LAYOUT_CONFIG.headerTitleRow">
-              <BaseButton
-                v-if="selectedEvent.is_private && canManageEvent(selectedEvent)"
-                icon="i-heroicons-user-plus"
-                variant="ghostBrandIconButton"
-                :class="COLOR_TOKENS.text.primarySoft"
-                :tooltip="UI_TEXT.events.addMembers"
-                @click="$emit('open-add-members', selectedEvent)"
-              />
-              <BaseButton
-                v-if="canManageEvent(selectedEvent)"
-                icon="i-heroicons-trash"
-                variant="ghostDangerIconButton"
-                :tooltip="UI_TEXT.events.deleteEvent"
-                @click="$emit('open-delete-event', selectedEvent)"
-              />
-              <BaseButton
-                v-if="canLeaveEvent(selectedEvent)"
-                icon="i-heroicons-arrow-right-on-rectangle"
-                variant="ghostDangerIconButton"
-                :tooltip="UI_TEXT.events.leaveEvent"
-                @click="$emit('open-leave-event', selectedEvent)"
-              />
+              <div :class="LAYOUT_CONFIG.headerTitleRow">
+                <BaseButton
+                  v-if="selectedEvent.is_private && canManageEvent(selectedEvent)"
+                  icon="i-heroicons-user-plus"
+                  variant="ghostBrandIconButton"
+                  :class="COLOR_TOKENS.text.primarySoft"
+                  :tooltip="UI_TEXT.events.addMembers"
+                  @click="$emit('open-add-members', selectedEvent)"
+                />
+                <BaseButton
+                  v-if="canManageEvent(selectedEvent)"
+                  icon="i-heroicons-trash"
+                  variant="ghostDangerIconButton"
+                  :tooltip="UI_TEXT.events.deleteEvent"
+                  @click="$emit('open-delete-event', selectedEvent)"
+                />
+                <BaseButton
+                  v-if="canLeaveEvent(selectedEvent)"
+                  icon="i-heroicons-arrow-right-on-rectangle"
+                  variant="ghostDangerIconButton"
+                  :tooltip="UI_TEXT.events.leaveEvent"
+                  @click="$emit('open-leave-event', selectedEvent)"
+                />
+              </div>
+            </div>
+            <h2 :class="CALENDAR_CONFIG.previewMainTitle">
+              {{ selectedEvent.title }}
+              <span v-if="selectedEvent.isExpired" :class="CALENDAR_CONFIG.previewExpiredBadge">{{
+                UI_TEXT.events.expired
+              }}</span>
+            </h2>
+
+            <div :class="CALENDAR_CONFIG.previewMetaRow">
+              <div :class="CALENDAR_CONFIG.metaRowItem">
+                <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.creatorLabel }}</span>
+                <span :class="CALENDAR_CONFIG.metaValue">{{
+                  selectedEvent.creator?.username
+                }}</span>
+              </div>
+              <div :class="CALENDAR_CONFIG.metaRowItem">
+                <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.dateLabel }}</span>
+                <span
+                  v-if="
+                    new Date(selectedEvent.start_time).toLocaleDateString() ===
+                    new Date(selectedEvent.end_time).toLocaleDateString()
+                  "
+                  :class="CALENDAR_CONFIG.metaValue"
+                >
+                  {{ new Date(selectedEvent.start_time).toLocaleDateString() }}
+                </span>
+                <span v-else :class="CALENDAR_CONFIG.metaValue">
+                  {{ new Date(selectedEvent.start_time).toLocaleDateString() }} -
+                  {{ new Date(selectedEvent.end_time).toLocaleDateString() }}
+                </span>
+              </div>
+              <div :class="CALENDAR_CONFIG.metaRowItem">
+                <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.timeLabel }}</span>
+                <span
+                  v-if="selectedEvent.timeStartFormatted === selectedEvent.timeEndFormatted"
+                  :class="CALENDAR_CONFIG.metaValue"
+                >
+                  {{ selectedEvent.timeStartFormatted }}
+                </span>
+                <span v-else :class="CALENDAR_CONFIG.metaValue">
+                  {{ selectedEvent.timeStartFormatted }} - {{ selectedEvent.timeEndFormatted }}
+                </span>
+              </div>
+
+              <div :class="CALENDAR_CONFIG.metaRowItemCenter">
+                <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.membersLabel }}</span>
+                <div :class="CALENDAR_CONFIG.participantsGroup">
+                  <template v-if="selectedEvent.is_private">
+                    <div
+                      :class="[
+                        CALENDAR_CONFIG.participantsAvatars,
+                        (selectedEvent.members?.length || 0) > 5
+                          ? CALENDAR_CONFIG.participantsOverlap
+                          : CALENDAR_CONFIG.participantsGap,
+                      ]"
+                    >
+                      <UTooltip
+                        v-for="p in selectedEvent.members?.slice(0, 5)"
+                        :key="p.uuid"
+                        :text="p.username"
+                      >
+                        <UAvatar
+                          :alt="p.username"
+                          :src="p.profile_image_url || undefined"
+                          icon="i-heroicons-user"
+                          :class="CALENDAR_CONFIG.participantAvatar"
+                          @click="$emit('open-user-profile', p)"
+                        />
+                      </UTooltip>
+                      <UTooltip
+                        v-if="(selectedEvent.members?.length || 0) > 5"
+                        :text="
+                          '+' +
+                          ((selectedEvent.members?.length || 0) - 5).toString() +
+                          UI_TEXT.events.moreParticipants
+                        "
+                      >
+                        <div
+                          :class="CALENDAR_CONFIG.participantMoreBadge"
+                          @click="$emit('open-all-participants')"
+                        >
+                          +{{ (selectedEvent.members?.length || 0) - 5 }}
+                        </div>
+                      </UTooltip>
+                    </div>
+                    <BaseButton
+                      variant="link"
+                      :class="CALENDAR_CONFIG.metaValueLink"
+                      @click="$emit('open-all-participants')"
+                      >{{ UI_TEXT.events.showParticipants }}
+                    </BaseButton>
+                  </template>
+                  <template v-else>
+                    <div :class="CALENDAR_CONFIG.eventItemWrapper">
+                      <span :class="TYPOGRAPHY_CONFIG.metaHighlight">{{
+                        UI_TEXT.common.everyone
+                      }}</span>
+                    </div>
+                  </template>
+                </div>
+              </div>
+              <div :class="CALENDAR_CONFIG.metaRowItem">
+                <span :class="CALENDAR_CONFIG.metaLabel">{{
+                  UI_TEXT.events.descriptionLabel
+                }}</span>
+                <span :class="CALENDAR_CONFIG.metaValue">{{ selectedEvent.description }}</span>
+              </div>
+              <div
+                v-if="selectedEvent.address || selectedEvent.latitude !== null"
+                :class="LAYOUT_CONFIG.modalFormGroup"
+              >
+                <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.locationLabel }}</span>
+                <span v-if="selectedEvent.address" :class="CALENDAR_CONFIG.metaValue">
+                  {{ selectedEvent.address }}
+                </span>
+                <div
+                  v-if="
+                    selectedEvent.latitude !== null &&
+                    selectedEvent.latitude !== undefined &&
+                    selectedEvent.longitude !== null &&
+                    selectedEvent.longitude !== undefined
+                  "
+                  :class="CALENDAR_CONFIG.previewMapPlaceholder"
+                >
+                  <ClientOnly>
+                    <EventMapPreview
+                      :latitude="selectedEvent.latitude"
+                      :longitude="selectedEvent.longitude"
+                    />
+                  </ClientOnly>
+                </div>
+              </div>
             </div>
           </div>
-          <h2 :class="CALENDAR_CONFIG.previewMainTitle">
-            {{ selectedEvent.title }}
-            <span v-if="selectedEvent.isExpired" :class="CALENDAR_CONFIG.previewExpiredBadge">{{
-              UI_TEXT.events.expired
-            }}</span>
-          </h2>
-
-          <div :class="CALENDAR_CONFIG.previewMetaRow">
-            <div :class="CALENDAR_CONFIG.metaRowItem">
-              <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.creatorLabel }}</span>
-              <span :class="CALENDAR_CONFIG.metaValue">{{ selectedEvent.creator?.username }}</span>
-            </div>
-            <div :class="CALENDAR_CONFIG.metaRowItem">
-              <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.dateLabel }}</span>
-              <span
-                v-if="
-                  new Date(selectedEvent.start_time).toLocaleDateString() ===
-                  new Date(selectedEvent.end_time).toLocaleDateString()
-                "
-                :class="CALENDAR_CONFIG.metaValue"
-              >
-                {{ new Date(selectedEvent.start_time).toLocaleDateString() }}
-              </span>
-              <span v-else :class="CALENDAR_CONFIG.metaValue">
-                {{ new Date(selectedEvent.start_time).toLocaleDateString() }} -
-                {{ new Date(selectedEvent.end_time).toLocaleDateString() }}
-              </span>
-            </div>
-            <div :class="CALENDAR_CONFIG.metaRowItem">
-              <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.timeLabel }}</span>
-              <span
-                v-if="selectedEvent.timeStartFormatted === selectedEvent.timeEndFormatted"
-                :class="CALENDAR_CONFIG.metaValue"
-              >
-                {{ selectedEvent.timeStartFormatted }}
-              </span>
-              <span v-else :class="CALENDAR_CONFIG.metaValue">
-                {{ selectedEvent.timeStartFormatted }} - {{ selectedEvent.timeEndFormatted }}
-              </span>
-            </div>
-
-            <div :class="CALENDAR_CONFIG.metaRowItemCenter">
-              <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.membersLabel }}</span>
-              <div :class="CALENDAR_CONFIG.participantsGroup">
-                <template v-if="selectedEvent.is_private">
-                  <div
-                    :class="[
-                      CALENDAR_CONFIG.participantsAvatars,
-                      (selectedEvent.members?.length || 0) > 5
-                        ? CALENDAR_CONFIG.participantsOverlap
-                        : CALENDAR_CONFIG.participantsGap,
-                    ]"
-                  >
-                    <UTooltip
-                      v-for="p in selectedEvent.members?.slice(0, 5)"
-                      :key="p.uuid"
-                      :text="p.username"
-                    >
-                      <UAvatar
-                        :alt="p.username"
-                        :src="p.profile_image_url || undefined"
-                        icon="i-heroicons-user"
-                        :class="CALENDAR_CONFIG.participantAvatar"
-                        @click="$emit('open-user-profile', p)"
-                      />
-                    </UTooltip>
-                    <UTooltip
-                      v-if="(selectedEvent.members?.length || 0) > 5"
-                      :text="
-                        '+' +
-                        ((selectedEvent.members?.length || 0) - 5).toString() +
-                        UI_TEXT.events.moreParticipants
-                      "
-                    >
-                      <div
-                        :class="CALENDAR_CONFIG.participantMoreBadge"
-                        @click="$emit('open-all-participants')"
-                      >
-                        +{{ (selectedEvent.members?.length || 0) - 5 }}
-                      </div>
-                    </UTooltip>
-                  </div>
-                  <BaseButton
-                    variant="link"
-                    :class="CALENDAR_CONFIG.metaValueLink"
-                    @click="$emit('open-all-participants')"
-                    >{{ UI_TEXT.events.showParticipants }}
-                  </BaseButton>
-                </template>
-                <template v-else>
-                  <div :class="CALENDAR_CONFIG.eventItemWrapper">
-                    <span :class="TYPOGRAPHY_CONFIG.metaHighlight">{{
-                      UI_TEXT.common.everyone
-                    }}</span>
-                  </div>
-                </template>
-              </div>
-            </div>
-            <div :class="CALENDAR_CONFIG.metaRowItem">
-              <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.descriptionLabel }}</span>
-              <span :class="CALENDAR_CONFIG.metaValue">{{ selectedEvent.description }}</span>
-            </div>
-            <div
-              v-if="selectedEvent.address || selectedEvent.latitude !== null"
-              :class="LAYOUT_CONFIG.modalFormGroup"
-            >
-              <span :class="CALENDAR_CONFIG.metaLabel">{{ UI_TEXT.events.locationLabel }}</span>
-              <span v-if="selectedEvent.address" :class="CALENDAR_CONFIG.metaValue">
-                {{ selectedEvent.address }}
-              </span>
-              <div
-                v-if="
-                  selectedEvent.latitude !== null &&
-                  selectedEvent.latitude !== undefined &&
-                  selectedEvent.longitude !== null &&
-                  selectedEvent.longitude !== undefined
-                "
-                :class="CALENDAR_CONFIG.previewMapPlaceholder"
-              >
-                <ClientOnly>
-                  <EventMapPreview
-                    :latitude="selectedEvent.latitude"
-                    :longitude="selectedEvent.longitude"
-                  />
-                </ClientOnly>
-              </div>
-            </div>
+          <div v-else :class="TYPOGRAPHY_CONFIG.emptyStateText">
+            {{ UI_TEXT.events.selectEvent }}
           </div>
         </div>
-        <div v-else :class="TYPOGRAPHY_CONFIG.emptyStateText">{{ UI_TEXT.events.selectEvent }}</div>
       </div>
     </div>
   </div>
