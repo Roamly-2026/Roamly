@@ -15,6 +15,7 @@
         :error="error"
         :search-query="searchQuery"
         :can-rename-group="canRenameGroup"
+        :can-manage-roles="canManageRoles"
         :can-invite-member="canInviteMember"
         :can-remove-member="canRemoveMember"
         :can-delete-group="canDeleteGroup"
@@ -35,6 +36,7 @@
         :error="error"
         :search-query="searchQuery"
         :can-rename-group="canRenameGroup"
+        :can-manage-roles="canManageRoles"
         :can-invite-member="canInviteMember"
         :can-remove-member="canRemoveMember"
         :can-delete-group="canDeleteGroup"
@@ -50,6 +52,9 @@
 
     <!-- User profile modal — groupUuid enables fetching the member's shared documents -->
     <UserProfileModal :group-uuid="groupUuid" />
+
+    <!-- Group roles management modals -->
+    <GroupRolesModals />
   </div>
 </template>
 
@@ -57,6 +62,7 @@
 /* --- IMPORTS --- */
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useGroupPermission } from '~/composables/useGroupPermission';
 import { useScreenSize } from '~/composables/useScreenSize';
 import { useProtectedPage } from '~/composables/useProtectedPage';
 import { useGroupInfosQuery } from '~/queries/groups.query';
@@ -101,11 +107,16 @@ const filteredMembers = computed(() => {
   );
 });
 
-const { currentUserUuid, systemRole, customRole, hasPermission } = useGroupPermission(groupUuid);
+const {
+  currentUserUuid,
+  systemRole,
+  customRole,
+  canManageGroup: canRenameGroup,
+  canManageRoles,
+  canManageMembers: canInviteMember,
+  canReadEvents,
+} = useGroupPermission(groupUuid);
 
-const canRenameGroup = computed(() => hasPermission(PERMISSIONS.GROUP_MANAGE));
-const canInviteMember = computed(() => hasPermission(PERMISSIONS.MEMBERS_MANAGE));
-const canReadEvents = computed(() => hasPermission(PERMISSIONS.EVENTS_READ));
 const canDeleteGroup = computed(() => systemRole.value === SYSTEM_ROLES.OWNER);
 const canLeaveCurrentGroup = computed(() =>
   canLeaveGroup(systemRole.value, groupInfos.value?.current_size),

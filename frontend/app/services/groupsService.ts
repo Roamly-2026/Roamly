@@ -130,7 +130,7 @@ export const groupsService = {
 
   async inviteUser(
     groupUuid: string,
-    data: { invitedUserEmail: string; inviteWithRole: string },
+    data: { invitedUserEmail: string; inviteWithRole: string; customRoleUuid?: string },
   ): Promise<void> {
     const api = useApi();
     await api<ApiResponse<void>>(`/groups/${groupUuid}/invite`, {

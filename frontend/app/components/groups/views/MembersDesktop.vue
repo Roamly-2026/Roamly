@@ -55,6 +55,14 @@
 
         <div :class="LAYOUT_CONFIG.headerTitleRow">
           <BaseButton
+            icon="i-heroicons-shield-check"
+            variant="glassIconButton"
+            :tooltip="
+              canManageRoles ? ROLES_UI_TEXT.manageRolesTooltip : ROLES_UI_TEXT.viewRolesTooltip
+            "
+            @click="groupRolesStore.openRolesListModal()"
+          />
+          <BaseButton
             v-if="canInviteMember"
             icon="i-heroicons-user-plus"
             variant="glassIconButtonHighlight"
@@ -116,13 +124,23 @@
                     }}</span>
                   </p>
 
-                  <BaseButton
-                    v-if="canRemoveMember(profile)"
-                    icon="i-heroicons-user-minus"
-                    variant="ghostDangerIconButton"
-                    :tooltip="UI_TEXT.tooltips.removeUser"
-                    @click.stop="groupsStore.openRemoveUserModal(profile)"
-                  />
+                  <div :class="LAYOUT_CONFIG.headerTitleRow">
+                    <BaseButton
+                      v-if="canChangeMemberRole(profile, systemRole, currentUserUuid)"
+                      icon="i-heroicons-shield-exclamation"
+                      variant="ghostBrandIconButton"
+                      :tooltip="ROLES_UI_TEXT.changeMemberRoleTooltip"
+                      @click.stop="groupRolesStore.openChangeMemberRoleModal(profile)"
+                    />
+
+                    <BaseButton
+                      v-if="canRemoveMember(profile)"
+                      icon="i-heroicons-user-minus"
+                      variant="ghostDangerIconButton"
+                      :tooltip="UI_TEXT.tooltips.removeUser"
+                      @click.stop="groupsStore.openRemoveUserModal(profile)"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -132,7 +150,7 @@
     </div>
 
     <!-- UPCOMING EVENTS SECTION -->
-    <div :class="LAYOUT_CONFIG.sectionWrapper">
+    <div v-if="canReadEvents" :class="LAYOUT_CONFIG.sectionWrapper">
       <h2 :class="TYPOGRAPHY_CONFIG.pageSubtitle">
         {{ UI_TEXT.events.upcomingHeading }}
       </h2>
@@ -259,14 +277,19 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useGroupsStore } from '~/stores/groups.modals.store';
+import { useGroupRolesStore } from '~/stores/groupRoles.modals.store';
 import { useEventsStore } from '~/stores/events.modals.store';
 import { useEventsQuery } from '~/queries/events.query';
 import { processAndSortEvents } from '~/utils/sort.utils';
 import type { GroupInfosOutDto, GroupProfileDto } from '~/types/groups.type';
 import type { UiEvent } from '~/types/events.type';
 import type { ApiError } from '~/types/apiError.type';
+import { getGroupRoleLabel } from '~/utils/groups.utils';
+import { ROLES_UI_TEXT, canChangeMemberRole } from '~/utils/constants/roles.constants';
+import { useGroupPermission } from '~/composables/useGroupPermission';
 
 const groupsStore = useGroupsStore();
+const groupRolesStore = useGroupRolesStore();
 const route = useRoute();
 const router = useRouter();
 const eventsStore = useEventsStore();
@@ -278,6 +301,7 @@ const props = defineProps<{
   error: ApiError | Error | null | undefined;
   searchQuery: string;
   canRenameGroup: boolean;
+  canManageRoles: boolean;
   canInviteMember: boolean;
   canRemoveMember: (profile: GroupProfileDto) => boolean;
   canDeleteGroup: boolean;
@@ -297,6 +321,7 @@ const navigateToEvent = (eventUuid: string) => {
 };
 
 const groupUuid = computed(() => route.params.uuid as string);
+const { systemRole } = useGroupPermission(groupUuid);
 
 const openParticipants = (event: UiEvent) => {
   eventsStore.selectedGroupUuid = groupUuid.value;

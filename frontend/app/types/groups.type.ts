@@ -1,4 +1,7 @@
 import type { Permission, SystemRole } from '~/utils/constants/permissions.constants';
+import type { CustomPermissionOverridesDto } from '~/types/roles.type';
+
+export * from '~/types/roles.type';
 
 export interface CustomGroupRole {
   uuid: string;
@@ -50,6 +53,7 @@ export type GroupInvitesOutDto = GroupOutDto;
 export interface MyGroupPermissionsDto {
   systemRole: SystemRole;
   customRole: CustomGroupRole | null;
+  customPermissions?: CustomPermissionOverridesDto;
   effectivePermissions: Permission[];
 }
 
