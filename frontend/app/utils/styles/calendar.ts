@@ -22,11 +22,11 @@ export const CALENDAR_CONFIG = {
   inactiveToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} !w-28 justify-center !px-4 shrink-0 whitespace-nowrap`,
 
   // Grid & Columns
-  eventsGrid: `grid grid-cols-1 md:grid-cols-12 ${SPACING_TOKENS.gap.xs} flex-1 min-h-0 ${GLASS_TOKENS.medium} ${BORDER_TOKENS.medium} ${RADIUS_TOKENS.md} overflow-hidden ${SHADOW_TOKENS.lg}`,
+  eventsGrid: `grid grid-cols-1 lg:grid-cols-12 ${SPACING_TOKENS.gap.xs} flex-1 min-h-0 ${GLASS_TOKENS.medium} ${BORDER_TOKENS.medium} ${RADIUS_TOKENS.md} overflow-hidden ${SHADOW_TOKENS.lg}`,
   columnBase: 'flex flex-col h-full border-content-primary/10',
-  columnDays: `col-span-12 md:col-span-3 border-r ${GLASS_TOKENS.faint}`,
-  columnEvents: 'col-span-12 md:col-span-4 border-r bg-surface-card/10',
-  columnPreview: `col-span-12 md:col-span-5 ${GLASS_TOKENS.faint} overflow-y-auto`,
+  columnDays: `col-span-12 lg:col-span-3 border-r ${GLASS_TOKENS.faint}`,
+  columnEvents: 'col-span-12 lg:col-span-4 border-r bg-surface-card/10',
+  columnPreview: `col-span-12 lg:col-span-5 ${GLASS_TOKENS.faint} overflow-y-auto`,
   columnHeader: `${SPACING_TOKENS.p.md} ${FONT_WEIGHTS.semibold} ${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primarySoft} uppercase ${TEXT_TRACKING.wider} shrink-0 bg-surface-card-hover/50 flex justify-between ${BORDER_TOKENS.dividerBottom}`,
   columnBody: 'flex-1 overflow-y-auto',
 

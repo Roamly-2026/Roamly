@@ -61,8 +61,9 @@
         </UPopover>
       </div>
 
-      <!-- TOOLBAR: search + upload -->
-      <div :class="LAYOUT_CONFIG.mobileToolbar">
+      <!-- TOOLBAR: tag filter + search + view + upload -->
+      <div :class="[LAYOUT_CONFIG.mobileToolbar, SPACING_TOKENS.mb.md]">
+        <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" compact />
         <BaseSearchInput v-model="searchQuery" :placeholder="UI_TEXT.media.search" class="flex-1" />
         <ViewSwitcher v-model="viewMode" />
         <BaseButton
@@ -73,11 +74,6 @@
           :disabled="!selectedGroup"
           @click="mediaStore.openUploadModal(selectedGroup!)"
         />
-      </div>
-
-      <!-- MULTI-TAG FILTER WITH AUTOCOMPLETE -->
-      <div :class="[LAYOUT_CONFIG.fullWidth, SPACING_TOKENS.mb.md]">
-        <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" />
       </div>
 
       <!-- MEDIA LIST -->

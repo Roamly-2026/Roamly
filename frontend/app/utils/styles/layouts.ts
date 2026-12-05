@@ -10,15 +10,16 @@ export const LAYOUT_CONFIG = {
 
   // Page Wrappers & Headers (Shared across Desktop & Mobile)
   pageWrapper: `w-full ${SIZE_TOKENS.container.pageMax} ${SPACING_TOKENS.mx.auto} flex flex-col ${SPACING_TOKENS.responsive.containerGap} relative`,
-  pageHeader: `flex flex-col md:flex-row justify-between items-center w-full ${SPACING_TOKENS.responsive.gridGap}`,
-  headerRow: `flex flex-col md:flex-row justify-between items-center w-full ${SPACING_TOKENS.gap.lg} shrink-0`,
-  headerActionLeft: `flex items-center ${SPACING_TOKENS.gap.md} flex-1 justify-start`,
-  headerCenter: 'flex flex-col items-center justify-center shrink-0',
-  headerTitleRow: `flex items-center ${SPACING_TOKENS.gap.xs}`,
-  headerActionRight: `flex items-center ${SPACING_TOKENS.gap.md} flex-1 justify-end`,
-  headerSearchWrapper: `flex items-center w-full ${SIZE_TOKENS.container.search} ${SPACING_TOKENS.ml.md}`,
-  headerDropdownButton: `flex flex-col justify-center items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.p.none} hover:bg-transparent cursor-pointer outline-none`,
-  headerDropdownTitleRow: `flex items-center ${SPACING_TOKENS.gap.sm}`,
+  pageHeader: `flex flex-col lg:flex-row justify-between items-center w-full ${SPACING_TOKENS.responsive.gridGap}`,
+  headerRow: `flex flex-col lg:flex-row justify-between items-center w-full ${SPACING_TOKENS.gap.lg} shrink-0`,
+  headerActionLeft: `flex items-center ${SPACING_TOKENS.gap.md} flex-1 justify-start shrink-0`,
+  // min-w-0 lets a long group name wrap instead of pushing the side actions off-screen
+  headerCenter: 'flex flex-col items-center justify-center min-w-0 max-w-full',
+  headerTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.xs}`,
+  headerActionRight: `flex items-center ${SPACING_TOKENS.gap.md} flex-1 justify-end shrink-0`,
+  headerSearchWrapper: `flex items-center w-full min-w-48 ${SIZE_TOKENS.container.search} ${SPACING_TOKENS.ml.md}`,
+  headerDropdownButton: `flex flex-col justify-center items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.p.none} hover:bg-transparent cursor-pointer outline-none min-w-0 max-w-full`,
+  headerDropdownTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.sm}`,
 
   // Mobile Shared Page & Toolbar Layouts
   mobilePageWrapper: `flex flex-col flex-1 ${SPACING_TOKENS.gap.md} w-full ${SPACING_TOKENS.p.md} pb-20`,
@@ -27,8 +28,10 @@ export const LAYOUT_CONFIG = {
   mobileTopActions: `flex items-center justify-between w-full ${SPACING_TOKENS.px.sm} ${SPACING_TOKENS.mb.sm}`,
   mobileHeader: 'w-full text-center flex flex-col items-center',
   mobileHeaderButton: `flex flex-col justify-center items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.p.none} hover:bg-transparent cursor-pointer outline-none w-full`,
-  mobileHeaderTitleRow: `flex items-center ${SPACING_TOKENS.gap.sm}`,
+  mobileHeaderTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.sm}`,
   mobileToolbar: `flex items-center ${SPACING_TOKENS.gap.sm} w-full ${SPACING_TOKENS.mt.sm}`,
+  // Selected-tag count on the compact (icon-only) tag filter button
+  filterCountBadge: `absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center pointer-events-none ${RADIUS_TOKENS.full} !bg-btn-primary text-btn-primary-text ${TEXT_SIZES.xs} ${FONT_WEIGHTS.bold} ${SHADOW_TOKENS.sm}`,
 
   // Common Utilities
   actionGroup: `flex items-center ${SPACING_TOKENS.gap.md}`,
@@ -149,6 +152,8 @@ export const LAYOUT_CONFIG = {
   // ------------------- MAP SELECTOR -------------------
   mapSelectorWrapper: 'relative w-full h-full min-h-100 flex flex-col',
   mapCanvas: `w-full h-full z-0 ${RADIUS_TOKENS.sm} ${BORDER_TOKENS.medium}`,
+  // Group map page: floating group navigation just below the sticky header
+  mapNavOverlay: `fixed top-21 left-1/2 -translate-x-1/2 ${Z_INDEX_TOKENS.base} ${GLASS_TOKENS.default} ${BORDER_TOKENS.ringSubtle} ${SHADOW_TOKENS.lg} ${RADIUS_TOKENS.full} ${SPACING_TOKENS.p.xs}`,
   mapSelectorFooter: `w-full ${GLASS_TOKENS.default} ${BORDER_TOKENS.medium} ${RADIUS_TOKENS.sm} ${SPACING_TOKENS.p.md} flex flex-col sm:flex-row justify-between items-center ${SPACING_TOKENS.gap.md} ${Z_INDEX_TOKENS.base} shrink-0`,
 } as const;
 
