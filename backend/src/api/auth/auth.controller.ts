@@ -68,7 +68,7 @@ class AuthController extends BaseController {
 
       res.status(200).json({
         status: 'success',
-        message: 'Password reset email has been sent!',
+        message: 'If an account exists with this email, a password reset email has been sent!',
       });
     },
   );

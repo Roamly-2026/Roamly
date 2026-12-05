@@ -12,27 +12,13 @@
       </div>
 
       <div :class="LAYOUT_CONFIG.formWrapper">
-        <div :class="LAYOUT_CONFIG.actionGroupCenter">
-          <input
-            v-for="(_, i) in otpCells"
-            :key="i"
-            :ref="(el) => setRef(el, i)"
-            v-model="otpCells[i]"
-            type="text"
-            inputmode="numeric"
-            maxlength="1"
-            :class="[
-              OTP_INPUT_CONFIG.desktop,
-              error ? OTP_INPUT_CONFIG.error : '',
-              isVerified ? OTP_INPUT_CONFIG.success : '',
-            ]"
-            :disabled="isVerifying || isVerified"
-            @input="onInput(i, $event)"
-            @keydown="onKeydown(i, $event)"
-            @paste="onPaste"
-            @focus="($event.target as HTMLInputElement).select()"
-          />
-        </div>
+        <OtpInput
+          v-model="otp"
+          :error="!!error"
+          :success="isVerified"
+          :disabled="isVerifying || isVerified"
+          @complete="emit('submit', $event)"
+        />
 
         <div v-if="error" :class="TYPOGRAPHY_CONFIG.formStatusError">
           {{ getErrorMessage(error) }}
@@ -48,8 +34,8 @@
             variant="actionOkButton"
             :class="LAYOUT_CONFIG.fullWidth"
             :loading="isVerifying"
-            :disabled="!isOtpComplete || isVerified"
-            @click="emit('submit', otpValue)"
+            :disabled="otp.length !== OTP_LENGTH || isVerified"
+            @click="emit('submit', otp)"
           />
         </div>
 
@@ -91,7 +77,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, computed, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { getErrorMessage } from '~/utils/error.utils';
 import type { ApiError } from '~/types/apiError.type';
 
@@ -111,81 +97,13 @@ const emit = defineEmits<{
   resend: [];
 }>();
 
-const OTP_LENGTH = 6;
-const otpCells = reactive<string[]>(Array(OTP_LENGTH).fill(''));
-const inputRefs = ref<(HTMLInputElement | null)[]>(Array(OTP_LENGTH).fill(null));
+const otp = ref('');
 
-const setRef = (el: unknown, i: number) => {
-  inputRefs.value[i] = el as HTMLInputElement | null;
-};
-
-const otpValue = computed(() => otpCells.join(''));
-const isOtpComplete = computed(
-  () => otpValue.value.length === OTP_LENGTH && otpCells.every((c) => c !== ''),
-);
-
-const focusCell = (index: number) => {
-  inputRefs.value[index]?.focus();
-};
-
-// Sanitizes input to a single digit, auto-advances focus, and auto-submits when all cells are filled
-const onInput = (index: number, event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const val = target.value.replace(/\D/g, '').slice(-1);
-  otpCells[index] = val;
-
-  if (val && index < OTP_LENGTH - 1) {
-    focusCell(index + 1);
-  }
-
-  if (isOtpComplete.value) {
-    emit('submit', otpValue.value);
-  }
-};
-
-// Handles keyboard navigation (Arrow keys) and sequential deletion (Backspace) across OTP inputs
-const onKeydown = (index: number, event: KeyboardEvent) => {
-  if (event.key === 'Backspace') {
-    if (otpCells[index]) {
-      otpCells[index] = '';
-    } else if (index > 0) {
-      otpCells[index - 1] = '';
-      focusCell(index - 1);
-    }
-    event.preventDefault();
-  } else if (event.key === 'ArrowLeft' && index > 0) {
-    focusCell(index - 1);
-    event.preventDefault();
-  } else if (event.key === 'ArrowRight' && index < OTP_LENGTH - 1) {
-    focusCell(index + 1);
-    event.preventDefault();
-  }
-};
-
-// Extracts numeric characters from clipboard data, distributes them across cells, and triggers auto-submit if complete
-const onPaste = (event: ClipboardEvent) => {
-  event.preventDefault();
-  const pasted = event.clipboardData?.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH) ?? '';
-  pasted.split('').forEach((char, i) => {
-    if (i < OTP_LENGTH) otpCells[i] = char;
-  });
-  focusCell(Math.min(pasted.length, OTP_LENGTH - 1));
-
-  if (isOtpComplete.value) {
-    emit('submit', otpValue.value);
-  }
-};
-
-// Reset OTP inputs and return focus to the first cell upon verification failure
+// Clear the code after a failed attempt, OtpInput then refocuses the first cell
 watch(
   () => props.error,
   (newErr) => {
-    if (newErr) {
-      otpCells.forEach((_, i) => {
-        otpCells[i] = '';
-      });
-      focusCell(0);
-    }
+    if (newErr) otp.value = '';
   },
 );
 </script>

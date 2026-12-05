@@ -81,3 +81,58 @@ export const useResendVerificationMutation = (options?: {
     },
   });
 };
+
+export const useForgotPasswordMutation = (options?: {
+  onSuccess?: () => void;
+  onError?: (error: unknown) => void;
+}) => {
+  const toast = useToast();
+
+  return useMutation({
+    mutation: (email: string) => authService.forgotPassword(email),
+    onSuccess: () => {
+      toast.add({
+        title: UI_TEXT.auth.emailSent,
+        description: UI_TEXT.auth.resetEmailSentDescription,
+        class: 'toast-success',
+      });
+      options?.onSuccess?.();
+    },
+    onError: (error) => {
+      toast.add({
+        title: UI_TEXT.auth.emailError,
+        description: getErrorMessage(error),
+        class: 'toast-error',
+      });
+      options?.onError?.(error);
+    },
+  });
+};
+
+export const useResetPasswordMutation = (options?: {
+  onSuccess?: () => void;
+  onError?: (error: unknown) => void;
+}) => {
+  const toast = useToast();
+
+  return useMutation({
+    mutation: ({ email, otp, newPassword }: { email: string; otp: string; newPassword: string }) =>
+      authService.resetPassword(email, otp, newPassword),
+    onSuccess: () => {
+      toast.add({
+        title: UI_TEXT.common.success,
+        description: UI_TEXT.auth.passwordResetSuccess,
+        class: 'toast-success',
+      });
+      options?.onSuccess?.();
+    },
+    onError: (error) => {
+      toast.add({
+        title: UI_TEXT.auth.passwordResetError,
+        description: getErrorMessage(error),
+        class: 'toast-error',
+      });
+      options?.onError?.(error);
+    },
+  });
+};

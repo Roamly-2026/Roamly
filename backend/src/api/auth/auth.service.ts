@@ -177,8 +177,10 @@ export const requestForgottenPasswordReset = async (email: string): Promise<void
     },
   });
 
+  // not revealing whether the email is registered or not
   if (!user) {
-    throw new NotFoundError('There is no registered user with this email address!');
+    // throw new NotFoundError('There is no registered user with this email address!');
+    return;
   }
 
   const otp = generateOtp();
@@ -222,13 +224,13 @@ export const resetForgottenPassword = async (
   });
 
   if (!resetRequest) {
-    throw new BadRequestError('Invalid, or expired code!');
+    throw new BadRequestError('Invalid or expired code!');
   }
   if (resetRequest.otp !== otp) {
     throw new BadRequestError('Incorrect code!');
   }
   if (resetRequest.expires_at < new Date()) {
-    throw new BadRequestError('This code has alredy expired! You should request a new one!');
+    throw new BadRequestError('This code has already expired! You should request a new one!');
   }
 
   const hashedNewPassword = await hashPassword(newPassword);
