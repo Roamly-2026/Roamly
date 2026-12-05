@@ -9,7 +9,6 @@
       type="text"
       inputmode="numeric"
       autocomplete="one-time-code"
-      maxlength="1"
       :class="[
         OTP_INPUT_CONFIG[variant],
         error ? OTP_INPUT_CONFIG.error : '',
@@ -73,10 +72,31 @@ const syncModel = () => {
   }
 };
 
+// Writes a whole code into the cells (paste or browser OTP autofill)
+const fillCode = (digits: string) => {
+  digits
+    .slice(0, OTP_LENGTH)
+    .split('')
+    .forEach((char, i) => {
+      otpCells[i] = char;
+    });
+  focusCell(Math.min(digits.length, OTP_LENGTH - 1));
+
+  syncModel();
+};
+
 // Sanitizes input to a single digit and auto-advances focus
+// A whole code arriving in one cell (browser OTP autofill) is spread across the cells.
 const onInput = (index: number, event: Event) => {
   const target = event.target as HTMLInputElement;
-  const val = target.value.replace(/\D/g, '').slice(-1);
+  const digits = target.value.replace(/\D/g, '');
+
+  if (digits.length >= OTP_LENGTH) {
+    fillCode(digits);
+    return;
+  }
+
+  const val = digits.slice(-1);
   otpCells[index] = val;
 
   if (val && index < OTP_LENGTH - 1) {
@@ -109,13 +129,10 @@ const onKeydown = (index: number, event: KeyboardEvent) => {
 // Extracts numeric characters from clipboard data and distributes them across cells
 const onPaste = (event: ClipboardEvent) => {
   event.preventDefault();
-  const pasted = event.clipboardData?.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH) ?? '';
-  pasted.split('').forEach((char, i) => {
-    if (i < OTP_LENGTH) otpCells[i] = char;
-  });
-  focusCell(Math.min(pasted.length, OTP_LENGTH - 1));
+  const pasted = event.clipboardData?.getData('text') ?? '';
+  const digits = pasted.replace(/\D/g, '');
 
-  syncModel();
+  fillCode(digits);
 };
 
 // The parent can clear the code (e.g. after a failed attempt): reset the cells and refocus the first one
