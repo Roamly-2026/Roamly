@@ -64,7 +64,7 @@
         :label="UI_TEXT.auth.registerPrompt"
         variant="actionAccentHeroButton"
         :tooltip="UI_TEXT.tooltips.registerPrompt"
-        :class="LAYOUT_CONFIG.fullWidth"
+        :class="[LAYOUT_CONFIG.fullWidth, LAYOUT_CONFIG.wrappingButton]"
       />
     </div>
   </div>

@@ -24,14 +24,15 @@
                       : currentGroupDetails?.name || UI_TEXT.documents.selectGroup
                   }}
                 </ClientOnly>
+                <UIcon
+                  name="i-heroicons-chevron-down"
+                  :class="[
+                    TYPOGRAPHY_CONFIG.iconDropdownChevron,
+                    TYPOGRAPHY_CONFIG.inlineTitleChevron,
+                    isGroupDropdownOpen ? 'rotate-180' : '',
+                  ]"
+                />
               </h1>
-              <UIcon
-                name="i-heroicons-chevron-down"
-                :class="[
-                  TYPOGRAPHY_CONFIG.iconDropdownChevron,
-                  isGroupDropdownOpen ? 'rotate-180' : '',
-                ]"
-              />
             </div>
             <p :class="TYPOGRAPHY_CONFIG.pageSubtitle">
               {{ UI_TEXT.media.groupPhotos }}
@@ -190,7 +191,7 @@ const filteredMedia = computed<GroupFile[]>(() => {
   return filterGroupFiles(props.media, searchQuery.value, selectedTags.value);
 });
 
-const viewMode = useLocalStorage<ViewMode>('roamly_files_view_mode', 'grid');
+const viewMode = useLocalStorage<ViewMode>('roamly_media_view_mode', 'grid');
 
 const handleOpenFile = (file: GroupFile | PrivateDocumentMetadata) => {
   const index = filteredMedia.value.findIndex((f) => f.file_id === file.file_id);

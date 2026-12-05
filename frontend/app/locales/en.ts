@@ -537,6 +537,7 @@ export const UI_TEXT = {
     addDocumentTagsPlaceholder: 'Add tags (e.g. ticket, hotel)...',
     addMediaTagsPlaceholder: 'Add tags (e.g. beach, sunset)...',
     filterByTagsPlaceholder: 'Filter by tags...',
+    noMatchingTags: 'No matching tags found.',
     clearAllTags: 'Clear all tags',
     removeTagAria: (tag: string) => `Remove ${tag}`,
     untaggedSection: 'Untagged',
