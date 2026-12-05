@@ -2,7 +2,7 @@
 <template>
   <div
     :class="[
-      'hidden md:grid grid-cols-12 items-center w-full select-none',
+      'hidden lg:grid grid-cols-12 items-center w-full select-none',
       TEXT_SIZES.xs,
       FONT_WEIGHTS.bold,
       COLOR_TOKENS.text.inverse,
@@ -20,7 +20,7 @@
     <!-- File Name column (4) -->
     <div
       :class="[
-        'col-span-4 flex items-center',
+        'col-span-3 flex items-center',
         INTERACTION_TOKENS.base,
         OPACITY_TOKENS.soft,
         `hover:${OPACITY_TOKENS.full}`,
@@ -79,7 +79,7 @@
     <!-- Date + Actions column (2) -->
     <div
       :class="[
-        'col-span-2 flex items-center justify-between',
+        'col-span-3 flex items-center justify-between',
         INTERACTION_TOKENS.base,
         OPACITY_TOKENS.soft,
         `hover:${OPACITY_TOKENS.full}`,

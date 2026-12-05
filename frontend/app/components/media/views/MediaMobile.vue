@@ -24,14 +24,15 @@
                       : currentGroupDetails?.name || UI_TEXT.documents.selectGroup
                   }}
                 </ClientOnly>
+                <UIcon
+                  name="i-heroicons-chevron-down"
+                  :class="[
+                    TYPOGRAPHY_CONFIG.iconDropdownChevron,
+                    TYPOGRAPHY_CONFIG.inlineTitleChevron,
+                    isGroupDropdownOpen ? 'rotate-180' : '',
+                  ]"
+                />
               </h1>
-              <UIcon
-                name="i-heroicons-chevron-down"
-                :class="[
-                  TYPOGRAPHY_CONFIG.iconDropdownChevron,
-                  isGroupDropdownOpen ? 'rotate-180' : '',
-                ]"
-              />
             </div>
             <p :class="TYPOGRAPHY_CONFIG.pageSubtitle">
               {{ UI_TEXT.media.groupPhotos }}
@@ -61,8 +62,9 @@
         </UPopover>
       </div>
 
-      <!-- TOOLBAR: search + upload -->
-      <div :class="LAYOUT_CONFIG.mobileToolbar">
+      <!-- TOOLBAR: tag filter + search + view + upload -->
+      <div :class="[LAYOUT_CONFIG.mobileToolbar, SPACING_TOKENS.mb.md]">
+        <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" compact />
         <BaseSearchInput v-model="searchQuery" :placeholder="UI_TEXT.media.search" class="flex-1" />
         <ViewSwitcher v-model="viewMode" />
         <BaseButton
@@ -73,11 +75,6 @@
           :disabled="!selectedGroup"
           @click="mediaStore.openUploadModal(selectedGroup!)"
         />
-      </div>
-
-      <!-- MULTI-TAG FILTER WITH AUTOCOMPLETE -->
-      <div :class="[LAYOUT_CONFIG.fullWidth, SPACING_TOKENS.mb.md]">
-        <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" />
       </div>
 
       <!-- MEDIA LIST -->
@@ -194,7 +191,7 @@ const filteredMedia = computed<GroupFile[]>(() => {
   return filterGroupFiles(props.media, searchQuery.value, selectedTags.value);
 });
 
-const viewMode = useLocalStorage<ViewMode>('roamly_files_view_mode', 'grid');
+const viewMode = useLocalStorage<ViewMode>('roamly_media_view_mode', 'grid');
 
 const handleOpenFile = (file: GroupFile | PrivateDocumentMetadata) => {
   const index = filteredMedia.value.findIndex((f) => f.file_id === file.file_id);

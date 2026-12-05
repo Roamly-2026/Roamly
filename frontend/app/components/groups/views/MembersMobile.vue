@@ -70,7 +70,7 @@
           {{ UI_TEXT.errors.fetch }}
         </div>
 
-        <div v-else-if="filteredMembers?.length" :class="LAYOUT_CONFIG.cardGrid">
+        <div v-else-if="filteredMembers?.length" :class="LAYOUT_CONFIG.memberGrid">
           <BaseCard
             v-for="profile in filteredMembers"
             :key="profile.users.email"

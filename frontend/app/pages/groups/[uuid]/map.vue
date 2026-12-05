@@ -9,7 +9,7 @@
           </span>
         </div>
       </template>
-      <div :class="['fixed inset-0 z-0', GLASS_TOKENS.faint]">
+      <div :class="['fixed inset-0 z-0 group-map', GLASS_TOKENS.faint]">
         <MapDesktop
           v-if="!canReadEvents || (!isPending && !error)"
           :key="groupUuid"
@@ -23,6 +23,10 @@
             {{ UI_TEXT.common.error }}
           </span>
         </div>
+      </div>
+
+      <div :class="LAYOUT_CONFIG.mapNavOverlay">
+        <NavigationMenu :group-uuid="groupUuid" active-tab="map" :is-mobile="false" />
       </div>
     </ClientOnly>
   </div>
@@ -117,3 +121,15 @@ const mapCoordinates = computed(() => {
     }));
 });
 </script>
+
+<style scoped>
+/* The map is full-screen behind the sticky header and the footer, so keep Leaflet's
+   controls (zoom, attribution) out from under them */
+.group-map :deep(.leaflet-top) {
+  top: 4.75rem;
+}
+
+.group-map :deep(.leaflet-bottom) {
+  bottom: 3.25rem;
+}
+</style>
