@@ -11,7 +11,8 @@ export const BUTTON_SIZES = {
   xl: `${SIZE_TOKENS.controlHeight['2xl']} ${SPACING_TOKENS.pxImportant['3xl']} !text-xl ${FONT_WEIGHTS.bold}`,
   // Icon buttons
   iconMd: `${SIZE_TOKENS.icon.button} !p-0 ${FONT_WEIGHTS.semibold} shrink-0`,
-  iconSm: `!p-1 [&>span]:!w-5 [&>span]:!h-5`,
+  // On touch screens the padding grows (28px -> 36px hit area); the icon itself stays 20px
+  iconSm: `!p-1 pointer-coarse:!p-2 [&>span]:!w-5 [&>span]:!h-5`,
 } as const;
 
 // 2. BUTTON APPEARANCES

@@ -19,7 +19,6 @@
             :label="UI_TEXT.documents.selectFile"
             name="file"
             type="file"
-            icon="i-heroicons-document-arrow-up"
             @change="onFileChange"
           />
 
@@ -58,7 +57,7 @@
         </UForm>
       </template>
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"
@@ -101,7 +100,6 @@
             :label="UI_TEXT.documents.replaceFile"
             name="file"
             type="file"
-            icon="i-heroicons-document-arrow-up"
             @change="onUpdateFileChange"
           />
 
@@ -140,7 +138,7 @@
         </UForm>
       </template>
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"

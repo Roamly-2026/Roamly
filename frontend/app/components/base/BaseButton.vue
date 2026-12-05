@@ -1,7 +1,7 @@
 <!-- frontend/app/components/base/BaseButton.vue -->
 <template>
-  <UTooltip :text="tooltip" :disabled="!tooltip">
-    <UButton v-bind="$attrs" :variant="variant">
+  <UTooltip :text="tooltip" :disabled="!tooltip || !canHover">
+    <UButton v-bind="$attrs" :variant="variant" :aria-label="ariaLabel">
       <template v-for="(_, slotName) in $slots" #[slotName]="slotProps">
         <slot :name="slotName" v-bind="slotProps ?? {}" />
       </template>
@@ -10,11 +10,12 @@
 </template>
 
 <script setup lang="ts">
+import { computed, useAttrs, useSlots } from 'vue';
 import type { ButtonProps } from '@nuxt/ui';
 
 defineOptions({ inheritAttrs: false });
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     variant?: ButtonProps['variant'];
     tooltip?: string;
@@ -24,4 +25,15 @@ withDefaults(
     tooltip: undefined,
   },
 );
+
+const attrs = useAttrs();
+const slots = useSlots();
+const canHover = useCanHover();
+
+// Icon-only buttons get their tooltip text as accessible name (tooltips don't show on touch)
+const ariaLabel = computed(() => {
+  if (attrs['aria-label']) return attrs['aria-label'] as string;
+  if (attrs.label || slots.default) return undefined;
+  return props.tooltip;
+});
 </script>

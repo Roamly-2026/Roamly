@@ -19,7 +19,6 @@
             :label="UI_TEXT.documents.selectFile"
             name="file"
             type="file"
-            icon="i-heroicons-photo"
             @change="onFileChange"
           />
 
@@ -113,7 +112,7 @@
         </UForm>
       </template>
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"
@@ -233,7 +232,7 @@
         </form>
       </template>
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"

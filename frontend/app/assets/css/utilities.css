@@ -1,0 +1,29 @@
+/* frontend/app/assets/css/utilities.css */
+
+/* Scrollable box with a soft fade at the bottom while there is more content below.
+   The fade is driven by the box's own scroll position and disappears at the end. When the box
+   doesn't overflow, the scroll timeline is inactive, so the fade size stays 0 (no fade).
+   Browsers without scroll-driven animations simply get no fade. */
+@utility scroll-fade-bottom {
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade-size)), transparent);
+    animation: scroll-fade-bottom linear;
+    animation-timeline: scroll(self);
+  }
+}
+
+@property --scroll-fade-size {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0rem;
+}
+
+@keyframes scroll-fade-bottom {
+  0%,
+  85% {
+    --scroll-fade-size: 2.5rem;
+  }
+  100% {
+    --scroll-fade-size: 0rem;
+  }
+}

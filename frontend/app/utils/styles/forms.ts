@@ -25,6 +25,11 @@ export const INPUT_APPEARANCES = {
   error: `${COLOR_TOKENS.input.error} ${BORDER_TOKENS.ringError} placeholder:text-status-error-border ${SHADOW_TOKENS.none} transition-colors`,
 } as const;
 
+// Native file input: styled 'Choose file' pill, vertically centered in the h-11 field
+export const FILE_INPUT_UI = {
+  base: `py-1.5 cursor-pointer file:me-3 file:h-8 file:px-4 file:border-0 file:rounded-full file:bg-surface-card-hover file:text-content-primary file:${TEXT_SIZES.sm} file:${FONT_WEIGHTS.semibold} file:cursor-pointer`,
+} as const;
+
 // 3. INPUT CONFIG
 export const INPUT_CONFIG = {
   slots: {
