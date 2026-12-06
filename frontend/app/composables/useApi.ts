@@ -10,8 +10,12 @@ export const useApi = () => {
   const config = useRuntimeConfig();
   const { token, logout } = useAuth();
 
+  const baseURL = import.meta.server
+    ? (config.apiBaseUrl as string)
+    : (config.public.apiBaseUrl as string);
+
   return $fetch.create({
-    baseURL: config.public.apiBaseUrl as string,
+    baseURL,
 
     onRequest({ options }) {
       if (token.value) {

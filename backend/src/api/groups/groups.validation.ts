@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { SYSTEM_ROLES } from '../../constants/roles.constants';
-import { emailSchema, groupNameSchema } from '../shared/common.validation';
+import { emailSchema, groupNameSchema, groupUuidSchema } from '../shared/common.validation';
 
 export const createGroupSchema = z.object({
   groupName: groupNameSchema,
@@ -29,9 +29,7 @@ export const listGroupsSchema = z.object({
   ),
 });
 
-export const groupUuidValidationSchema = z.object({
-  groupUuid: z.uuid({ message: 'groupUuid parameter must be valid UUID!' }),
-});
+export const groupUuidValidationSchema = groupUuidSchema;
 
 export const inviteUsersToYourGroupBodySchema = z
   .object({

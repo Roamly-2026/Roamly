@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { EVENT_RSVP_STATUS, EVENT_VISIBILITY } from '../../constants/events.constants';
-import { emailSchema } from '../shared/common.validation';
+import { emailSchema, groupUuidSchema, optionalCoordinatesSchema } from '../shared/common.validation';
 
 export const createEventSchema = z
   .object({
@@ -26,19 +26,7 @@ export const createEventSchema = z
       message: `Visibility is required and must be either ${EVENT_VISIBILITY.PUBLIC} or ${EVENT_VISIBILITY.PRIVATE}`,
     }),
 
-    latitude: z
-      .number()
-      .min(-90, 'Latitude must be between -90 and 90')
-      .max(90, 'Latitude must be between -90 and 90')
-      .nullable()
-      .optional(),
-
-    longitude: z
-      .number()
-      .min(-180, 'Longitude must be between -180 and 180')
-      .max(180, 'Longitude must be between -180 and 180')
-      .nullable()
-      .optional(),
+    ...optionalCoordinatesSchema.shape,
 
     address: z.string().trim().max(255).nullable().optional(),
 
@@ -98,9 +86,7 @@ export const createEventSchema = z
     },
   );
 
-export const groupUuidParamSchema = z.object({
-  groupUuid: z.uuid('Invalid group UUID format!'),
-});
+export const groupUuidParamSchema = groupUuidSchema;
 
 export const updateEventSchema = z
   .object({
@@ -132,19 +118,7 @@ export const updateEventSchema = z
       })
       .optional(),
 
-    latitude: z
-      .number()
-      .min(-90, 'Latitude must be between -90 and 90')
-      .max(90, 'Latitude must be between -90 and 90')
-      .nullable()
-      .optional(),
-
-    longitude: z
-      .number()
-      .min(-180, 'Longitude must be between -180 and 180')
-      .max(180, 'Longitude must be between -180 and 180')
-      .nullable()
-      .optional(),
+    ...optionalCoordinatesSchema.shape,
 
     address: z.string().trim().max(255).nullable().optional(),
   })
@@ -181,7 +155,7 @@ export const updateEventSchema = z
   );
 
 export const groupEventUuidParamSchema = z.object({
-  groupUuid: z.uuid('Invalid group UUID format!'),
+  ...groupUuidSchema.shape,
   eventUuid: z.uuid('Invalid event UUID format!'),
 });
 

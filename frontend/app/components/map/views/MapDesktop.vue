@@ -6,6 +6,8 @@
 <script setup lang="ts">
 import L from 'leaflet';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
+import type { MapUserLocation } from '~/types/locations.type';
+import { MAP_MARKER_COLORS } from '~/utils/styles/map';
 
 const defaultIconPrototype = L.Icon.Default.prototype as L.Icon & { _getIconUrl?: () => string };
 delete defaultIconPrototype._getIconUrl;
@@ -19,6 +21,7 @@ const props = defineProps<{
     title?: string;
     visibility?: 'private' | 'public';
   }[];
+  userLocations?: MapUserLocation[];
 }>();
 
 const emit = defineEmits<{
@@ -29,6 +32,7 @@ const emit = defineEmits<{
 const mapContainer = ref<HTMLElement | null>(null);
 let map: L.Map | null = null;
 let markersGroup: L.LayerGroup | null = null;
+let userMarkersGroup: L.LayerGroup | null = null;
 
 // the view is only set on the first render,
 // so refreshing the events does not move the map away from where the user is looking
@@ -126,6 +130,70 @@ const renderMarkers = () => {
   }
 };
 
+const formatLastSeen = (isoDate: string | null) => {
+  if (!isoDate) {
+    return '';
+  }
+
+  const date = new Date(isoDate);
+
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  return date.toLocaleString([], {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
+const renderUserMarkers = () => {
+  if (!map) {
+    return;
+  }
+
+  if (userMarkersGroup) {
+    userMarkersGroup.clearLayers();
+  } else {
+    userMarkersGroup = L.layerGroup().addTo(map);
+  }
+
+  if (!props.userLocations || props.userLocations.length < 1) {
+    return;
+  }
+
+  props.userLocations.forEach((user) => {
+    const fillColor = user.is_self ? MAP_MARKER_COLORS.userSelf : user.is_online ? MAP_MARKER_COLORS.userOnline : MAP_MARKER_COLORS.userOffline;
+
+    const marker = L.circleMarker([user.lat, user.lng], {
+      radius: user.is_self ? 9 : 8,
+      color: MAP_MARKER_COLORS.userBorder,
+      weight: 3,
+      fillColor,
+      fillOpacity: user.is_online || user.is_self ? 0.95 : 0.65,
+    });
+
+    const safeName = escapeHtml(user.username);
+    const statusLabel = user.is_self ? 'You (Live)' : user.is_online ? 'Online' : user.last_seen_at ? `Last seen ${formatLastSeen(user.last_seen_at)}` : 'Offline';
+
+    marker.bindTooltip(
+      `<div class="text-center">
+        <span class="${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary}">${safeName}</span><br />
+        <span class="${TEXT_SIZES.xs} ${OPACITY_TOKENS.subtle} ${COLOR_TOKENS.text.primaryMuted}">${statusLabel}</span>
+      </div>`,
+    );
+
+    marker.on('click', (e: L.LeafletMouseEvent) => {
+      L.DomEvent.stopPropagation(e);
+    });
+
+    userMarkersGroup!.addLayer(marker);
+  });
+};
+
 const initMap = () => {
   if (!mapContainer.value) {
     toast.add({
@@ -150,6 +218,7 @@ const initMap = () => {
   });
 
   renderMarkers();
+  renderUserMarkers();
 };
 
 onMounted(() => {
@@ -161,6 +230,14 @@ watch(
   () => props.locations,
   () => {
     renderMarkers();
+  },
+  { deep: true },
+);
+
+watch(
+  () => props.userLocations,
+  () => {
+    renderUserMarkers();
   },
   { deep: true },
 );
