@@ -193,6 +193,20 @@ class GroupsController extends BaseController {
       data: updatedProfile,
     });
   });
+
+  public listGroupMembers = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const context = res.locals.permissions!;
+
+      const members = await groupsService.listGroupMembers(context);
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Group members:',
+        data: members,
+      });
+    },
+  );
 }
 
 export default new GroupsController();

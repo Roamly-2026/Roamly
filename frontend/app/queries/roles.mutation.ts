@@ -66,6 +66,7 @@ export const useUpdateGroupRoleMutation = (options?: RoleMutationOptions) => {
       queryCache.invalidateQueries({ key: ['groups', 'infos', variables.groupUuid] });
       queryCache.invalidateQueries({ key: ['groups', 'my-permissions', variables.groupUuid] });
       queryCache.invalidateQueries({ key: ['groups', 'list'] });
+      queryCache.invalidateQueries({ key: ['groups', 'members', variables.groupUuid] });
       options?.onSuccess?.(updatedRole);
     },
     onError: (error) => {
@@ -99,6 +100,7 @@ export const useDeleteGroupRoleMutation = (options?: {
       queryCache.invalidateQueries({ key: ['groups', 'infos', variables.groupUuid] });
       queryCache.invalidateQueries({ key: ['groups', 'my-permissions', variables.groupUuid] });
       queryCache.invalidateQueries({ key: ['groups', 'list'] });
+      queryCache.invalidateQueries({ key: ['groups', 'members', variables.groupUuid] });
       options?.onSuccess?.();
     },
     onError: (error) => {
@@ -138,6 +140,7 @@ export const useUpdateMemberRoleMutation = (options?: {
       queryCache.invalidateQueries({ key: ['groups', 'infos', variables.groupUuid] });
       queryCache.invalidateQueries({ key: ['groups', 'my-permissions', variables.groupUuid] });
       queryCache.invalidateQueries({ key: ['groups', 'list'] });
+      queryCache.invalidateQueries({ key: ['groups', 'members', variables.groupUuid] });
       options?.onSuccess?.();
     },
     onError: (error) => {

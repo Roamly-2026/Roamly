@@ -47,3 +47,13 @@ export const useMyGroupPermissionsQuery = (
     gcTime: 1000 * 60 * 10,
   });
 };
+
+export const useGroupMembersQuery = (groupUuid: Ref<string | undefined> | string) => {
+  return useQuery({
+    key: () => ['groups', 'members', unref(groupUuid) ?? ''] as const,
+    query: () => groupsService.getGroupMembers(unref(groupUuid)!),
+    enabled: () => !!unref(groupUuid),
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
+  });
+};

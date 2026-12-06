@@ -214,6 +214,11 @@ export const UI_TEXT = {
     participants: 'Participants',
     noDescription: 'No description provided.',
     updated: 'Group successfully updated!',
+    effectivePermissionsTitle: 'Effective permissions',
+    noEffectivePermissions: 'No permissions assigned to this role.',
+    systemRoleTier: 'System role',
+    customRoleTier: 'Custom role',
+    morePermissionsTooltip: (count: number) => `+${count} more elevated permissions`,
   },
   events: {
     addDayTitle: 'Add a new day',
