@@ -17,8 +17,7 @@ const SYSTEM_ROLE_IDS = new Set<string>([
 ]);
 
 const mapRawRoleToDto = (raw: RawGroupRoleDto): GroupRoleDto => {
-  const systemRole =
-    raw.isSystem && SYSTEM_ROLE_IDS.has(raw.id) ? (raw.id as SystemRole) : null;
+  const systemRole = raw.isSystem && SYSTEM_ROLE_IDS.has(raw.id) ? (raw.id as SystemRole) : null;
 
   return {
     id: raw.id,

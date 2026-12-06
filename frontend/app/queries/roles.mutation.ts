@@ -2,11 +2,7 @@
 import { useMutation, useQueryCache } from '@pinia/colada';
 import { useToast } from '#imports';
 import { rolesService } from '~/services/rolesService';
-import type {
-  CreateGroupRoleInDto,
-  GroupRoleDto,
-  UpdateGroupRoleInDto,
-} from '~/types/roles.type';
+import type { CreateGroupRoleInDto, GroupRoleDto, UpdateGroupRoleInDto } from '~/types/roles.type';
 import { ROLES_UI_TEXT } from '~/utils/constants/roles.constants';
 import { getErrorMessage } from '~/utils/error.utils';
 

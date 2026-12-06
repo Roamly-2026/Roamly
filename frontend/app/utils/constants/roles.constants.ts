@@ -9,12 +9,10 @@ import type {
   PermissionCategoryGroup,
   PermissionCategoryId,
   PermissionDefinition,
-  GroupRoleDto, 
+  GroupRoleDto,
   RoleSelectOption,
 } from '~/types/roles.type';
-import type { 
-  GroupProfileDto 
-} from '~/types/groups.type';
+import type { GroupProfileDto } from '~/types/groups.type';
 
 export const ROLES_UI_TEXT = {
   manageRolesTitle: 'Manage roles',
@@ -43,8 +41,7 @@ export const ROLES_UI_TEXT = {
   roleNameLabel: 'Role name',
   roleNamePlaceholder: 'e.g. Organizer, Photographer, Moderator',
   permissionsSectionLabel: 'Select permissions',
-  permissionsSectionHint:
-    'Choose which actions members with this role can perform.',
+  permissionsSectionHint: 'Choose which actions members with this role can perform.',
   selectCategoryAll: 'Select all',
   clearCategoryAll: 'Clear selection',
   changeMemberRoleTitle: 'Change member role',
@@ -55,8 +52,7 @@ export const ROLES_UI_TEXT = {
   selectRolePlaceholder: 'Select a role...',
   selectedPermissionsCount: (count: number) =>
     `${count} ${count === 1 ? 'permission' : 'permissions'} selected`,
-  rolePermissionsCount: (count: number) =>
-    `${count} ${count === 1 ? 'permission' : 'permissions'}`,
+  rolePermissionsCount: (count: number) => `${count} ${count === 1 ? 'permission' : 'permissions'}`,
   notGrantableHint: 'Missing permission',
   toasts: {
     created: 'Custom role created successfully!',

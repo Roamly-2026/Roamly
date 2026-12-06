@@ -12,8 +12,7 @@ const KNOWN_ROLE_ERROR_MESSAGES: Record<string, string> = {
     ROLES_UI_TEXT.errors.concurrentModification,
   'You cannot change your own role!': ROLES_UI_TEXT.errors.cannotChangeOwnRole,
   'Group owner role cannot be changed!': ROLES_UI_TEXT.errors.cannotChangeOwnerRole,
-  'Only the group owner can assign or modify admin roles!':
-    ROLES_UI_TEXT.errors.adminRoleOwnerOnly,
+  'Only the group owner can assign or modify admin roles!': ROLES_UI_TEXT.errors.adminRoleOwnerOnly,
   'Only group owners and admins can assign custom roles!':
     ROLES_UI_TEXT.errors.customRoleOwnerOrAdminOnly,
 };

@@ -161,9 +161,7 @@ const handleUpdateGroup = () => {
 const inviteEmail = ref('');
 const inviteRole = ref<string>(SYSTEM_ROLES.MEMBER);
 const inviteValidationError = ref('');
-const roleOptions = computed(() =>
-  buildInviteRoleOptions(rolesData.value ?? [], systemRole.value),
-);
+const roleOptions = computed(() => buildInviteRoleOptions(rolesData.value ?? [], systemRole.value));
 const inviteMutation = useInviteUserMutation({
   onSuccess: () => setTimeout(() => groupsStore.closeInviteModal(), 2000),
 });

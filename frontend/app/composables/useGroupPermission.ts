@@ -74,8 +74,7 @@ export const useGroupPermission = (groupUuid: Ref<string | undefined>) => {
 
   const canEditMemberRole = (
     targetProfile: Pick<GroupProfileDto, 'system_role' | 'users'>,
-  ): boolean =>
-    canChangeMemberRole(targetProfile, systemRole.value, currentUserUuid.value);
+  ): boolean => canChangeMemberRole(targetProfile, systemRole.value, currentUserUuid.value);
 
   return {
     currentUserUuid,

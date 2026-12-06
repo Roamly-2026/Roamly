@@ -5,8 +5,7 @@
     :delay-duration="150"
     :content="{ side: 'top', align: 'start', sideOffset: 6 }"
     :ui="{
-      content:
-        'p-0 bg-transparent shadow-none ring-0 border-0 max-w-none pointer-events-auto',
+      content: 'p-0 bg-transparent shadow-none ring-0 border-0 max-w-none pointer-events-auto',
     }"
   >
     <span
@@ -24,7 +23,6 @@
       ]"
       @click.stop
     >
-    
       <UIcon :name="roleAppearance.icon" :class="SIZE_TOKENS.icon.sm" />
       <span>{{ roleLabel }}</span>
     </span>
@@ -100,10 +98,7 @@ import {
   type Permission,
   type SystemRole,
 } from '~/utils/constants/permissions.constants';
-import {
-  PERMISSION_VALUES,
-  getPermissionDefinition,
-} from '~/utils/constants/roles.constants';
+import { PERMISSION_VALUES, getPermissionDefinition } from '~/utils/constants/roles.constants';
 import { getGroupRoleLabel } from '~/utils/groups.utils';
 
 const props = withDefaults(
@@ -132,39 +127,34 @@ const roleAppearance = computed(() => {
   if (props.systemRole === SYSTEM_ROLES.OWNER) {
     return {
       icon: 'i-heroicons-star-solid',
-      badgeClass:
-        'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35',
+      badgeClass: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35',
     };
   }
 
   if (props.systemRole === SYSTEM_ROLES.ADMIN) {
     return {
       icon: 'i-heroicons-shield-check-solid',
-      badgeClass:
-        'bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border-indigo-500/35',
+      badgeClass: 'bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border-indigo-500/35',
     };
   }
 
   if (isLeaderRole.value) {
     return {
       icon: 'i-heroicons-sparkles-solid',
-      badgeClass:
-        'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/35',
+      badgeClass: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/35',
     };
   }
 
   if (props.systemRole === SYSTEM_ROLES.CUSTOM) {
     return {
       icon: 'i-heroicons-tag-solid',
-      badgeClass:
-        'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/35',
+      badgeClass: 'bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/35',
     };
   }
 
   return {
     icon: 'i-heroicons-user',
-    badgeClass:
-      'bg-content-primary/10 text-content-secondary border-content-primary/20',
+    badgeClass: 'bg-content-primary/10 text-content-secondary border-content-primary/20',
   };
 });
 
