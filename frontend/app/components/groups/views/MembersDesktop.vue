@@ -104,9 +104,18 @@
               <div :class="LAYOUT_CONFIG.memberCardContent">
                 <div :class="LAYOUT_CONFIG.flexBetween">
                   <div :class="LAYOUT_CONFIG.listCardInfo">
-                    <h3 :class="TYPOGRAPHY_CONFIG.cardTitle" :title="profile.users.username">
-                      {{ profile.users.username }}
-                    </h3>
+                    <div :class="`flex flex-wrap items-center ${SPACING_TOKENS.gap.xs}`">
+                      <h3 :class="TYPOGRAPHY_CONFIG.cardTitle" :title="profile.users.username">
+                        {{ profile.users.username }}
+                      </h3>
+
+                      <RoleBadge
+                        :system-role="profile.system_role"
+                        :custom-role="profile.custom_role"
+                        :effective-permissions="profile.effective_permissions"
+                      />
+                    </div>
+
                     <p
                       v-if="profile.users.uuid === currentUserUuid"
                       :class="TYPOGRAPHY_CONFIG.modalHighlight"
@@ -117,12 +126,9 @@
                 </div>
 
                 <div :class="LAYOUT_CONFIG.cardFooter">
-                  <p :class="TYPOGRAPHY_CONFIG.bodySmSoft">
-                    {{ ' ' + UI_TEXT.groups.roleLabel + ' '
-                    }}<span :class="TYPOGRAPHY_CONFIG.metaHighlightCap">{{
-                      getGroupRoleLabel(profile.system_role, profile.custom_role)
-                    }}</span>
-                  </p>
+                  <span :class="TYPOGRAPHY_CONFIG.bodySmMutedTruncate">
+                    {{ profile.users.email }}
+                  </span>
 
                   <div :class="LAYOUT_CONFIG.headerTitleRow">
                     <BaseButton
@@ -284,9 +290,9 @@ import { processAndSortEvents } from '~/utils/sort.utils';
 import type { GroupInfosOutDto, GroupProfileDto } from '~/types/groups.type';
 import type { UiEvent } from '~/types/events.type';
 import type { ApiError } from '~/types/apiError.type';
-import { getGroupRoleLabel } from '~/utils/groups.utils';
 import { ROLES_UI_TEXT, canChangeMemberRole } from '~/utils/constants/roles.constants';
 import { useGroupPermission } from '~/composables/useGroupPermission';
+import RoleBadge from '~/components/groups/RoleBadge.vue';
 
 const groupsStore = useGroupsStore();
 const groupRolesStore = useGroupRolesStore();

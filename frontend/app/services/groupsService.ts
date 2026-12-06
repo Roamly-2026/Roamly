@@ -145,4 +145,12 @@ export const groupsService = {
       method: 'DELETE',
     });
   },
+
+  async getGroupMembers(groupUuid: string): Promise<GroupProfileDto[]> {
+    const api = useApi();
+    const response = await api<ApiResponse<GroupProfileDto[]>>(`/groups/${groupUuid}/members`, {
+      method: 'GET',
+    });
+    return response.data ?? [];
+  },
 };

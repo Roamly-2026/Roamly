@@ -107,4 +107,25 @@ router.patch(
   groupsController.changeMemberRole,
 );
 
+router.get(
+  '/:groupUuid/my-permissions',
+  validateData(zodSchemas.groupUuidValidationSchema, 'params'),
+  requireGroupAccess,
+  groupsController.getMyPermissions,
+);
+
+router.get(
+  '/:groupUuid/members',
+  validateData(zodSchemas.groupUuidValidationSchema, 'params'),
+  requireGroupAccess,
+  groupsController.listGroupMembers,
+);
+
+router.get(
+  '/:groupUuid',
+  validateData(zodSchemas.groupUuidValidationSchema, 'params'),
+  requireGroupAccess,
+  groupsController.listAllInfosOfOneGroup,
+);
+
 export default router;

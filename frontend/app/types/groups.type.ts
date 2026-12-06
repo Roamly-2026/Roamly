@@ -6,11 +6,25 @@ export * from '~/types/roles.type';
 export interface CustomGroupRole {
   uuid: string;
   name: string;
+  permissions?: Permission[];
 }
 
 export interface GroupMembershipRole {
   system_role: SystemRole;
   custom_role: CustomGroupRole | null;
+}
+
+export interface GroupProfileDto extends GroupMembershipRole {
+  users: {
+    uuid: string;
+    email: string;
+    username: string;
+    profile_image_url?: string | null;
+  };
+  custom_permissions?: CustomPermissionOverridesDto;
+  effective_permissions?: Permission[];
+  nickname: string | null;
+  description: string | null;
 }
 
 export interface GroupSummary {

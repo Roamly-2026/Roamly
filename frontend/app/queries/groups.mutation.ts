@@ -189,6 +189,7 @@ export const useRemoveUserMutation = (options?: MutationOptions) => {
       });
       queryCache.invalidateQueries({ key: ['groups', 'infos', variables.groupUuid] });
       queryCache.invalidateQueries({ key: ['groups', 'list'] });
+      queryCache.invalidateQueries({ key: ['groups', 'members', variables.groupUuid] });
       options?.onSuccess?.();
     },
     onError: (error) => {
