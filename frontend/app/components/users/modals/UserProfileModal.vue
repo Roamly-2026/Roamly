@@ -77,11 +77,7 @@
               v-else-if="resolvedPermissions.length"
               :class="`flex flex-wrap ${SPACING_TOKENS.gap.xs} pt-1`"
             >
-              <PermissionBadge
-                v-for="perm in resolvedPermissions"
-                :key="perm"
-                :permission="perm"
-              />
+              <PermissionBadge v-for="perm in resolvedPermissions" :key="perm" :permission="perm" />
             </div>
 
             <p v-else :class="TYPOGRAPHY_CONFIG.bodySmMuted">
@@ -108,12 +104,10 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import RoleBadge from '~/components/groups/RoleBadge.vue';
-import PermissionBadge, {
-  HIGHLIGHTED_PERMISSIONS,
-} from '~/components/groups/PermissionBadge.vue';
+import PermissionBadge from '~/components/groups/PermissionBadge.vue';
 import { useGroupsStore } from '~/stores/groups.modals.store';
 import { useGroupRolesQuery } from '~/queries/roles.query';
-import { SYSTEM_ROLES, type Permission } from '~/utils/constants/permissions.constants';
+import { type Permission } from '~/utils/constants/permissions.constants';
 import { ROLES_UI_TEXT } from '~/utils/constants/roles.constants';
 
 const props = defineProps<{
@@ -155,16 +149,14 @@ const resolvedPermissions = computed<Permission[]>(() => {
     const customName = profile.custom_role.name;
     const matched = roles.find(
       (r) =>
-        (customUuid && r.id === customUuid) ||
-        (!r.isSystem && customName && r.name === customName),
+        (customUuid && r.id === customUuid) || (!r.isSystem && customName && r.name === customName),
     );
     return matched?.permissions ?? [];
   }
 
   if (profile.system_role) {
     const matched = roles.find(
-      (r) =>
-        r.isSystem && (r.systemRole === profile.system_role || r.id === profile.system_role),
+      (r) => r.isSystem && (r.systemRole === profile.system_role || r.id === profile.system_role),
     );
     return matched?.permissions ?? [];
   }
@@ -174,12 +166,9 @@ const resolvedPermissions = computed<Permission[]>(() => {
 
 const rolesUiText = ROLES_UI_TEXT as Record<string, unknown>;
 const permissionsLabel =
-  typeof rolesUiText.permissionsLabel === 'string'
-    ? rolesUiText.permissionsLabel
-    : 'Permissions';
+  typeof rolesUiText.permissionsLabel === 'string' ? rolesUiText.permissionsLabel : 'Permissions';
 const noPermissionsLabel =
   typeof rolesUiText.noPermissions === 'string'
     ? rolesUiText.noPermissions
     : 'No permissions assigned';
-
 </script>

@@ -68,9 +68,7 @@
           >
             <div :class="`flex items-start ${SPACING_TOKENS.gap.sm} flex-1 min-w-0`">
               <UIcon
-                :name="
-                  isSelected(perm.key) ? 'i-heroicons-check-circle' : 'i-heroicons-stop'
-                "
+                :name="isSelected(perm.key) ? 'i-heroicons-check-circle' : 'i-heroicons-stop'"
                 :class="[
                   SIZE_TOKENS.icon.md,
                   'shrink-0 mt-0.5',
@@ -129,9 +127,7 @@ const isPermissionGrantable = (permission: Permission): boolean =>
   !allowedSet.value || allowedSet.value.has(permission);
 
 const getGrantableCategoryPermissions = (category: PermissionCategoryGroup): Permission[] =>
-  category.permissions
-    .map((item) => item.key)
-    .filter((key) => isPermissionGrantable(key));
+  category.permissions.map((item) => item.key).filter((key) => isPermissionGrantable(key));
 
 const isCategoryFullySelected = (category: PermissionCategoryGroup): boolean => {
   const grantable = getGrantableCategoryPermissions(category);

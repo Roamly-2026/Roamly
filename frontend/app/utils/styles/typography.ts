@@ -88,7 +88,7 @@ export const TYPOGRAPHY_CONFIG = {
   homeCardIconInactive: `${SIZE_TOKENS.avatar.lg} ${OPACITY_TOKENS.soft} ${INTERACTION_TOKENS.base} ${COLOR_TOKENS.text.brandAccent}`,
   homeCardExtendedBox: `${SPACING_TOKENS.my.xs} ${BORDER_TOKENS.dividerTop} w-full ${SPACING_TOKENS.pt.md} ${COLOR_TOKENS.text.inverse} ${OPACITY_TOKENS.high} ${TEXT_LEADING.relaxed}`,
 
-// ------------------- HEADER NAV TEXTS -------------------
+  // ------------------- HEADER NAV TEXTS -------------------
   logoText: `${TEXT_SIZES.lg} md:${TEXT_SIZES.xl} ${FONT_WEIGHTS.semibold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wider}`,
   navLink: `${COLOR_TOKENS.text.primary} hover:${COLOR_TOKENS.text.brandHover} hover:underline underline-offset-4 ${INTERACTION_TOKENS.base}`,
   headerUsername: `${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wide} ${TEXT_SIZES.sm} hidden sm:block`,

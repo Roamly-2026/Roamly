@@ -100,9 +100,7 @@ const initialRoleId = computed(() =>
   targetMember.value ? getMemberCurrentRoleValue(targetMember.value) : '',
 );
 
-const roleOptions = computed(() =>
-  buildMemberRoleOptions(rolesData.value ?? [], systemRole.value),
-);
+const roleOptions = computed(() => buildMemberRoleOptions(rolesData.value ?? [], systemRole.value));
 
 const updateMemberRoleMutation = useUpdateMemberRoleMutation({
   onSuccess: () => {

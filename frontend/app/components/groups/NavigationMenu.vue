@@ -42,12 +42,8 @@ const props = defineProps<{
 }>();
 
 const groupUuidRef = computed(() => props.groupUuid);
-const {
-  canReadEvents,
-  canReadMedia,
-  canReadDocuments,
-  canReadRestrictedPersonalDocuments,
-} = useGroupPermission(groupUuidRef);
+const { canReadEvents, canReadMedia, canReadDocuments, canReadRestrictedPersonalDocuments } =
+  useGroupPermission(groupUuidRef);
 
 // routes
 const membersRoute = computed(() =>

@@ -5,8 +5,7 @@
     :delay-duration="150"
     :content="{ side: 'top', align: 'start', sideOffset: 6 }"
     :ui="{
-      content:
-        'p-0 bg-transparent shadow-none ring-0 border-0 max-w-none pointer-events-auto',
+      content: 'p-0 bg-transparent shadow-none ring-0 border-0 max-w-none pointer-events-auto',
     }"
   >
     <span
@@ -73,7 +72,6 @@ export const HIGHLIGHTED_PERMISSIONS: readonly Permission[] = [
 </script>
 
 <script setup lang="ts">
-
 const props = withDefaults(
   defineProps<{
     permission: Permission;
@@ -92,27 +90,23 @@ const categoryAppearance = computed(() => {
     case 'group':
       return {
         icon: 'i-heroicons-cog-6-tooth',
-        badgeClass:
-          'bg-purple-500/15 text-purple-800 dark:text-purple-300 border-purple-500/30',
+        badgeClass: 'bg-purple-500/15 text-purple-800 dark:text-purple-300 border-purple-500/30',
       };
     case 'events':
       return {
         icon: 'i-heroicons-calendar',
-        badgeClass:
-          'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/30',
+        badgeClass: 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/30',
       };
     case 'documents':
       return {
         icon: 'i-heroicons-document-text',
-        badgeClass:
-          'bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-500/30',
+        badgeClass: 'bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-500/30',
       };
     case 'media':
     default:
       return {
         icon: 'i-heroicons-photo',
-        badgeClass:
-          'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30',
+        badgeClass: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30',
       };
   }
 });

@@ -55,7 +55,10 @@
               <div
                 v-for="role in filteredSystemRoles"
                 :key="role.id"
-                :class="[LAYOUT_CONFIG.listCard, `flex-col !items-stretch ${SPACING_TOKENS.gap.sm}`]"
+                :class="[
+                  LAYOUT_CONFIG.listCard,
+                  `flex-col !items-stretch ${SPACING_TOKENS.gap.sm}`,
+                ]"
               >
                 <div :class="LAYOUT_CONFIG.flexBetween">
                   <div :class="LAYOUT_CONFIG.listCardInfo">
@@ -116,17 +119,17 @@
                 {{ ROLES_UI_TEXT.customRolesSectionTitle }}
               </p>
 
-              <div
-                v-if="customRoles.length === 0"
-                :class="TYPOGRAPHY_CONFIG.emptyStateText"
-              >
+              <div v-if="customRoles.length === 0" :class="TYPOGRAPHY_CONFIG.emptyStateText">
                 {{ ROLES_UI_TEXT.noCustomRoles }}
               </div>
 
               <div
                 v-for="role in filteredCustomRoles"
                 :key="role.id"
-                :class="[LAYOUT_CONFIG.listCard, `flex-col !items-stretch ${SPACING_TOKENS.gap.sm}`]"
+                :class="[
+                  LAYOUT_CONFIG.listCard,
+                  `flex-col !items-stretch ${SPACING_TOKENS.gap.sm}`,
+                ]"
               >
                 <div :class="LAYOUT_CONFIG.flexBetween">
                   <div :class="LAYOUT_CONFIG.listCardInfo">
@@ -313,7 +316,11 @@ const groupUuid = computed(() => route.params.uuid as string | undefined);
 const { canManageRoles, effectivePermissions } = useGroupPermission(groupUuid);
 
 /* --- ROLES LIST QUERY & FILTERING --- */
-const { data: rolesData, isLoading: isLoadingRoles, error: rolesError } = useGroupRolesQuery(groupUuid);
+const {
+  data: rolesData,
+  isLoading: isLoadingRoles,
+  error: rolesError,
+} = useGroupRolesQuery(groupUuid);
 
 const roleSearchQuery = ref('');
 const expandedRoleIds = ref<Set<string>>(new Set());
@@ -331,7 +338,11 @@ const toggleExpandRole = (roleId: string) => {
 const systemRoles = computed(() => (rolesData.value ?? []).filter((role) => role.isSystem));
 const customRoles = computed(() => (rolesData.value ?? []).filter((role) => !role.isSystem));
 
-const matchesSearch = (roleName: string, displayName: string, permissions: Permission[]): boolean => {
+const matchesSearch = (
+  roleName: string,
+  displayName: string,
+  permissions: Permission[],
+): boolean => {
   const query = roleSearchQuery.value.toLowerCase().trim();
   if (!query) return true;
 
@@ -345,15 +356,11 @@ const matchesSearch = (roleName: string, displayName: string, permissions: Permi
 };
 
 const filteredSystemRoles = computed(() =>
-  systemRoles.value.filter((role) =>
-    matchesSearch(role.name, role.displayName, role.permissions),
-  ),
+  systemRoles.value.filter((role) => matchesSearch(role.name, role.displayName, role.permissions)),
 );
 
 const filteredCustomRoles = computed(() =>
-  customRoles.value.filter((role) =>
-    matchesSearch(role.name, role.displayName, role.permissions),
-  ),
+  customRoles.value.filter((role) => matchesSearch(role.name, role.displayName, role.permissions)),
 );
 
 const rolesListModalTitle = computed(() =>
