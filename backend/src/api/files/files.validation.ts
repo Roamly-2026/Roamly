@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import * as FILE_CONSTANTS from '../../constants/files.constants';
+import { groupUuidSchema } from '../shared/common.validation';
 
 const parseTagsArray = (val: unknown): unknown => {
   if (Array.isArray(val)) return val;
@@ -89,9 +90,7 @@ export const fileIdValidationSchema = z.object({
   fileId: z.string().regex(/^\d+$/, 'File ID must be a valid number!'),
 });
 
-export const groupUuidValidationSchema = z.object({
-  groupUuid: z.uuid('Invalid group UUID format!'),
-});
+export const groupUuidValidationSchema = groupUuidSchema;
 
 export const sharingUpdateSchema = z.object({
   audience: z.enum(FILE_CONSTANTS.DOCUMENT_AUDIENCE),

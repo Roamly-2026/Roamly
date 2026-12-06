@@ -1,6 +1,4 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import process from 'node:process';
-
 export default defineNuxtConfig({
   compatibilityDate: '2023-10-10',
 
@@ -31,19 +29,16 @@ export default defineNuxtConfig({
     },
   },
 
-  routeRules: {
-    '/api/**': {
-      proxy: `${process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:5000'}/api/**`,
-    },
-  },
-
   devServer: {
     port: 5000,
   },
 
   runtimeConfig: {
+    // SSR internal  api url
+    apiBaseUrl: 'http://localhost:3000/api',
     public: {
       apiBaseUrl: 'http://localhost:3000/api',
+      socketUrl: 'http://localhost:3000',
     },
   },
 
