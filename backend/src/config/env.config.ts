@@ -6,6 +6,7 @@ dotenv.config();
 interface Config {
   port: number;
   nodeEnv: string;
+  frontendUrl: string;
   r2: {
     endpoint: string;
     publicAccessKeyId: string;
@@ -39,6 +40,7 @@ const nodeEnv = getEnvVar('NODE_ENV', 'development');
 export const config: Config = {
   port: parseInt(getEnvVar('PORT', '3000'), 10),
   nodeEnv: getEnvVar('NODE_ENV', 'development'),
+  frontendUrl: getEnvVar('FRONTEND_URL'),
   r2: {
     endpoint: getEnvVar('R2_ENDPOINT'),
     publicAccessKeyId: getEnvVar('R2_PUBLIC_ACCESS_KEY_ID'),
