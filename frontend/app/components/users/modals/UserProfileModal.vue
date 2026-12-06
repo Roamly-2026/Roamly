@@ -107,7 +107,7 @@ import RoleBadge from '~/components/groups/RoleBadge.vue';
 import PermissionBadge from '~/components/groups/PermissionBadge.vue';
 import { useGroupsStore } from '~/stores/groups.modals.store';
 import { useGroupRolesQuery } from '~/queries/roles.query';
-import { type Permission } from '~/utils/constants/permissions.constants';
+import type { Permission } from '~/utils/constants/permissions.constants';
 import { ROLES_UI_TEXT } from '~/utils/constants/roles.constants';
 
 const props = defineProps<{
