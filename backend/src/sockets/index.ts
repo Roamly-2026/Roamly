@@ -7,23 +7,23 @@ import { setSocketServer } from './locations.rooms';
 import { logger } from '../config/logger.config';
 
 export const initSocketServer = (httpServer: HttpServer): Server => {
-    const io = new Server(httpServer, {
-        cors: {
-            origin: config.corsOrigin,
-            credentials: true,
-        },
-    });
+  const io = new Server(httpServer, {
+    cors: {
+      origin: config.corsOrigin,
+      credentials: true,
+    },
+  });
 
-    setSocketServer(io);
+  setSocketServer(io);
 
-    // global jwt auth for every new websocket connection
-    io.use(socketAuthMiddleware);
+  // global jwt auth for every new websocket connection
+  io.use(socketAuthMiddleware);
 
-    io.on('connection', (socket: Socket) => {
-        void registerLocationHandlers(io, socket);
-    });
+  io.on('connection', (socket: Socket) => {
+    void registerLocationHandlers(io, socket);
+  });
 
-    logger.info('Socket.io server initialized');
+  logger.info('Socket.io server initialized');
 
-    return io;
+  return io;
 };

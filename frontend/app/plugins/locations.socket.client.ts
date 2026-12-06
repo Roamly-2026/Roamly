@@ -9,28 +9,28 @@ import { watch } from 'vue';
 import { locationsService } from '~/services/locationsService';
 
 export default defineNuxtPlugin(() => {
-    const { token } = useAuth();
-    const { connect, disconnect, startTracking } = useLocationsSocket();
+  const { token } = useAuth();
+  const { connect, disconnect, startTracking } = useLocationsSocket();
 
-    watch(
-        token,
-        async (newToken) => {
-            if (newToken) {
-                connect(newToken);
+  watch(
+    token,
+    async (newToken) => {
+      if (newToken) {
+        connect(newToken);
 
-                try {
-                    const response = await locationsService.getGlobalSharingStatus();
+        try {
+          const response = await locationsService.getGlobalSharingStatus();
 
-                    if (response.data?.sharing) {
-                        startTracking();
-                    }
-                } catch {
-                    // silent fallback, map page will still handle local toggle
-                }
-            } else {
-                disconnect();
-            }
-        },
-        { immediate: true },
-    );
+          if (response.data?.sharing) {
+            startTracking();
+          }
+        } catch {
+          // silent fallback, map page will still handle local toggle
+        }
+      } else {
+        disconnect();
+      }
+    },
+    { immediate: true },
+  );
 });

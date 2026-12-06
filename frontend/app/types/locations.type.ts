@@ -1,20 +1,20 @@
 // frontend/app/types/locations.type.ts
 
 export interface GroupMemberLocationDto {
-    user_uuid: string;
-    username: string;
-    profile_image_url?: string | null;
-    latitude: number | null;
-    longitude: number | null;
-    is_online: boolean;
-    last_seen_at: string | null;
-    share_location?: boolean;
-    location_shared_until?: string | null;
+  user_uuid: string;
+  username: string;
+  profile_image_url?: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  is_online: boolean;
+  last_seen_at: string | null;
+  share_location?: boolean;
+  location_shared_until?: string | null;
 }
 
 export interface UpdateLocationSharingRuleDto {
-    share_location: boolean;
-    location_shared_until?: string | null;
+  share_location: boolean;
+  location_shared_until?: string | null;
 }
 
 // Socket.io payloads
@@ -46,7 +46,7 @@ export interface MapUserLocation {
 
 export interface GlobalLocationSharingDto {
   sharing: boolean;
-  group_count: number,
+  group_count: number;
 }
 
 export interface DisableAllLocationSharingDto {

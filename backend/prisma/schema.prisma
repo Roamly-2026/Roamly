@@ -81,19 +81,19 @@ model visibilities {
 }
 
 model group_profiles {
-  user_id            Int
-  group_id           Int
-  system_role        SystemRole @default(MEMBER)
-  custom_role_id     Int?
-  custom_permissions Json       @default("{\"allow\":[],\"deny\":[]}") @db.JsonB
-  nickname           String?    @unique @db.VarChar(64)
-  description        String?    @db.VarChar(255)
+  user_id               Int
+  group_id              Int
+  system_role           SystemRole    @default(MEMBER)
+  custom_role_id        Int?
+  custom_permissions    Json          @default("{\"allow\":[],\"deny\":[]}") @db.JsonB
+  nickname              String?       @unique @db.VarChar(64)
+  description           String?       @db.VarChar(255)
   share_location        Boolean       @default(false)
   location_shared_until DateTime?     @db.Timestamp(6)
-  event_rsvps        event_rsvps[]
-  groups             groups     @relation(fields: [group_id], references: [group_id], onDelete: Cascade, onUpdate: NoAction)
-  users              users      @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
-  custom_role        roles?     @relation(fields: [custom_role_id, group_id], references: [role_id, group_id], onDelete: NoAction, onUpdate: NoAction)
+  event_rsvps           event_rsvps[]
+  groups                groups        @relation(fields: [group_id], references: [group_id], onDelete: Cascade, onUpdate: NoAction)
+  users                 users         @relation(fields: [user_id], references: [user_id], onDelete: Cascade, onUpdate: NoAction)
+  custom_role           roles?        @relation(fields: [custom_role_id, group_id], references: [role_id, group_id], onDelete: NoAction, onUpdate: NoAction)
 
   @@id([user_id, group_id])
 }
