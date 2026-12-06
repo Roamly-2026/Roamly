@@ -1,4 +1,7 @@
+/* frontend/app/assets/css/main.css */
 @import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
 @import './toast.css';
 @import './tokens.css';
 @import './utilities.css';
@@ -82,6 +85,7 @@ html {
 
 body {
   padding-right: 0 !important;
+  color: var(--theme-text-primary);
   background-color: var(--theme-bg-page);
   background-image: var(--app-bg-image, none);
   background-size: cover;

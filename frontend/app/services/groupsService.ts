@@ -130,7 +130,7 @@ export const groupsService = {
 
   async inviteUser(
     groupUuid: string,
-    data: { invitedUserEmail: string; inviteWithRole: string },
+    data: { invitedUserEmail: string; inviteWithRole: string; customRoleUuid?: string },
   ): Promise<void> {
     const api = useApi();
     await api<ApiResponse<void>>(`/groups/${groupUuid}/invite`, {
@@ -144,5 +144,13 @@ export const groupsService = {
     await api<ApiResponse<void>>(`/groups/${groupUuid}/users/${userUuid}`, {
       method: 'DELETE',
     });
+  },
+
+  async getGroupMembers(groupUuid: string): Promise<GroupProfileDto[]> {
+    const api = useApi();
+    const response = await api<ApiResponse<GroupProfileDto[]>>(`/groups/${groupUuid}/members`, {
+      method: 'GET',
+    });
+    return response.data ?? [];
   },
 };

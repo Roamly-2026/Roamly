@@ -48,8 +48,8 @@ export const TYPOGRAPHY_CONFIG = {
   // ------------------- SEMANTIC META & BODY ROLES -------------------
   metaHighlight: `${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary}`,
   metaHighlightCap: `${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} capitalize`,
-  metaLabelSoft: `${FONT_WEIGHTS.medium} ${OPACITY_TOKENS.subtle}`,
-  metaTime: `${FONT_WEIGHTS.semibold}`,
+  metaLabelSoft: `${FONT_WEIGHTS.medium} ${COLOR_TOKENS.text.primaryMuted}`,
+  metaTime: `${FONT_WEIGHTS.semibold} ${COLOR_TOKENS.text.primarySoft}`,
   bodySmSoft: `${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primarySoft} ${FONT_WEIGHTS.medium}`,
   bodySmMuted: `${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primaryMuted}`,
   bodySmMutedTruncate: `${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primaryMuted} truncate`,
@@ -89,8 +89,8 @@ export const TYPOGRAPHY_CONFIG = {
   homeCardExtendedBox: `${SPACING_TOKENS.my.xs} ${BORDER_TOKENS.dividerTop} w-full ${SPACING_TOKENS.pt.md} ${COLOR_TOKENS.text.inverse} ${OPACITY_TOKENS.high} ${TEXT_LEADING.relaxed}`,
 
   // ------------------- HEADER NAV TEXTS -------------------
-  logoText: `${TEXT_SIZES.lg} md:${TEXT_SIZES.xl} ${FONT_WEIGHTS.semibold} ${TEXT_TRACKING.wider}`,
-  navLink: `hover:${COLOR_TOKENS.text.brandHover} hover:underline underline-offset-4 ${INTERACTION_TOKENS.base}`,
+  logoText: `${TEXT_SIZES.lg} md:${TEXT_SIZES.xl} ${FONT_WEIGHTS.semibold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wider}`,
+  navLink: `${COLOR_TOKENS.text.primary} hover:${COLOR_TOKENS.text.brandHover} hover:underline underline-offset-4 ${INTERACTION_TOKENS.base}`,
   headerUsername: `${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wide} ${TEXT_SIZES.sm} hidden sm:block`,
   loadingTitle: `${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wider} animate-pulse`,
 
@@ -100,9 +100,9 @@ export const TYPOGRAPHY_CONFIG = {
   authResendBtn: `${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} ${COLOR_TOKENS.text.brandAccent} hover:${COLOR_TOKENS.text.brandHover} hover:underline underline-offset-4 ${INTERACTION_TOKENS.base}`,
 
   // ------------------- PROFILE TEXTS -------------------
-  profileLabel: `w-28 ${FONT_WEIGHTS.medium} ${OPACITY_TOKENS.soft} shrink-0`,
-  profileValue: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.lg} truncate`,
-  profileValueLg: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.xl} ${TEXT_LEADING.none}`,
+  profileLabel: `w-28 ${FONT_WEIGHTS.medium} ${COLOR_TOKENS.text.primaryMuted} shrink-0`,
+  profileValue: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.lg} ${COLOR_TOKENS.text.primary} truncate`,
+  profileValueLg: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.xl} ${COLOR_TOKENS.text.primary} ${TEXT_LEADING.none}`,
 
   // ------------------- MODAL TEXTS & FORMS -------------------
   modalText: `${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primarySoft} ${SPACING_TOKENS.py.sm} ${TEXT_LEADING.relaxed}`,

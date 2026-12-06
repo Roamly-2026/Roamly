@@ -14,12 +14,23 @@
       @confirm="confirmJoin"
     >
       <template #body>
-        <p :class="TYPOGRAPHY_CONFIG.modalText">
-          {{ UI_TEXT.groups.joinConfirmation }}
-          <span v-if="groupsStore.selectedGroupToJoin" :class="TYPOGRAPHY_CONFIG.modalHighlight">
-            „{{ groupsStore.selectedGroupToJoin.name }}”
-          </span>
-        </p>
+        <div :class="LAYOUT_CONFIG.modalForm">
+          <p :class="TYPOGRAPHY_CONFIG.modalText">
+            {{ UI_TEXT.groups.joinConfirmation }}
+            <span v-if="groupsStore.selectedGroupToJoin" :class="TYPOGRAPHY_CONFIG.modalHighlight">
+              „{{ groupsStore.selectedGroupToJoin.name }}”
+            </span>
+          </p>
+          <p v-if="groupsStore.selectedGroupToJoin" :class="TYPOGRAPHY_CONFIG.bodySmSoft">
+            {{ UI_TEXT.groups.roleLabel }}
+            <span :class="TYPOGRAPHY_CONFIG.metaHighlightCap">{{
+              getGroupRoleLabel(
+                groupsStore.selectedGroupToJoin.system_role,
+                groupsStore.selectedGroupToJoin.custom_role,
+              )
+            }}</span>
+          </p>
+        </div>
       </template>
     </ConfirmModal>
   </div>
@@ -31,6 +42,7 @@ import { computed } from 'vue';
 import { useGroupsStore } from '~/stores/groups.modals.store';
 import { useJoinGroupMutation } from '~/queries/groups.mutation';
 import { getErrorMessage } from '~/utils/error.utils';
+import { getGroupRoleLabel } from '~/utils/groups.utils';
 
 /* --- COMPOSABLES --- */
 const groupsStore = useGroupsStore();

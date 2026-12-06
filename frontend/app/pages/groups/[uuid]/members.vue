@@ -15,6 +15,7 @@
         :error="error"
         :search-query="searchQuery"
         :can-rename-group="canRenameGroup"
+        :can-manage-roles="canManageRoles"
         :can-invite-member="canInviteMember"
         :can-remove-member="canRemoveMember"
         :can-delete-group="canDeleteGroup"
@@ -35,6 +36,7 @@
         :error="error"
         :search-query="searchQuery"
         :can-rename-group="canRenameGroup"
+        :can-manage-roles="canManageRoles"
         :can-invite-member="canInviteMember"
         :can-remove-member="canRemoveMember"
         :can-delete-group="canDeleteGroup"
@@ -50,6 +52,9 @@
 
     <!-- User profile modal — groupUuid enables fetching the member's shared documents -->
     <UserProfileModal :group-uuid="groupUuid" />
+
+    <!-- Group roles management modals -->
+    <GroupRolesModals />
   </div>
 </template>
 
@@ -57,9 +62,10 @@
 /* --- IMPORTS --- */
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useGroupPermission } from '~/composables/useGroupPermission';
 import { useScreenSize } from '~/composables/useScreenSize';
 import { useProtectedPage } from '~/composables/useProtectedPage';
-import { useGroupInfosQuery } from '~/queries/groups.query';
+import { useGroupInfosQuery, useGroupMembersQuery } from '~/queries/groups.query';
 import { useGroupsStore } from '~/stores/groups.modals.store';
 import type { GroupOutDto, GroupProfileDto } from '~/types/groups.type';
 
@@ -79,7 +85,23 @@ const debouncedQuery = ref('');
 let debounceTimeout: ReturnType<typeof setTimeout>;
 
 /* --- API QUERIES --- */
-const { data: groupInfos, isLoading, error } = useGroupInfosQuery(groupUuid);
+const {
+  data: groupInfos,
+  isLoading: isLoadingInfos,
+  error: infosError,
+} = useGroupInfosQuery(groupUuid);
+const {
+  data: groupMembers,
+  isLoading: isLoadingMembers,
+  error: membersError,
+} = useGroupMembersQuery(groupUuid);
+
+const isLoading = computed(() => isLoadingInfos.value || isLoadingMembers.value);
+const error = computed(() => membersError.value || infosError.value);
+
+const membersList = computed<GroupProfileDto[]>(
+  () => groupMembers.value ?? groupInfos.value?.group_profiles ?? [],
+);
 
 /* --- FILTER LOGIC --- */
 watch(searchQuery, (newVal) => {
@@ -90,22 +112,27 @@ watch(searchQuery, (newVal) => {
 });
 
 const filteredMembers = computed(() => {
-  if (!groupInfos.value?.group_profiles) return [];
-  if (!debouncedQuery.value) return groupInfos.value.group_profiles;
+  if (!membersList.value.length) return [];
+  if (!debouncedQuery.value) return membersList.value;
 
   const query = debouncedQuery.value.toLowerCase();
-  return groupInfos.value.group_profiles.filter(
+  return membersList.value.filter(
     (profile) =>
       profile.users.username.toLowerCase().includes(query) ||
       getGroupRoleLabel(profile.system_role, profile.custom_role).toLowerCase().includes(query),
   );
 });
 
-const { currentUserUuid, systemRole, customRole, hasPermission } = useGroupPermission(groupUuid);
+const {
+  currentUserUuid,
+  systemRole,
+  customRole,
+  canManageGroup: canRenameGroup,
+  canManageRoles,
+  canManageMembers: canInviteMember,
+  canReadEvents,
+} = useGroupPermission(groupUuid);
 
-const canRenameGroup = computed(() => hasPermission(PERMISSIONS.GROUP_MANAGE));
-const canInviteMember = computed(() => hasPermission(PERMISSIONS.MEMBERS_MANAGE));
-const canReadEvents = computed(() => hasPermission(PERMISSIONS.EVENTS_READ));
 const canDeleteGroup = computed(() => systemRole.value === SYSTEM_ROLES.OWNER);
 const canLeaveCurrentGroup = computed(() =>
   canLeaveGroup(systemRole.value, groupInfos.value?.current_size),
@@ -145,8 +172,13 @@ const handleOpenProfile = (profile: GroupProfileDto) => {
     userUuid: profile.users.uuid,
     username: profile.users.username,
     email: profile.users.email,
+    profile_image_url: profile.users.profile_image_url ?? null,
     system_role: profile.system_role,
     custom_role: profile.custom_role,
+    custom_permissions: profile.custom_permissions,
+    effective_permissions: profile.effective_permissions,
+    nickname: profile.nickname,
+    description: profile.description,
     joinedAt: groupInfos.value?.created_at ?? UI_TEXT.common.unknown,
   });
 };
