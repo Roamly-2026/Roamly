@@ -1,43 +1,53 @@
 // frontend/app/services/locationsService.ts
 import { useApi } from '~/composables/useApi';
-import type { DisableAllLocationSharingDto, GlobalLocationSharingDto, GroupMemberLocationDto, UpdateLocationSharingRuleDto } from '~/types/locations.type';
+import type {
+  DisableAllLocationSharingDto,
+  GlobalLocationSharingDto,
+  GroupMemberLocationDto,
+  UpdateLocationSharingRuleDto,
+} from '~/types/locations.type';
 
 export const locationsService = {
-    getGroupLocations(groupUuid: string) {
-        const api = useApi();
-        
-        return api<{ status: string, message: string, data: GroupMemberLocationDto[] }>(`/locations/${groupUuid}`, {
-            method: 'GET',
-        });
-    },
+  getGroupLocations(groupUuid: string) {
+    const api = useApi();
 
-    updateSharing(groupUuid: string, payload: UpdateLocationSharingRuleDto) {
-        const api = useApi();
+    return api<{ status: string; message: string; data: GroupMemberLocationDto[] }>(
+      `/locations/${groupUuid}`,
+      {
+        method: 'GET',
+      },
+    );
+  },
 
-        return api<{ message?: string }>(`/locations/${groupUuid}/sharing`, {
-            method: 'PATCH',
-            body: payload,
-        });
-    },
+  updateSharing(groupUuid: string, payload: UpdateLocationSharingRuleDto) {
+    const api = useApi();
 
-    getGlobalSharingStatus() {
-        const api = useApi();
+    return api<{ message?: string }>(`/locations/${groupUuid}/sharing`, {
+      method: 'PATCH',
+      body: payload,
+    });
+  },
 
-        return api<{ status: string; message: string; data: GlobalLocationSharingDto }>(
-            '/locations/sharing', {
-                method: 'GET',
-            },
-        );
-    },
+  getGlobalSharingStatus() {
+    const api = useApi();
 
-    disableAllSharing() {
-        const api = useApi();
+    return api<{ status: string; message: string; data: GlobalLocationSharingDto }>(
+      '/locations/sharing',
+      {
+        method: 'GET',
+      },
+    );
+  },
 
-        return api<{ status: string; message: string; data: GlobalLocationSharingDto }>(
-            '/locations/sharing', {
-                method: 'PATCH',
-                body: { share_location: false } satisfies DisableAllLocationSharingDto,
-            },
-        );
-    },
+  disableAllSharing() {
+    const api = useApi();
+
+    return api<{ status: string; message: string; data: GlobalLocationSharingDto }>(
+      '/locations/sharing',
+      {
+        method: 'PATCH',
+        body: { share_location: false } satisfies DisableAllLocationSharingDto,
+      },
+    );
+  },
 };

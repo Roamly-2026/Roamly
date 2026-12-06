@@ -166,7 +166,11 @@ const renderUserMarkers = () => {
   }
 
   props.userLocations.forEach((user) => {
-    const fillColor = user.is_self ? MAP_MARKER_COLORS.userSelf : user.is_online ? MAP_MARKER_COLORS.userOnline : MAP_MARKER_COLORS.userOffline;
+    const fillColor = user.is_self
+      ? MAP_MARKER_COLORS.userSelf
+      : user.is_online
+        ? MAP_MARKER_COLORS.userOnline
+        : MAP_MARKER_COLORS.userOffline;
 
     const marker = L.circleMarker([user.lat, user.lng], {
       radius: user.is_self ? 9 : 8,
@@ -177,7 +181,13 @@ const renderUserMarkers = () => {
     });
 
     const safeName = escapeHtml(user.username);
-    const statusLabel = user.is_self ? 'You (Live)' : user.is_online ? 'Online' : user.last_seen_at ? `Last seen ${formatLastSeen(user.last_seen_at)}` : 'Offline';
+    const statusLabel = user.is_self
+      ? 'You (Live)'
+      : user.is_online
+        ? 'Online'
+        : user.last_seen_at
+          ? `Last seen ${formatLastSeen(user.last_seen_at)}`
+          : 'Offline';
 
     marker.bindTooltip(
       `<div class="text-center">

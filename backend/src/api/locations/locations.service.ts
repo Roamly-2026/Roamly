@@ -1,18 +1,17 @@
-import prisma from "../../prisma";
-import { logger } from "../../config/logger.config";
-import { ROLES } from "../../constants/roles.constants";
-import { ForbiddenError } from "../../utils/ServerError";
+import prisma from '../../prisma';
+import { logger } from '../../config/logger.config';
 import { joinUserToGroupRoom, leaveUserFromGroupRooms } from '../../sockets/locations.rooms';
+import { PermissionContext } from '../../types/permissions.types';
 
 export interface CachedLocation {
-    latitude: number;
-    longitude: number;
-    updatedAt: number;
+  latitude: number;
+  longitude: number;
+  updatedAt: number;
 }
 
 export interface SharingRule {
-    group_uuid: string;
-    location_shared_until: Date | null;
+  group_uuid: string;
+  location_shared_until: Date | null;
 }
 
 export interface GroupMemberLocation {
@@ -56,42 +55,37 @@ const activeSharingGroups = new Map<string, SharingRule[]>();
 
 // Socket.io functions
 export const initUserSession = async (userUuid: string): Promise<string[]> => {
-    const user = await prisma.users.findUniqueOrThrow({
-        where: { uuid: userUuid },
+  const user = await prisma.users.findUniqueOrThrow({
+    where: { uuid: userUuid },
+    select: {
+      group_profiles: {
         select: {
-            group_profiles: {
-                where: {
-                    roles: {
-                        type: { in: [ROLES.LEADER, ROLES.MEMBER] },
-                    },
-                },
-                select: {
-                    share_location: true,
-                    location_shared_until: true,
-                    groups: {
-                        select: { uuid: true },
-                    },
-                },
-            },
+          share_location: true,
+          location_shared_until: true,
+          groups: {
+            select: { uuid: true },
+          },
         },
-    });
+      },
+    },
+  });
 
-    const now = new Date();
-    
-    const sharing: SharingRule[] = user.group_profiles
-      .filter(
-        (p: ProfileWithGroup) =>
-          p.share_location && (!p.location_shared_until || p.location_shared_until > now)
-      )
-      .map((p: ProfileWithGroup) => ({
-        group_uuid: p.groups.uuid,
-        location_shared_until: p.location_shared_until,
-      }));
+  const now = new Date();
 
-    activeSharingGroups.set(userUuid, sharing);
+  const sharing: SharingRule[] = user.group_profiles
+    .filter(
+      (p: ProfileWithGroup) =>
+        p.share_location && (!p.location_shared_until || p.location_shared_until > now),
+    )
+    .map((p: ProfileWithGroup) => ({
+      group_uuid: p.groups.uuid,
+      location_shared_until: p.location_shared_until,
+    }));
 
-    // users only join Socket.io rooms where they also share their location
-    return sharing.map((s: SharingRule) => s.group_uuid);
+  activeSharingGroups.set(userUuid, sharing);
+
+  // users only join Socket.io rooms where they also share their location
+  return sharing.map((s: SharingRule) => s.group_uuid);
 };
 
 export const refreshSharingRules = async (userUuid: string): Promise<void> => {
@@ -101,9 +95,6 @@ export const refreshSharingRules = async (userUuid: string): Promise<void> => {
     where: {
       users: { uuid: userUuid },
       share_location: true,
-      roles: {
-        type: { in: [ROLES.LEADER, ROLES.MEMBER] },
-      },
     },
     select: {
       location_shared_until: true,
@@ -132,18 +123,21 @@ export const updateLiveLocation = (
 
   const rules = activeSharingGroups.get(userUuid) || [];
   const targetGroupUuids = rules
-    .filter((r: SharingRule) => !r.location_shared_until || r.location_shared_until.getTime() >= now)
+    .filter(
+      (r: SharingRule) => !r.location_shared_until || r.location_shared_until.getTime() >= now,
+    )
     .map((r: SharingRule) => r.group_uuid);
 
   return { targetGroupUuids, updatedAt: now };
 };
 
-export const persistAndCleanSession = async (userUuid: string, clearSession: boolean = true): Promise<string[]> => {
+export const persistAndCleanSession = async (
+  userUuid: string,
+  clearSession: boolean = true,
+): Promise<string[]> => {
   const lastLocation = lastKnownLocations.get(userUuid);
   const rules = activeSharingGroups.get(userUuid) || [];
-  const notifiedGroupUuids = lastLocation
-    ? rules.map((r: SharingRule) => r.group_uuid)
-    : [];
+  const notifiedGroupUuids = lastLocation ? rules.map((r: SharingRule) => r.group_uuid) : [];
 
   if (lastLocation) {
     try {
@@ -171,35 +165,26 @@ export const persistAndCleanSession = async (userUuid: string, clearSession: boo
 
 // rest api service functions
 export const getGroupLocations = async (
-  userUuid: string,
-  groupUuid: string,
+  context: PermissionContext,
 ): Promise<GroupMemberLocation[]> => {
-  const user = await prisma.users.findUniqueOrThrow({
-    where: { uuid: userUuid },
-  });
-
-  const group = await prisma.groups.findUniqueOrThrow({
-    where: { uuid: groupUuid },
-  });
-
-  const isMember = await prisma.group_profiles.findFirst({
+  const profile = await prisma.group_profiles.findUniqueOrThrow({
     where: {
-      user_id: user.user_id,
-      group_id: group.group_id,
-      roles: {
-        type: { in: [ROLES.LEADER, ROLES.MEMBER] },
+      user_id_group_id: {
+        user_id: context.userId,
+        group_id: context.groupId,
       },
+    },
+    select: {
+      share_location: true,
+      location_shared_until: true,
     },
   });
 
-  if (!isMember) {
-    throw new ForbiddenError('Only members of this group can view locations!');
-  }
-
   const now = new Date();
 
-  const isActiveSharing = isMember.share_location &&
-    (!isMember.location_shared_until || isMember.location_shared_until > now);
+  const isActiveSharing =
+    profile.share_location &&
+    (!profile.location_shared_until || profile.location_shared_until > now);
 
   // Only users who share their locations can see other users locations
   if (!isActiveSharing) {
@@ -208,11 +193,8 @@ export const getGroupLocations = async (
 
   const members = await prisma.group_profiles.findMany({
     where: {
-      group_id: group.group_id,
+      group_id: context.groupId,
       share_location: true,
-      roles: {
-        type: { in: [ROLES.LEADER, ROLES.MEMBER] },
-      },
       OR: [{ location_shared_until: null }, { location_shared_until: { gt: now } }],
     },
     include: {
@@ -242,13 +224,12 @@ export const getGroupLocations = async (
       last_seen_at: live
         ? new Date(live.updatedAt).toISOString()
         : (member.users.last_seen_at?.toISOString() ?? null),
-    }
+    };
   });
 };
 
 export const toggleLocationSharing = async (
-  userUuid: string,
-  groupUuid: string,
+  context: PermissionContext,
   shareLocation: boolean,
   locationSharedUntil?: string | null,
 ): Promise<{
@@ -256,36 +237,13 @@ export const toggleLocationSharing = async (
   share_location: boolean;
   location_shared_until: Date | null;
 }> => {
-  const user = await prisma.users.findUniqueOrThrow({
-    where: { uuid: userUuid },
-  });
-
-  const group = await prisma.groups.findUniqueOrThrow({
-    where: { uuid: groupUuid },
-  });
-
-  const isMember = await prisma.group_profiles.findFirst({
-    where: {
-      user_id: user.user_id,
-      group_id: group.group_id,
-      roles: {
-        type: { in: [ROLES.LEADER, ROLES.MEMBER] },
-      },
-    },
-  });
-
-  if (!isMember) {
-    throw new ForbiddenError('Only members of this group can update location sharing!');
-  }
-
-  const sharedUntil =
-    shareLocation && locationSharedUntil ? new Date(locationSharedUntil) : null;
+  const sharedUntil = shareLocation && locationSharedUntil ? new Date(locationSharedUntil) : null;
 
   const updated = await prisma.group_profiles.update({
     where: {
       user_id_group_id: {
-        user_id: user.user_id,
-        group_id: group.group_id,
+        user_id: context.userId,
+        group_id: context.groupId,
       },
     },
     data: {
@@ -299,23 +257,21 @@ export const toggleLocationSharing = async (
   });
 
   // updating the socket.io memory cash
-  await refreshSharingRules(userUuid);
+  await refreshSharingRules(context.userUuid);
 
   if (shareLocation) {
-    joinUserToGroupRoom(userUuid, group.uuid);
+    joinUserToGroupRoom(context.userUuid, context.groupUuid);
   } else {
-    leaveUserFromGroupRooms(userUuid, [group.uuid]);
+    leaveUserFromGroupRooms(context.userUuid, [context.groupUuid]);
   }
 
   return {
-    group_uuid: group.uuid,
+    group_uuid: context.groupUuid,
     ...updated,
-  };  
+  };
 };
 
-export const getGlobalSharingStatus = async (
-  userUuid: string
-): Promise<GlobalLocationInfo> => {
+export const getGlobalSharingStatus = async (userUuid: string): Promise<GlobalLocationInfo> => {
   const now = new Date();
 
   const activeGroupsCount = await prisma.group_profiles.count({
@@ -323,16 +279,8 @@ export const getGlobalSharingStatus = async (
       users: {
         uuid: userUuid,
       },
-      roles: {
-        type: {
-          in: [ROLES.LEADER, ROLES.MEMBER],
-        },
-      },
       share_location: true,
-      OR: [
-        { location_shared_until: null },
-        { location_shared_until: { gt: now } },
-      ],
+      OR: [{ location_shared_until: null }, { location_shared_until: { gt: now } }],
     },
   });
 
@@ -342,9 +290,7 @@ export const getGlobalSharingStatus = async (
   };
 };
 
-export const disableAllLocationSharing = async (
-  userUuid: string,
-): Promise<GlobalLocationInfo> => {
+export const disableAllLocationSharing = async (userUuid: string): Promise<GlobalLocationInfo> => {
   const user = await prisma.users.findUniqueOrThrow({
     where: {
       uuid: userUuid,
@@ -355,11 +301,6 @@ export const disableAllLocationSharing = async (
     where: {
       user_id: user.user_id,
       share_location: true,
-      roles: {
-        type: {
-          in: [ROLES.LEADER, ROLES.MEMBER]
-        },
-      },
     },
 
     data: {

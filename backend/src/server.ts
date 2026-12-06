@@ -1,4 +1,4 @@
-import http from 'http'
+import http from 'http';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -53,7 +53,7 @@ httpServer.on('error', (error: Error) => {
 
 httpServer.listen(Number(PORT), '0.0.0.0', () => {
   logger.info({ port: PORT }, 'Server started');
-  
+
   // starting Cron background processes, only after a succesfull server startup
   startCronJobs();
 });

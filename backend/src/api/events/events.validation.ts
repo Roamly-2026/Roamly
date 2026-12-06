@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { EVENT_RSVP_STATUS, EVENT_VISIBILITY } from '../../constants/events.constants';
-import { emailSchema, groupUuidSchema, optionalCoordinatesSchema } from '../shared/common.validation';
+import {
+  emailSchema,
+  groupUuidSchema,
+  optionalCoordinatesSchema,
+} from '../shared/common.validation';
 
 export const createEventSchema = z
   .object({

@@ -31,8 +31,10 @@
             :loading="isUpdatingSharing"
             :icon="isSharingInGroup ? 'i-heroicons-signal' : 'i-heroicons-map-pin'"
             :tooltip="
-              isSharingInGroup ? 'Stop sharing your live location with this group'
-                              : 'Share your live location with this group'"
+              isSharingInGroup
+                ? 'Stop sharing your live location with this group'
+                : 'Share your live location with this group'
+            "
             size="sm"
             @click="handleToggleSharing"
           >
@@ -82,16 +84,15 @@ const { data: currentUser } = useCurrentUserQuery();
 const { data: groupLocations } = useGroupLocationsQuery(groupUuid);
 
 /* --- MUTATIONS --- */
-const { mutateAsync: updateSharing, isLoading: isUpdatingSharing } = useUpdateLocationSharingMutation(groupUuid);
+const { mutateAsync: updateSharing, isLoading: isUpdatingSharing } =
+  useUpdateLocationSharingMutation(groupUuid);
 
 /* --- LIVE LOCATION LOGIC --- */
 const myMemberLocation = computed(() =>
   groupLocations.value?.find((member) => member.user_uuid === currentUser.value?.uuid),
 );
 
-const isSharingInGroup = computed(() => 
-  Boolean(myMemberLocation.value),
-);
+const isSharingInGroup = computed(() => Boolean(myMemberLocation.value));
 
 // If locationSharing is alredy enabled for this group (e.g. after page reload),
 // automatically resume browser gps tracking

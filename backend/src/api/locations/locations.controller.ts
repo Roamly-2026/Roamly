@@ -1,61 +1,69 @@
-import { Request, Response } from "express";
-import { BaseController } from "../../utils/BaseController";
-import * as locationsService from "./locations.service"
+import { Request, Response } from 'express';
+import { BaseController } from '../../utils/BaseController';
+import * as locationsService from './locations.service';
 
 class LocationController extends BaseController {
-    public getGroupLocations = this.handleAsync(async (req: Request, res: Response): Promise<void> => {
-        const user = res.locals.user!;
+  public getGroupLocations = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const context = res.locals.permissions!;
 
-        const groupUuid = req.params.groupUuid as string;
+      const locations = await locationsService.getGroupLocations(context);
 
-        const locations = await locationsService.getGroupLocations(user.uuid, groupUuid);
+      res.status(200).json({
+        status: 'success',
+        message: 'Group locations retrieved successfully!',
+        data: locations,
+      });
+    },
+  );
 
-        res.status(200).json({
-            status: 'success',
-            message: 'Group locations retrieved successfully!',
-            data: locations,
-        });
-    });
+  public toggleLocationSharing = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const context = res.locals.permissions!;
 
-    public toggleLocationSharing = this.handleAsync(async (req: Request, res: Response): Promise<void> => {
-        const user = res.locals.user!;
+      const { share_location, location_shared_until } = req.body;
 
-        const groupUuid = req.params.groupUuid as string;
+      const updatedSharing = await locationsService.toggleLocationSharing(
+        context,
+        share_location,
+        location_shared_until,
+      );
 
-        const { share_location, location_shared_until } = req.body;
+      res.status(200).json({
+        status: 'success',
+        message: 'Location sharing updated successfully!',
+        data: updatedSharing,
+      });
+    },
+  );
 
-        const updatedSharing = await locationsService.toggleLocationSharing(user.uuid, groupUuid, share_location, location_shared_until);
+  public getGlobalSharingStatus = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const user = res.locals.user!;
 
-        res.status(200).json({
-            status: 'success',
-            message: 'Location sharing updated successfully!',
-            data: updatedSharing,
-        });
-    });
+      const sharingStatus = await locationsService.getGlobalSharingStatus(user.uuid);
 
-    public getGlobalSharingStatus = this.handleAsync(async (req: Request, res: Response): Promise<void> => {
-        const user = res.locals.user!;
+      res.status(200).json({
+        status: 'success',
+        message: 'Global location sharing status retrieved successfully!',
+        data: sharingStatus,
+      });
+    },
+  );
 
-        const sharingStatus = await locationsService.getGlobalSharingStatus(user.uuid);
+  public disableAllLocationSharing = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const user = res.locals.user!;
 
-        res.status(200).json({
-            status: 'success',
-            message: 'Global location sharing status retrieved successfully!',
-            data: sharingStatus,
-        });
-    });
+      const updatedStatus = await locationsService.disableAllLocationSharing(user.uuid);
 
-    public disableAllLocationSharing = this.handleAsync(async (req: Request, res: Response): Promise<void> => {
-        const user = res.locals.user!;
-
-        const updatedStatus = await locationsService.disableAllLocationSharing(user.uuid);
-
-        res.status(200).json({
-            status: 'success',
-            message: 'Location sharing disabled for all groups successfully!',
-            data: updatedStatus,
-        });
-    });
+      res.status(200).json({
+        status: 'success',
+        message: 'Location sharing disabled for all groups successfully!',
+        data: updatedStatus,
+      });
+    },
+  );
 }
 
 export default new LocationController();
