@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middlewares/auth.middleware';
 import filesController from './files.controller';
-import { uploadDocument, uploadMedia } from '../../middlewares/upload.middleware';
 import { validateData } from '../../middlewares/validate.middleware';
 import * as zodSchemas from './files.validation';
 import { requireGroupAccess, requirePermission } from '../../middlewares/permission.middleware';
@@ -12,8 +11,13 @@ const router = Router();
 router.use(requireAuth);
 
 router.post(
+  '/documents/presign',
+  validateData(zodSchemas.presignPrivateDocumentSchema, 'body'),
+  filesController.presignPrivateDocument,
+);
+
+router.post(
   '/documents',
-  uploadDocument.single('file'),
   validateData(zodSchemas.privateDocumentDataSchema, 'body'),
   filesController.uploadPrivateDocument,
 );
@@ -35,9 +39,8 @@ router.get('/documents', filesController.getAllPrivateDocumentsMetadataOfAUser);
 
 router.patch(
   '/documents/:fileId',
-  uploadDocument.single('file'),
   validateData(zodSchemas.fileIdValidationSchema, 'params'),
-  validateData(zodSchemas.privateDocumentDataSchema, 'body'),
+  validateData(zodSchemas.privateDocumentUpdateSchema, 'body'),
   filesController.replacePrivateDocument,
 );
 
@@ -87,13 +90,30 @@ router.get(
 
 // group files
 router.post(
+  '/group/:groupUuid/document/presign',
+  validateData(zodSchemas.groupUuidValidationSchema, 'params'),
+  requireGroupAccess,
+  requirePermission(PERMISSIONS.DOCUMENTS_CONTRIBUTE),
+  validateData(zodSchemas.presignGroupDocumentSchema, 'body'),
+  filesController.presignGroupDocument,
+);
+
+router.post(
   '/group/:groupUuid/document',
   validateData(zodSchemas.groupUuidValidationSchema, 'params'),
   requireGroupAccess,
   requirePermission(PERMISSIONS.DOCUMENTS_CONTRIBUTE),
-  uploadDocument.single('file'),
   validateData(zodSchemas.groupDocumentDataSchema, 'body'),
   filesController.uploadGroupDocument,
+);
+
+router.post(
+  '/group/:groupUuid/media/presign',
+  validateData(zodSchemas.groupUuidValidationSchema, 'params'),
+  requireGroupAccess,
+  requirePermission(PERMISSIONS.MEDIA_CONTRIBUTE),
+  validateData(zodSchemas.presignGroupMediaSchema, 'body'),
+  filesController.presignGroupMedia,
 );
 
 router.post(
@@ -101,7 +121,6 @@ router.post(
   validateData(zodSchemas.groupUuidValidationSchema, 'params'),
   requireGroupAccess,
   requirePermission(PERMISSIONS.MEDIA_CONTRIBUTE),
-  uploadMedia.single('file'),
   validateData(zodSchemas.groupMediaDataSchema, 'body'),
   filesController.uploadGroupMediaFile,
 );
@@ -114,7 +133,6 @@ router.patch(
   ),
   requireGroupAccess,
   requirePermission(PERMISSIONS.DOCUMENTS_CONTRIBUTE),
-  uploadDocument.single('file'),
   validateData(zodSchemas.groupDocumentUpdateSchema, 'body'),
   filesController.updateGroupDocument,
 );
@@ -127,7 +145,6 @@ router.patch(
   ),
   requireGroupAccess,
   requirePermission(PERMISSIONS.MEDIA_CONTRIBUTE),
-  uploadMedia.single('file'),
   validateData(zodSchemas.groupMediaUpdateSchema, 'body'),
   filesController.updateGroupMediaFile,
 );

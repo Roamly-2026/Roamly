@@ -78,9 +78,121 @@ const assertGroupFileWriteAccess = (
   assertPermission(context, isUploader ? PERMISSIONS.MEDIA_CONTRIBUTE : PERMISSIONS.MEDIA_MANAGE);
 };
 
+export interface UploadedFileInput {
+  file_key: string;
+  file_name: string;
+}
+
+const createPrivateUploadPresign = async (
+  fileName: string,
+  mimeType: string,
+  fileSize: number,
+  folder: FILE_CONSTANTS.BucketFolderName,
+): Promise<{ upload_url: string; file_key: string }> => {
+  const { uploadUrl, fileKey } = await cloudOperations.generatePrivateUploadUrl(
+    fileName,
+    mimeType,
+    fileSize,
+    folder,
+  );
+
+  return { upload_url: uploadUrl, file_key: fileKey };
+};
+
+export const presignPrivateDocumentUpload = async (
+  userUuid: string,
+  fileName: string,
+  mimeType: string,
+  fileSize: number,
+  documentType?: string,
+): Promise<{ upload_url: string; file_key: string }> => {
+  const user = await prisma.users.findUniqueOrThrow({
+    where: { uuid: userUuid },
+  });
+
+  if (documentType) {
+    const existingDocsCount = await prisma.files.count({
+      where: {
+        user_id: user.user_id,
+        ownership_type: FILE_CONSTANTS.OWNERSHIP.PRIVATE,
+        documents: { document_type: documentType },
+      },
+    });
+
+    if (existingDocsCount >= FILE_CONSTANTS.MAX_DOCUMENTS_PER_TYPE) {
+      throw new BadRequestError(
+        `You have reached the maximum limit of ${FILE_CONSTANTS.MAX_DOCUMENTS_PER_TYPE} documents for type ${documentType}. Please delete or replace an existing one!`,
+      );
+    }
+  }
+
+  return createPrivateUploadPresign(
+    fileName,
+    mimeType,
+    fileSize,
+    FILE_CONSTANTS.BUCKET_FOLDER_NAME.DOCUMENT,
+  );
+};
+
+export const presignGroupFileUpload = async (
+  context: PermissionContext,
+  type: FILE_CONSTANTS.GroupFileType,
+  fileName: string,
+  mimeType: string,
+  fileSize: number,
+): Promise<{ upload_url: string; file_key: string }> => {
+  const requiredPermission =
+    type === FILE_CONSTANTS.GROUP_FILE_TYPE.DOCUMENT
+      ? PERMISSIONS.DOCUMENTS_CONTRIBUTE
+      : PERMISSIONS.MEDIA_CONTRIBUTE;
+
+  assertPermission(context, requiredPermission);
+
+  return createPrivateUploadPresign(
+    fileName,
+    mimeType,
+    fileSize,
+    FILE_CONSTANTS.BUCKET_FOLDER_NAME.GROUP_FILES,
+  );
+};
+
+const verifyUploadedPrivateFile = async (
+  fileKey: string,
+  expectedFolder: FILE_CONSTANTS.BucketFolderName,
+  allowedMimeTypes: readonly string[],
+  maxSizeBytes: number,
+): Promise<{ size: number; mimeType: string }> => {
+  if (!fileKey.startsWith(`${expectedFolder}/`) || fileKey.includes('..')) {
+    throw new BadRequestError('Invalid file key!');
+  }
+
+  const metadata = await cloudOperations.getPrivateFileMetadataFromCloud(fileKey);
+
+  if (!metadata) {
+    throw new BadRequestError('Uploaded file was not found in storage!');
+  }
+
+  const normalizedMimeType = metadata.contentType?.split(';')[0]?.trim();
+
+  if (!normalizedMimeType || !allowedMimeTypes.includes(normalizedMimeType)) {
+    await cloudOperations.deletePrivateFilesFromCloud([fileKey]);
+    throw new BadRequestError('Uploaded file type is not allowed!');
+  }
+
+  if (metadata.size <= 0 || metadata.size > maxSizeBytes) {
+    await cloudOperations.deletePrivateFilesFromCloud([fileKey]);
+    throw new BadRequestError('Uploaded file size exceeds the allowed limit!');
+  }
+
+  return {
+    size: metadata.size,
+    mimeType: normalizedMimeType,
+  };
+};
+
 export const uploadPrivateDocument = async (
   userUuid: string,
-  fileData: Express.Multer.File,
+  fileInput: UploadedFileInput,
   document_type: string,
   issue_date?: string,
   expiry_date?: string,
@@ -107,37 +219,43 @@ export const uploadPrivateDocument = async (
     );
   }
 
-  const fileKey = await cloudOperations.uploadPrivateFileToCloud(
-    fileData,
+  const verifiedFile = await verifyUploadedPrivateFile(
+    fileInput.file_key,
     FILE_CONSTANTS.BUCKET_FOLDER_NAME.DOCUMENT,
+    FILE_CONSTANTS.ALLOWED_DOCUMENT_MIME_TYPES,
+    FILE_CONSTANTS.MAX_DOCUMENT_SIZE,
   );
 
-  const newFile = await prisma.files.create({
-    data: {
-      file_name: fileData.originalname,
-      file_url: fileKey,
-      file_size: fileData.size,
-      mime_type: fileData.mimetype,
-      ownership_type: FILE_CONSTANTS.OWNERSHIP.PRIVATE,
-      user_id: user.user_id,
-      uploaded_by: user.user_id,
 
-      documents: {
-        create: {
-          document_type,
-          issue_date: issue_date ? new Date(issue_date) : null,
-          expiry_date: expiry_date ? new Date(expiry_date) : null,
+  try {
+    return await prisma.files.create({
+      data: {
+        file_name: fileInput.file_name,
+        file_url: fileInput.file_key,
+        file_size: verifiedFile.size,
+        mime_type: verifiedFile.mimeType,
+        ownership_type: FILE_CONSTANTS.OWNERSHIP.PRIVATE,
+        user_id: user.user_id,
+        uploaded_by: user.user_id,
+        
+        documents: {
+          create: {
+            document_type,
+            issue_date: issue_date ? new Date(issue_date) : null,
+            expiry_date: expiry_date ? new Date(expiry_date) : null,
+          },
         },
       },
-    },
-
-    include: {
-      documents: true,
-      creator: creatorSelect,
-    },
-  });
-
-  return newFile;
+      
+      include: {
+        documents: true,
+        creator: creatorSelect,
+      },
+    });
+  } catch (error) {
+    await cloudOperations.deletePrivateFilesFromCloud([fileInput.file_key]);
+    throw error;
+  }
 };
 
 export const getPrivateDocumentUrl = async (
@@ -273,7 +391,7 @@ export const replacePrivateDocument = async (
   userUuid: string,
   fileId: number,
   document_type?: string,
-  fileData?: Express.Multer.File,
+  fileInput?: UploadedFileInput,
   issue_date?: string,
   expiry_date?: string,
 ): Promise<privateDocumentMetadata> => {
@@ -342,33 +460,42 @@ export const replacePrivateDocument = async (
     },
   };
 
-  if (fileData) {
-    // deleting old file from Cloud
-    await cloudOperations.deletePrivateFilesFromCloud([file.file_url]);
-
-    const fileKey = await cloudOperations.uploadPrivateFileToCloud(
-      fileData,
+  if (fileInput) {
+    const verifiedFile = await verifyUploadedPrivateFile(
+      fileInput.file_key,
       FILE_CONSTANTS.BUCKET_FOLDER_NAME.DOCUMENT,
+      FILE_CONSTANTS.ALLOWED_DOCUMENT_MIME_TYPES,
+      FILE_CONSTANTS.MAX_DOCUMENT_SIZE,
     );
 
-    updateData.file_name = fileData.originalname;
-    updateData.file_url = fileKey;
-    updateData.file_size = fileData.size;
-    updateData.mime_type = fileData.mimetype;
+    updateData.file_name = fileInput.file_name;
+    updateData.file_url = fileInput.file_key;
+    updateData.file_size = verifiedFile.size;
+    updateData.mime_type = verifiedFile.mimeType;
   }
 
-  const updatedFile = await prisma.files.update({
-    where: {
-      file_id: fileId,
-    },
-    data: updateData,
-    include: {
-      documents: true,
-      creator: creatorSelect,
-    },
-  });
+  try {
+    const updatedFile = await prisma.files.update({
+      where: { file_id: fileId },
+      data: updateData,
+      
+      include: {
+        documents: true,
+        creator: creatorSelect,
+      },
+    });
 
-  return updatedFile;
+    if (fileInput) {
+      await cloudOperations.deletePrivateFilesFromCloud([file.file_url]);
+    }
+
+    return updatedFile;
+  } catch (error) {
+    if (fileInput) {
+      await cloudOperations.deletePrivateFilesFromCloud([fileInput.file_key]);
+    }
+    throw error;
+  }
 };
 
 export const shareDocumentsWithGroup = async (
@@ -521,52 +648,54 @@ export const listAllGroupsADocumentIsSharedWith = async (
 
 export const uploadGroupDocument = async (
   context: PermissionContext,
-  fileData: Express.Multer.File,
+  fileInput: UploadedFileInput,
   tags: string[] = [],
   issue_date?: string,
   expiry_date?: string,
 ): Promise<privateDocumentMetadata> => {
   assertPermission(context, PERMISSIONS.DOCUMENTS_CONTRIBUTE);
 
-  // uploading the document to the cloud
-  const fileKey = await cloudOperations.uploadPrivateFileToCloud(
-    fileData,
+  const verifiedFile = await verifyUploadedPrivateFile(
+    fileInput.file_key,
     FILE_CONSTANTS.BUCKET_FOLDER_NAME.GROUP_FILES,
+    FILE_CONSTANTS.ALLOWED_DOCUMENT_MIME_TYPES,
+    FILE_CONSTANTS.MAX_DOCUMENT_SIZE,
   );
 
-  // saving in database
-  const newGroupDocument = await prisma.files.create({
-    data: {
-      file_name: fileData.originalname,
-      file_url: fileKey,
-      file_size: fileData.size,
-      mime_type: fileData.mimetype,
-      ownership_type: FILE_CONSTANTS.OWNERSHIP.GROUP,
-      // it only has group_id, because the file belongs to a group, not to a single user
-      group_id: context.groupId,
-      uploaded_by: context.userId,
-      tags,
+  try {
+    return await prisma.files.create({
+      data: {
+        file_name: fileInput.file_name,
+        file_url: fileInput.file_key,
+        file_size: verifiedFile.size,
+        mime_type: verifiedFile.mimeType,
+        ownership_type: FILE_CONSTANTS.OWNERSHIP.GROUP,
+        group_id: context.groupId,
+        uploaded_by: context.userId,
+        tags,
 
-      documents: {
-        create: {
-          issue_date: issue_date ? new Date(issue_date) : null,
-          expiry_date: expiry_date ? new Date(expiry_date) : null,
+        documents: {
+          create: {
+            issue_date: issue_date ? new Date(issue_date) : null,
+            expiry_date: expiry_date ? new Date(expiry_date) : null,
+          },
         },
       },
-    },
 
-    include: {
-      documents: true,
-      creator: creatorSelect,
-    },
-  });
-
-  return newGroupDocument;
+      include: {
+        documents: true,
+        creator: creatorSelect,
+      },
+    });
+  } catch (error) {
+    await cloudOperations.deletePrivateFilesFromCloud([fileInput.file_key]);
+    throw error;
+  }
 };
 
 export const uploadGroupMediaFile = async (
   context: PermissionContext,
-  fileData: Express.Multer.File,
+  fileInput: UploadedFileInput,
   description?: string,
   taken_at?: string,
   location_name?: string,
@@ -591,69 +720,71 @@ export const uploadGroupMediaFile = async (
     validTaggedUserIds = validGroupProfiles.map((p: { user_id: number }): number => p.user_id);
   }
 
-  const fileKey = await cloudOperations.uploadPrivateFileToCloud(
-    fileData,
+  const verifiedFile = await verifyUploadedPrivateFile(
+    fileInput.file_key,
     FILE_CONSTANTS.BUCKET_FOLDER_NAME.GROUP_FILES,
+    FILE_CONSTANTS.ALLOWED_MEDIA_MIME_TYPES,
+    FILE_CONSTANTS.MAX_MEDIA_SIZE,
   );
 
-  const newGroupMedia = await prisma.files.create({
-    data: {
-      file_name: fileData.originalname,
-      file_url: fileKey,
-      file_size: fileData.size,
-      mime_type: fileData.mimetype,
-      ownership_type: FILE_CONSTANTS.OWNERSHIP.GROUP,
-      group_id: context.groupId,
-      uploaded_by: context.userId,
-      tags,
-
-      media_files: {
-        create: {
-          description: description || null,
-          taken_at: taken_at ? new Date(taken_at) : null,
-          location_name: location_name || null,
-          latitude: latitude ?? null,
-          longitude: longitude ?? null,
-
-          ...(validTaggedUserIds.length > 0 && {
-            media_tags: {
-              create: validTaggedUserIds.map((userId: number) => ({
-                user_id: userId,
-              })),
-            },
-          }),
+  try {
+    return await prisma.files.create({
+      data: {
+        file_name: fileInput.file_name,
+        file_url: fileInput.file_key,
+        file_size: verifiedFile.size,
+        mime_type: verifiedFile.mimeType,
+        ownership_type: FILE_CONSTANTS.OWNERSHIP.GROUP,
+        group_id: context.groupId,
+        uploaded_by: context.userId,
+        tags,
+        media_files: {
+          create: {
+            description: description || null,
+            taken_at: taken_at ? new Date(taken_at) : null,
+            location_name: location_name || null,
+            latitude: latitude ?? null,
+            longitude: longitude ?? null,
+            ...(validTaggedUserIds.length > 0 && {
+              media_tags: {
+                create: validTaggedUserIds.map((userId: number) => ({
+                  user_id: userId,
+                })),
+              },
+            }),
+          },
         },
       },
-    },
-
-    include: {
-      media_files: {
-        include: {
-          media_tags: {
-            include: {
-              users: {
-                select: {
-                  uuid: true,
-                  username: true,
-                  email: true,
-                  profile_image_url: true,
+      include: {
+        media_files: {
+          include: {
+            media_tags: {
+              include: {
+                users: {
+                  select: {
+                    uuid: true,
+                    username: true,
+                    email: true,
+                    profile_image_url: true,
+                  },
                 },
               },
             },
           },
         },
       },
-    },
-  });
-
-  return newGroupMedia;
+    });
+  } catch (error) {
+    await cloudOperations.deletePrivateFilesFromCloud([fileInput.file_key]);
+    throw error;
+  }
 };
 
 export const updateGroupDocument = async (
   context: PermissionContext,
   fileId: number,
   tags?: string[],
-  fileData?: Express.Multer.File,
+  fileInput?: UploadedFileInput,
   issue_date?: string,
   expiry_date?: string,
 ): Promise<privateDocumentMetadata> => {
@@ -716,40 +847,48 @@ export const updateGroupDocument = async (
     },
   };
 
-  // if the user wants to change the file too
-  if (fileData) {
-    await cloudOperations.deletePrivateFilesFromCloud([file.file_url]);
-    const fileKey = await cloudOperations.uploadPrivateFileToCloud(
-      fileData,
+  if (fileInput) {
+    const verifiedFile = await verifyUploadedPrivateFile(
+      fileInput.file_key,
       FILE_CONSTANTS.BUCKET_FOLDER_NAME.GROUP_FILES,
+      FILE_CONSTANTS.ALLOWED_DOCUMENT_MIME_TYPES,
+      FILE_CONSTANTS.MAX_DOCUMENT_SIZE,
     );
 
-    updateData.file_name = fileData.originalname;
-    updateData.file_url = fileKey;
-    updateData.file_size = fileData.size;
-    updateData.mime_type = fileData.mimetype;
+    updateData.file_name = fileInput.file_name;
+    updateData.file_url = fileInput.file_key;
+    updateData.file_size = verifiedFile.size;
+    updateData.mime_type = verifiedFile.mimeType;
   }
 
-  const updatedFile = await prisma.files.update({
-    where: {
-      file_id: file.file_id,
-    },
+  try {
+    const updatedFile = await prisma.files.update({
+      where: { file_id: fileId },
+      data: updateData,
+      
+      include: {
+        documents: true,
+        creator: creatorSelect,
+      },
+    });
 
-    data: updateData,
+    if (fileInput) {
+      await cloudOperations.deletePrivateFilesFromCloud([file.file_url]);
+    }
 
-    include: {
-      documents: true,
-      creator: creatorSelect,
-    },
-  });
-
-  return updatedFile;
+    return updatedFile;
+  } catch (error) {
+    if (fileInput) {
+      await cloudOperations.deletePrivateFilesFromCloud([fileInput.file_key]);
+    }
+    throw error;
+  }
 };
 
 export const updateGroupMediaFile = async (
   context: PermissionContext,
   fileId: number,
-  fileData?: Express.Multer.File,
+  fileInput?: UploadedFileInput,
   description?: string,
   taken_at?: string,
   location_name?: string,
@@ -821,47 +960,55 @@ export const updateGroupMediaFile = async (
     },
   };
 
-  if (fileData) {
-    await cloudOperations.deletePrivateFilesFromCloud([file.file_url]);
-    const fileKey = await cloudOperations.uploadPrivateFileToCloud(
-      fileData,
+  if (fileInput) {
+    const verifiedFile = await verifyUploadedPrivateFile(
+      fileInput.file_key,
       FILE_CONSTANTS.BUCKET_FOLDER_NAME.GROUP_FILES,
+      FILE_CONSTANTS.ALLOWED_MEDIA_MIME_TYPES,
+      FILE_CONSTANTS.MAX_MEDIA_SIZE,
     );
 
-    updateData.file_name = fileData.originalname;
-    updateData.file_url = fileKey;
-    updateData.file_size = fileData.size;
-    updateData.mime_type = fileData.mimetype;
+    updateData.file_name = fileInput.file_name;
+    updateData.file_url = fileInput.file_key;
+    updateData.file_size = verifiedFile.size;
+    updateData.mime_type = verifiedFile.mimeType;
   }
 
-  const updatedMediaFile = await prisma.files.update({
-    where: {
-      file_id: file.file_id,
-    },
-
-    data: updateData,
-
-    include: {
-      media_files: {
-        include: {
-          media_tags: {
-            include: {
-              users: {
-                select: {
-                  uuid: true,
-                  username: true,
-                  email: true,
-                  profile_image_url: true,
+  try {
+    const updatedMediaFile = await prisma.files.update({
+      where: { file_id: file.file_id },
+      data: updateData,
+      include: {
+        media_files: {
+          include: {
+            media_tags: {
+              include: {
+                users: {
+                  select: {
+                    uuid: true,
+                    username: true,
+                    email: true,
+                    profile_image_url: true,
+                  },
                 },
               },
             },
           },
         },
       },
-    },
-  });
+    });
 
-  return updatedMediaFile;
+    if (fileInput) {
+      await cloudOperations.deletePrivateFilesFromCloud([file.file_url]);
+    }
+
+    return updatedMediaFile;
+  } catch (error) {
+    if (fileInput) {
+      await cloudOperations.deletePrivateFilesFromCloud([fileInput.file_key]);
+    }
+    throw error;
+  }
 };
 
 export const deleteGroupFile = async (

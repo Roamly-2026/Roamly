@@ -43,3 +43,26 @@ export const MAX_DOCUMENTS_PER_TYPE = 3;
 export const DOCUMENT_AUDIENCE = DocumentAudience;
 
 export type { DocumentAudience } from '@prisma/client';
+
+export const MAX_FILE_NAME_LENGTH = 255;
+
+export const ALLOWED_DOCUMENT_MIME_TYPES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
+
+export const ALLOWED_MEDIA_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+  'video/mp4',
+  'video/quicktime',
+] as const;
+
+// 10 MB
+export const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
+// 200 MB
+export const MAX_MEDIA_SIZE = 200 * 1024 * 1024;
