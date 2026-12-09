@@ -301,10 +301,7 @@ import {
 import { useGroupRolesQuery } from '~/queries/roles.query';
 import { useGroupRolesStore } from '~/stores/groupRoles.modals.store';
 import type { Permission } from '~/utils/constants/permissions.constants';
-import {
-  PERMISSION_VALUES,
-  getPermissionDefinition,
-} from '~/utils/constants/roles.constants';
+import { PERMISSION_VALUES, getPermissionDefinition } from '~/utils/constants/roles.constants';
 import { getErrorMessage } from '~/utils/error.utils';
 import { createRoleSchema, updateRoleSchema } from '~/utils/schemas/roles.schema';
 

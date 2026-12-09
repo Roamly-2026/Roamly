@@ -596,7 +596,8 @@ export const UI_TEXT = {
     selectRolePlaceholder: 'Select a role...',
     selectedPermissionsCount: (count: number) =>
       `${count} ${count === 1 ? 'permission' : 'permissions'} selected`,
-    rolePermissionsCount: (count: number) => `${count} ${count === 1 ? 'permission' : 'permissions'}`,
+    rolePermissionsCount: (count: number) =>
+      `${count} ${count === 1 ? 'permission' : 'permissions'}`,
     notGrantableHint: 'Missing permission',
     systemRoleLabels: {
       owner: 'Owner',

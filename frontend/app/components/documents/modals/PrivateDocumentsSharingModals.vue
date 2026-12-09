@@ -134,8 +134,7 @@
                   size="sm"
                   class="w-full"
                   :disabled="
-                    updateSharingMutation.isLoading.value &&
-                    updatingGroupUuid === share.groups.uuid
+                    updateSharingMutation.isLoading.value && updatingGroupUuid === share.groups.uuid
                   "
                   :popper="{ strategy: 'fixed', placement: 'bottom-end' }"
                   :ui="{ content: Z_INDEX_TOKENS.modal }"
