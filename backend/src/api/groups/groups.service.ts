@@ -24,7 +24,7 @@ import {
   loadPermissionContext,
 } from '../shared/permissions.service';
 import { PermissionContext } from '../../types/permissions.types';
-import { Permission, PERMISSIONS, PERMISSION_CHAINS } from '../../constants/permission.constants';
+import { Permission, PERMISSIONS } from '../../constants/permission.constants';
 import {
   ChangeMemberRoleInput,
   changeMemberRoleSchema,
@@ -81,8 +81,6 @@ type RawMemberProfile = Prisma.group_profilesGetPayload<{
   select: typeof memberProfileSelect;
 }>;
 
-const ALL_PERMISSION_VALUES = Object.values(PERMISSIONS) as Permission[];
-
 const ROLE_SORT_ORDER: Record<group_profiles['system_role'], number> = {
   OWNER: 0,
   ADMIN: 1,
@@ -90,7 +88,7 @@ const ROLE_SORT_ORDER: Record<group_profiles['system_role'], number> = {
   MEMBER: 3,
 };
 
-const parseCustomPermissionOverrides = (
+const parseCustomPermissions = (
   raw: Prisma.JsonValue,
 ): { allow: Permission[]; deny: Permission[] } => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -104,69 +102,6 @@ const parseCustomPermissionOverrides = (
   return {
     allow: parsedAllow.success ? parsedAllow.data : [],
     deny: parsedDeny.success ? parsedDeny.data : [],
-  };
-};
-
-const applyPermissionOverrides = (
-  systemRole: group_profiles['system_role'],
-  basePermissions: Permission[],
-  overrides: { allow: Permission[]; deny: Permission[] },
-): Permission[] => {
-  if (systemRole === SYSTEM_ROLES.OWNER) {
-    return ALL_PERMISSION_VALUES;
-  }
-
-  const effectiveSet = new Set<Permission>(basePermissions);
-
-  for (const allowedPerm of overrides.allow) {
-    effectiveSet.add(allowedPerm);
-    for (const chain of PERMISSION_CHAINS) {
-      const idx = (chain as readonly Permission[]).indexOf(allowedPerm);
-      if (idx !== -1) {
-        for (let i = 0; i <= idx; i++) {
-          effectiveSet.add(chain[i]!);
-        }
-      }
-    }
-  }
-
-  for (const deniedPerm of overrides.deny) {
-    effectiveSet.delete(deniedPerm);
-  }
-
-  return ALL_PERMISSION_VALUES.filter((perm: Permission) => effectiveSet.has(perm));
-};
-
-const mapGroupMemberWithPermissions = (profile: RawMemberProfile): GroupMemberWithPermissions => {
-  const parsedRolePermissions = profile.custom_role
-    ? permissionListSchema.safeParse(profile.custom_role.permissions)
-    : null;
-
-  const baseCustomPermissions =
-    parsedRolePermissions && parsedRolePermissions.success ? parsedRolePermissions.data : [];
-
-  const resolvedBase = resolvePermissions(profile.system_role, baseCustomPermissions);
-  const customPermissions = parseCustomPermissionOverrides(profile.custom_permissions);
-  const effectivePermissions = applyPermissionOverrides(
-    profile.system_role,
-    resolvedBase,
-    customPermissions,
-  );
-
-  return {
-    users: profile.users,
-    system_role: profile.system_role,
-    custom_role: profile.custom_role
-      ? {
-          uuid: profile.custom_role.uuid,
-          name: profile.custom_role.name,
-          permissions: baseCustomPermissions,
-        }
-      : null,
-    custom_permissions: customPermissions,
-    effective_permissions: effectivePermissions,
-    nickname: profile.nickname,
-    description: profile.description,
   };
 };
 
@@ -653,33 +588,56 @@ export const listGroupMembers = async (
     select: memberProfileSelect,
   });
 
-  return profiles.map(mapGroupMemberWithPermissions).sort(compareGroupMembers);
+  return profiles
+    .map((profile: RawMemberProfile): GroupMemberWithPermissions => {
+      const parsedRolePermissions = profile.custom_role
+        ? permissionListSchema.safeParse(profile.custom_role.permissions)
+        : null;
+
+      const customRolePermissions: Permission[] =
+        parsedRolePermissions && parsedRolePermissions.success ? parsedRolePermissions.data : [];
+
+      const customPermissions = parseCustomPermissions(profile.custom_permissions);
+
+      return {
+        users: profile.users,
+        system_role: profile.system_role,
+        custom_role: profile.custom_role
+          ? {
+              uuid: profile.custom_role.uuid,
+              name: profile.custom_role.name,
+              permissions: customRolePermissions,
+            }
+          : null,
+        custom_permissions: customPermissions,
+        effective_permissions: resolvePermissions(profile.system_role, customRolePermissions),
+        nickname: profile.nickname,
+        description: profile.description,
+      };
+    })
+    .sort(compareGroupMembers);
 };
 
 export const listAllInfosOfOneGroup = async (
   context: PermissionContext,
 ): Promise<InfosOfTheGroupTheUserIsPartOf> => {
-  const groupInfos = await prisma.groups.findUniqueOrThrow({
-    where: {
-      group_id: context.groupId,
-    },
-    select: {
-      name: true,
-      current_size: true,
-      created_at: true,
-      group_profiles: {
-        select: memberProfileSelect,
+  const [groupInfos, members] = await Promise.all([
+    prisma.groups.findUniqueOrThrow({
+      where: {
+        group_id: context.groupId,
       },
-    },
-  });
-
-  const sortedProfiles = groupInfos.group_profiles
-    .map(mapGroupMemberWithPermissions)
-    .sort(compareGroupMembers);
+      select: {
+        name: true,
+        current_size: true,
+        created_at: true,
+      },
+    }),
+    listGroupMembers(context),
+  ]);
 
   return {
     ...groupInfos,
-    group_profiles: sortedProfiles,
+    group_profiles: members,
   };
 };
 

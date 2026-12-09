@@ -185,7 +185,6 @@
     <PrivateDocumentsSharingModals
       :shared-groups="sharedGroups"
       :unshared-groups="unsharedGroups"
-      :all-groups="allGroups"
     />
   </div>
 </template>
@@ -210,7 +209,6 @@ defineProps<{
   privateDocumentTypes?: { label: string; value: string }[];
   sharedGroups?: FileShareDto[];
   unsharedGroups?: GroupOutDto[];
-  allGroups?: GroupOutDto[];
 }>();
 
 const documentsStore = useDocumentsStore();

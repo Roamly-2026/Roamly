@@ -84,6 +84,7 @@ export interface FileShareDto {
   shared_at: string;
   audience: DocumentAudience;
   groups: {
+    uuid: string;
     name: string;
   };
 }

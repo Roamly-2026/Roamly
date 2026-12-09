@@ -4,14 +4,14 @@
     <div :class="LAYOUT_CONFIG.flexBetween">
       <div>
         <span :class="TYPOGRAPHY_CONFIG.inputLabel">
-          {{ ROLES_UI_TEXT.permissionsSectionLabel }}
+          {{ UI_TEXT.roles.permissionsSectionLabel }}
         </span>
         <p :class="TYPOGRAPHY_CONFIG.captionMuted">
-          {{ ROLES_UI_TEXT.permissionsSectionHint }}
+          {{ UI_TEXT.roles.permissionsSectionHint }}
         </p>
       </div>
       <span :class="TYPOGRAPHY_CONFIG.badgeRole">
-        {{ ROLES_UI_TEXT.selectedPermissionsCount(selectedPermissions.length) }}
+        {{ UI_TEXT.roles.selectedPermissionsCount(selectedPermissions.length) }}
       </span>
     </div>
 
@@ -44,8 +44,8 @@
           >
             {{
               isCategoryFullySelected(category)
-                ? ROLES_UI_TEXT.clearCategoryAll
-                : ROLES_UI_TEXT.selectCategoryAll
+                ? UI_TEXT.roles.clearCategoryAll
+                : UI_TEXT.roles.selectCategoryAll
             }}
           </BaseButton>
         </div>
@@ -84,7 +84,7 @@
                     v-if="!isPermissionGrantable(perm.key)"
                     :class="TYPOGRAPHY_CONFIG.captionMuted"
                   >
-                    ({{ ROLES_UI_TEXT.notGrantableHint }})
+                    ({{ UI_TEXT.roles.notGrantableHint }})
                   </span>
                 </div>
                 <p :class="TYPOGRAPHY_CONFIG.captionMuted">{{ perm.description }}</p>
@@ -104,7 +104,6 @@ import type { PermissionCategoryGroup } from '~/types/roles.type';
 import {
   PERMISSION_CATEGORY_GROUPS,
   PERMISSION_VALUES,
-  ROLES_UI_TEXT,
   collapseDependentPermissions,
   expandImpliedPermissions,
 } from '~/utils/constants/roles.constants';

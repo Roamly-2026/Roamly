@@ -94,7 +94,7 @@
         <div :class="[LAYOUT_CONFIG.listModalScroll, 'w-full max-h-[65vh]']">
           <div
             v-for="share in sharedGroups"
-            :key="share.groups.name"
+            :key="share.groups.uuid"
             :class="[LAYOUT_CONFIG.listCard, 'w-full py-4 px-4']"
           >
             <div class="flex flex-col gap-3 w-full">
@@ -135,7 +135,7 @@
                   class="w-full"
                   :disabled="
                     updateSharingMutation.isLoading.value &&
-                    updatingGroupUuid === resolveShareGroupUuid(share)
+                    updatingGroupUuid === share.groups.uuid
                   "
                   :popper="{ strategy: 'fixed', placement: 'bottom-end' }"
                   :ui="{ content: Z_INDEX_TOKENS.modal }"
@@ -175,7 +175,6 @@
 </template>
 
 <script setup lang="ts">
-import { useToast } from '#imports';
 import { computed, ref, watch } from 'vue';
 import { useDocumentsStore } from '~/stores/documents.modals.store';
 import {
@@ -187,10 +186,9 @@ import type { FileShareDto } from '~/types/files.type';
 import type { GroupOutDto } from '~/types/groups.type';
 import type { DocumentAudience } from '~/utils/schemas/files.schema';
 
-const props = defineProps<{
+defineProps<{
   sharedGroups?: FileShareDto[];
   unsharedGroups?: GroupOutDto[];
-  allGroups?: GroupOutDto[];
 }>();
 
 const GROUP_NAME_CHAR_LIMIT = 32;
@@ -201,19 +199,17 @@ const truncateGroupName = (name: string): string => {
 };
 
 const documentsStore = useDocumentsStore();
-const toast = useToast();
 
 const privateFileToShare = computed(() => documentsStore.privateFileToShare);
 const privateFileToViewAccess = computed(() => documentsStore.privateFileToViewAccess);
 
-const docText = UI_TEXT.documents as Record<string, string>;
 const audienceOptions: { label: string; value: DocumentAudience }[] = [
   {
-    label: docText.audienceReviewers ?? 'Document reviewers',
+    label: UI_TEXT.documents.audienceReviewers,
     value: 'DOCUMENT_REVIEWERS',
   },
   {
-    label: docText.audienceMembers ?? 'All group members',
+    label: UI_TEXT.documents.audienceMembers,
     value: 'GROUP_MEMBERS',
   },
 ];
@@ -240,21 +236,7 @@ const setSelectedAudience = (groupUuid: string, audience: DocumentAudience) => {
 };
 
 const getShareAudience = (share: FileShareDto): DocumentAudience =>
-  (share as FileShareDto & { audience?: DocumentAudience }).audience ?? 'DOCUMENT_REVIEWERS';
-
-const resolveShareGroupUuid = (share: FileShareDto): string | undefined => {
-  const extended = share as FileShareDto & {
-    group_uuid?: string;
-    groupUuid?: string;
-    groups: { uuid?: string; name: string };
-  };
-  return (
-    extended.group_uuid ??
-    extended.groupUuid ??
-    extended.groups.uuid ??
-    props.allGroups?.find((g) => g.name === share.groups.name)?.uuid
-  );
-};
+  share.audience ?? 'DOCUMENT_REVIEWERS';
 
 const shareMutation = useShareDocumentMutation({
   onSuccess: () => {
@@ -289,16 +271,7 @@ const handleUpdateAudience = (share: FileShareDto, audience: DocumentAudience) =
   if (!privateFileToViewAccess.value || !audience) return;
   if (audience === getShareAudience(share)) return;
 
-  const groupUuid = resolveShareGroupUuid(share);
-  if (!groupUuid) {
-    toast.add({
-      title: UI_TEXT.common.error,
-      description: UI_TEXT.errors.groupUuidNotFound,
-      class: 'toast-error',
-    });
-    return;
-  }
-
+  const groupUuid = share.groups.uuid;
   updatingGroupUuid.value = groupUuid;
   updateSharingMutation.mutate({
     fileId: privateFileToViewAccess.value.fileId,
@@ -312,21 +285,9 @@ const revokeMutation = useDeleteSharingMutation();
 const handleRevokeAccess = (share: FileShareDto) => {
   if (!privateFileToViewAccess.value) return;
 
-  const groupUuid = resolveShareGroupUuid(share);
-
-  // Local guard before triggering the mutation: requires a client-side toast
-  if (!groupUuid) {
-    toast.add({
-      title: UI_TEXT.common.error,
-      description: UI_TEXT.errors.groupUuidNotFound,
-      class: 'toast-error',
-    });
-    return;
-  }
-
   revokeMutation.mutate({
     fileId: privateFileToViewAccess.value.fileId,
-    groupUuid,
+    groupUuid: share.groups.uuid,
   });
 };
 </script>
