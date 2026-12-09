@@ -12,8 +12,7 @@ const KNOWN_ROLE_ERROR_MESSAGES: Record<string, string> = {
   'Missing required permission: group:manage_roles!': UI_TEXT.errors.roleManageForbidden,
   'The group owner role cannot be changed!': UI_TEXT.errors.cannotChangeOwnerRole,
   'Only the group owner can perform this action!': UI_TEXT.errors.ownerOnlyAction,
-  'Only the group owner or admins can perform this action!':
-    UI_TEXT.errors.ownerOrAdminOnlyAction,
+  'Only the group owner or admins can perform this action!': UI_TEXT.errors.ownerOrAdminOnlyAction,
 };
 
 export const getErrorMessage = (err: unknown): string => {
