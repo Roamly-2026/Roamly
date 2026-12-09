@@ -108,7 +108,6 @@ import PermissionBadge from '~/components/groups/PermissionBadge.vue';
 import { useGroupsStore } from '~/stores/groups.modals.store';
 import { useGroupRolesQuery } from '~/queries/roles.query';
 import type { Permission } from '~/utils/constants/permissions.constants';
-import { ROLES_UI_TEXT } from '~/utils/constants/roles.constants';
 
 const props = defineProps<{
   groupUuid?: string;
@@ -164,7 +163,7 @@ const resolvedPermissions = computed<Permission[]>(() => {
   return [];
 });
 
-const rolesUiText = ROLES_UI_TEXT as Record<string, unknown>;
+const rolesUiText = UI_TEXT.roles as Record<string, unknown>;
 const permissionsLabel =
   typeof rolesUiText.permissionsLabel === 'string' ? rolesUiText.permissionsLabel : 'Permissions';
 const noPermissionsLabel =

@@ -14,7 +14,7 @@
             <div :class="LAYOUT_CONFIG.listCardInfo">
               <BaseSearchInput
                 v-model="roleSearchQuery"
-                :placeholder="ROLES_UI_TEXT.searchRolesPlaceholder"
+                :placeholder="UI_TEXT.roles.searchRolesPlaceholder"
               />
             </div>
 
@@ -25,7 +25,7 @@
               :class="SPACING_TOKENS.ml.sm"
               @click="groupRolesStore.openCreateRoleModal()"
             >
-              {{ ROLES_UI_TEXT.createRoleButton }}
+              {{ UI_TEXT.roles.createRoleButton }}
             </BaseButton>
           </div>
 
@@ -43,13 +43,13 @@
               v-if="filteredSystemRoles.length === 0 && filteredCustomRoles.length === 0"
               :class="TYPOGRAPHY_CONFIG.emptyStateText"
             >
-              {{ ROLES_UI_TEXT.noRolesSearchResult }}
+              {{ UI_TEXT.roles.noRolesSearchResult }}
             </div>
 
             <!-- SYSTEM ROLES -->
             <template v-if="filteredSystemRoles.length > 0">
               <p :class="TYPOGRAPHY_CONFIG.captionUppercase">
-                {{ ROLES_UI_TEXT.systemRolesSectionTitle }}
+                {{ UI_TEXT.roles.systemRolesSectionTitle }}
               </p>
 
               <div
@@ -69,12 +69,12 @@
                       />
                       <span :class="TYPOGRAPHY_CONFIG.cardTitleSm">{{ role.displayName }}</span>
                       <span :class="TYPOGRAPHY_CONFIG.badgeRole">
-                        {{ ROLES_UI_TEXT.systemRoleBadge }}
+                        {{ UI_TEXT.roles.systemRoleBadge }}
                       </span>
                     </div>
                     <p :class="TYPOGRAPHY_CONFIG.captionMuted">
-                      {{ ROLES_UI_TEXT.rolePermissionsCount(role.permissions.length) }} ·
-                      {{ ROLES_UI_TEXT.systemRoleReadOnlyHint }}
+                      {{ UI_TEXT.roles.rolePermissionsCount(role.permissions.length) }} ·
+                      {{ UI_TEXT.roles.systemRoleReadOnlyHint }}
                     </p>
                   </div>
 
@@ -87,8 +87,8 @@
                     variant="ghostBrandIconButton"
                     :tooltip="
                       expandedRoleIds.has(role.id)
-                        ? ROLES_UI_TEXT.collapsePermissionsTooltip
-                        : ROLES_UI_TEXT.expandPermissionsTooltip
+                        ? UI_TEXT.roles.collapsePermissionsTooltip
+                        : UI_TEXT.roles.expandPermissionsTooltip
                     "
                     @click="toggleExpandRole(role.id)"
                   />
@@ -116,11 +116,11 @@
             <!-- CUSTOM ROLES -->
             <template v-if="filteredCustomRoles.length > 0 || customRoles.length === 0">
               <p :class="[TYPOGRAPHY_CONFIG.captionUppercase, SPACING_TOKENS.mt.sm]">
-                {{ ROLES_UI_TEXT.customRolesSectionTitle }}
+                {{ UI_TEXT.roles.customRolesSectionTitle }}
               </p>
 
               <div v-if="customRoles.length === 0" :class="TYPOGRAPHY_CONFIG.emptyStateText">
-                {{ ROLES_UI_TEXT.noCustomRoles }}
+                {{ UI_TEXT.roles.noCustomRoles }}
               </div>
 
               <div
@@ -140,11 +140,11 @@
                       />
                       <span :class="TYPOGRAPHY_CONFIG.cardTitleSm">{{ role.name }}</span>
                       <span :class="TYPOGRAPHY_CONFIG.badgeRole">
-                        {{ ROLES_UI_TEXT.customRoleBadge }}
+                        {{ UI_TEXT.roles.customRoleBadge }}
                       </span>
                     </div>
                     <p :class="TYPOGRAPHY_CONFIG.captionMuted">
-                      {{ ROLES_UI_TEXT.rolePermissionsCount(role.permissions.length) }}
+                      {{ UI_TEXT.roles.rolePermissionsCount(role.permissions.length) }}
                     </p>
                   </div>
 
@@ -158,8 +158,8 @@
                       variant="ghostBrandIconButton"
                       :tooltip="
                         expandedRoleIds.has(role.id)
-                          ? ROLES_UI_TEXT.collapsePermissionsTooltip
-                          : ROLES_UI_TEXT.expandPermissionsTooltip
+                          ? UI_TEXT.roles.collapsePermissionsTooltip
+                          : UI_TEXT.roles.expandPermissionsTooltip
                       "
                       @click="toggleExpandRole(role.id)"
                     />
@@ -167,14 +167,14 @@
                       v-if="canManageRoles"
                       icon="i-heroicons-pencil"
                       variant="ghostBrandIconButton"
-                      :tooltip="ROLES_UI_TEXT.editRoleTooltip"
+                      :tooltip="UI_TEXT.roles.editRoleTooltip"
                       @click="groupRolesStore.openEditRoleModal(role)"
                     />
                     <BaseButton
                       v-if="canManageRoles"
                       icon="i-heroicons-trash"
                       variant="ghostDangerIconButton"
-                      :tooltip="ROLES_UI_TEXT.deleteRoleTooltip"
+                      :tooltip="UI_TEXT.roles.deleteRoleTooltip"
                       @click="groupRolesStore.openDeleteRoleModal(role)"
                     />
                   </div>
@@ -232,8 +232,8 @@
         <div>
           <BaseInput
             v-model="roleNameInput"
-            :label="ROLES_UI_TEXT.roleNameLabel"
-            :placeholder="ROLES_UI_TEXT.roleNamePlaceholder"
+            :label="UI_TEXT.roles.roleNameLabel"
+            :placeholder="UI_TEXT.roles.roleNamePlaceholder"
             variant="glass"
             :disabled="isSavingRole"
           />
@@ -257,7 +257,7 @@
     <!-- DELETE CUSTOM ROLE MODAL -->
     <ConfirmModal
       v-model:open="groupRolesStore.isDeleteRoleModalOpen"
-      :title="ROLES_UI_TEXT.deleteRoleTitle"
+      :title="UI_TEXT.roles.deleteRoleTitle"
       :error-text="deleteRoleErrorText"
       :cancel-text="UI_TEXT.common.cancel"
       :confirm-text="UI_TEXT.common.delete"
@@ -269,7 +269,7 @@
       <template #body>
         <div :class="LAYOUT_CONFIG.modalForm">
           <p :class="TYPOGRAPHY_CONFIG.modalText">
-            {{ ROLES_UI_TEXT.deleteRoleConfirmation }}
+            {{ UI_TEXT.roles.deleteRoleConfirmation }}
             <span
               v-if="groupRolesStore.selectedRoleToDelete"
               :class="TYPOGRAPHY_CONFIG.modalHighlight"
@@ -278,7 +278,7 @@
             </span>
           </p>
           <p :class="TYPOGRAPHY_CONFIG.modalErrorBox">
-            {{ ROLES_UI_TEXT.deleteRoleWarning }}
+            {{ UI_TEXT.roles.deleteRoleWarning }}
           </p>
         </div>
       </template>
@@ -303,7 +303,6 @@ import { useGroupRolesStore } from '~/stores/groupRoles.modals.store';
 import type { Permission } from '~/utils/constants/permissions.constants';
 import {
   PERMISSION_VALUES,
-  ROLES_UI_TEXT,
   getPermissionDefinition,
 } from '~/utils/constants/roles.constants';
 import { getErrorMessage } from '~/utils/error.utils';
@@ -364,7 +363,7 @@ const filteredCustomRoles = computed(() =>
 );
 
 const rolesListModalTitle = computed(() =>
-  canManageRoles.value ? ROLES_UI_TEXT.manageRolesTitle : ROLES_UI_TEXT.viewRolesTitle,
+  canManageRoles.value ? UI_TEXT.roles.manageRolesTitle : UI_TEXT.roles.viewRolesTitle,
 );
 
 /* --- CREATE / EDIT FORM STATE & MUTATIONS --- */
@@ -390,8 +389,8 @@ const isSavingRole = computed(
 
 const roleFormTitle = computed(() =>
   groupRolesStore.roleFormMode === 'create'
-    ? ROLES_UI_TEXT.createRoleTitle
-    : ROLES_UI_TEXT.editRoleTitle,
+    ? UI_TEXT.roles.createRoleTitle
+    : UI_TEXT.roles.editRoleTitle,
 );
 
 const roleFormSubmitText = computed(() =>

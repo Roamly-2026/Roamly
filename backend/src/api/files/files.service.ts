@@ -510,6 +510,7 @@ export const listAllGroupsADocumentIsSharedWith = async (
 
       groups: {
         select: {
+          uuid: true,
           name: true,
         },
       },

@@ -3,7 +3,6 @@ import { useMutation, useQueryCache } from '@pinia/colada';
 import { useToast } from '#imports';
 import { rolesService } from '~/services/rolesService';
 import type { CreateGroupRoleInDto, GroupRoleDto, UpdateGroupRoleInDto } from '~/types/roles.type';
-import { ROLES_UI_TEXT } from '~/utils/constants/roles.constants';
 import { getErrorMessage } from '~/utils/error.utils';
 
 interface RoleMutationOptions {
@@ -21,7 +20,7 @@ export const useCreateGroupRoleMutation = (options?: RoleMutationOptions) => {
     onSuccess: (createdRole, variables) => {
       toast.add({
         title: UI_TEXT.common.success,
-        description: ROLES_UI_TEXT.toasts.created,
+        description: UI_TEXT.roles.toasts.created,
         class: 'toast-success',
       });
       queryCache.invalidateQueries({ key: ['groups', 'roles', variables.groupUuid] });
@@ -55,7 +54,7 @@ export const useUpdateGroupRoleMutation = (options?: RoleMutationOptions) => {
     onSuccess: (updatedRole, variables) => {
       toast.add({
         title: UI_TEXT.common.success,
-        description: ROLES_UI_TEXT.toasts.updated,
+        description: UI_TEXT.roles.toasts.updated,
         class: 'toast-success',
       });
       queryCache.invalidateQueries({ key: ['groups', 'roles', variables.groupUuid] });
@@ -89,7 +88,7 @@ export const useDeleteGroupRoleMutation = (options?: {
     onSuccess: (_data, variables) => {
       toast.add({
         title: UI_TEXT.common.success,
-        description: ROLES_UI_TEXT.toasts.deleted,
+        description: UI_TEXT.roles.toasts.deleted,
         class: 'toast-success',
       });
       queryCache.invalidateQueries({ key: ['groups', 'roles', variables.groupUuid] });
@@ -130,7 +129,7 @@ export const useUpdateMemberRoleMutation = (options?: {
     onSuccess: (_data, variables) => {
       toast.add({
         title: UI_TEXT.common.success,
-        description: ROLES_UI_TEXT.toasts.memberRoleUpdated,
+        description: UI_TEXT.roles.toasts.memberRoleUpdated,
         class: 'toast-success',
       });
       queryCache.invalidateQueries({ key: ['groups', 'infos', variables.groupUuid] });

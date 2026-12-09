@@ -58,7 +58,7 @@
             icon="i-heroicons-shield-check"
             variant="glassIconButton"
             :tooltip="
-              canManageRoles ? ROLES_UI_TEXT.manageRolesTooltip : ROLES_UI_TEXT.viewRolesTooltip
+              canManageRoles ? UI_TEXT.roles.manageRolesTooltip : UI_TEXT.roles.viewRolesTooltip
             "
             @click="groupRolesStore.openRolesListModal()"
           />
@@ -135,7 +135,7 @@
                       v-if="canChangeMemberRole(profile, systemRole, currentUserUuid)"
                       icon="i-heroicons-shield-exclamation"
                       variant="ghostBrandIconButton"
-                      :tooltip="ROLES_UI_TEXT.changeMemberRoleTooltip"
+                      :tooltip="UI_TEXT.roles.changeMemberRoleTooltip"
                       @click.stop="groupRolesStore.openChangeMemberRoleModal(profile)"
                     />
 
@@ -290,7 +290,7 @@ import { processAndSortEvents } from '~/utils/sort.utils';
 import type { GroupInfosOutDto, GroupProfileDto } from '~/types/groups.type';
 import type { UiEvent } from '~/types/events.type';
 import type { ApiError } from '~/types/apiError.type';
-import { ROLES_UI_TEXT, canChangeMemberRole } from '~/utils/constants/roles.constants';
+import { canChangeMemberRole } from '~/utils/constants/roles.constants';
 import { useGroupPermission } from '~/composables/useGroupPermission';
 import RoleBadge from '~/components/groups/RoleBadge.vue';
 

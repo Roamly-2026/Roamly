@@ -2,7 +2,7 @@
 <template>
   <FormModal
     v-model:open="groupRolesStore.isChangeMemberRoleModalOpen"
-    :title="ROLES_UI_TEXT.changeMemberRoleTitle"
+    :title="UI_TEXT.roles.changeMemberRoleTitle"
     form-id="change-member-role-form"
     :cancel-text="UI_TEXT.common.cancel"
     :submit-text="UI_TEXT.common.save"
@@ -36,7 +36,7 @@
               {{ targetMember.users.username }}
             </span>
             <p :class="TYPOGRAPHY_CONFIG.captionMuted">
-              {{ ROLES_UI_TEXT.currentRoleLabel }}:
+              {{ UI_TEXT.roles.currentRoleLabel }}:
               <span :class="TYPOGRAPHY_CONFIG.metaHighlightCap">
                 {{ getGroupRoleLabel(targetMember.system_role, targetMember.custom_role) }}
               </span>
@@ -48,14 +48,14 @@
       <!-- Role select -->
       <div :class="LAYOUT_CONFIG.modalFormGroup">
         <label :class="TYPOGRAPHY_CONFIG.inputLabel">
-          {{ ROLES_UI_TEXT.newRoleLabel }}
+          {{ UI_TEXT.roles.newRoleLabel }}
         </label>
         <USelect
           v-model="selectedRoleId"
           :items="roleOptions"
           value-key="value"
           label-key="label"
-          :placeholder="ROLES_UI_TEXT.selectRolePlaceholder"
+          :placeholder="UI_TEXT.roles.selectRolePlaceholder"
           :disabled="isSaving || isLoadingRoles"
           :popper="{ strategy: 'fixed', placement: 'bottom-start' }"
           :ui="{ content: Z_INDEX_TOKENS.modal }"
@@ -79,7 +79,6 @@ import { useGroupRolesQuery } from '~/queries/roles.query';
 import { useGroupRolesStore } from '~/stores/groupRoles.modals.store';
 import { SYSTEM_ROLES } from '~/utils/constants/permissions.constants';
 import {
-  ROLES_UI_TEXT,
   buildMemberRoleOptions,
   getMemberCurrentRoleValue,
 } from '~/utils/constants/roles.constants';
