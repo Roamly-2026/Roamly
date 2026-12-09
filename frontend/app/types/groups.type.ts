@@ -1,13 +1,28 @@
 import type { Permission, SystemRole } from '~/utils/constants/permissions.constants';
+import type { CustomPermissionOverridesDto } from '~/types/roles.type';
 
 export interface CustomGroupRole {
   uuid: string;
   name: string;
+  permissions?: Permission[];
 }
 
 export interface GroupMembershipRole {
   system_role: SystemRole;
   custom_role: CustomGroupRole | null;
+}
+
+export interface GroupProfileDto extends GroupMembershipRole {
+  users: {
+    uuid: string;
+    email: string;
+    username: string;
+    profile_image_url?: string | null;
+  };
+  custom_permissions?: CustomPermissionOverridesDto;
+  effective_permissions?: Permission[];
+  nickname: string | null;
+  description: string | null;
 }
 
 export interface GroupSummary {
@@ -21,17 +36,6 @@ export type GroupOutDto = GroupSummary & GroupMembershipRole;
 
 export interface RawGroupDto extends GroupSummary {
   group_profiles: GroupMembershipRole[];
-}
-
-export interface GroupProfileDto extends GroupMembershipRole {
-  users: {
-    uuid: string;
-    email: string;
-    username: string;
-    profile_image_url?: string | null;
-  };
-  nickname: string | null;
-  description: string | null;
 }
 
 export interface GroupInfosOutDto {
@@ -50,6 +54,7 @@ export type GroupInvitesOutDto = GroupOutDto;
 export interface MyGroupPermissionsDto {
   systemRole: SystemRole;
   customRole: CustomGroupRole | null;
+  customPermissions?: CustomPermissionOverridesDto;
   effectivePermissions: Permission[];
 }
 

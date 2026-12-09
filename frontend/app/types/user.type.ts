@@ -1,6 +1,7 @@
-import type { GroupMembershipRole } from './groups.type';
-
 // frontend/app/types/user.type.ts
+import type { GroupMembershipRole } from './groups.type';
+import type { CustomPermissionOverridesDto } from '~/types/roles.type';
+import type { Permission } from '~/utils/constants/permissions.constants';
 import type { BackgroundType, ColorMode, ThemePaletteId } from '~/utils/constants/theme.constants';
 
 export interface UserOutDto {
@@ -28,8 +29,13 @@ export interface UserProfileModalDto {
   userUuid: string;
   username: string;
   email: string;
+  profile_image_url?: string | null;
   system_role: GroupMembershipRole['system_role'] | null;
   custom_role: GroupMembershipRole['custom_role'];
+  custom_permissions?: CustomPermissionOverridesDto;
+  effective_permissions?: Permission[];
+  nickname?: string | null;
+  description?: string | null;
   joinedAt: string;
 }
 

@@ -17,8 +17,6 @@
     <ProfileModals />
     <UserProfileModal />
     <EventsModals />
-    <PrivateDocumentsModals />
-    <PrivateDocumentsSharingModals />
   </div>
 </template>
 

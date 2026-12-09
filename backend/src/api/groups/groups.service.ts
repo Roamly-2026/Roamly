@@ -24,12 +24,95 @@ import {
   loadPermissionContext,
 } from '../shared/permissions.service';
 import { PermissionContext } from '../../types/permissions.types';
-import { PERMISSIONS } from '../../constants/permission.constants';
+import { Permission, PERMISSIONS } from '../../constants/permission.constants';
 import {
   ChangeMemberRoleInput,
   changeMemberRoleSchema,
   inviteUsersToYourGroupBodySchema,
 } from './groups.validation';
+import { resolvePermissions } from '../../utils/permissions.utils';
+import { permissionListSchema } from '../shared/permission.validation';
+
+export interface GroupMemberWithPermissions {
+  users: {
+    uuid: string;
+    email: string;
+    username: string;
+    profile_image_url: string | null;
+  };
+  system_role: group_profiles['system_role'];
+  custom_role: {
+    uuid: string;
+    name: string;
+    permissions: Permission[];
+  } | null;
+  custom_permissions: {
+    allow: Permission[];
+    deny: Permission[];
+  };
+  effective_permissions: Permission[];
+  nickname: string | null;
+  description: string | null;
+}
+
+const memberProfileSelect = {
+  users: {
+    select: {
+      uuid: true,
+      email: true,
+      username: true,
+      profile_image_url: true,
+    },
+  },
+  system_role: true,
+  custom_role: {
+    select: {
+      uuid: true,
+      name: true,
+      permissions: true,
+    },
+  },
+  custom_permissions: true,
+  nickname: true,
+  description: true,
+} satisfies Prisma.group_profilesSelect;
+
+type RawMemberProfile = Prisma.group_profilesGetPayload<{
+  select: typeof memberProfileSelect;
+}>;
+
+const ROLE_SORT_ORDER: Record<group_profiles['system_role'], number> = {
+  OWNER: 0,
+  ADMIN: 1,
+  CUSTOM: 2,
+  MEMBER: 3,
+};
+
+const parseCustomPermissions = (
+  raw: Prisma.JsonValue,
+): { allow: Permission[]; deny: Permission[] } => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { allow: [], deny: [] };
+  }
+
+  const record = raw as Record<string, unknown>;
+  const parsedAllow = permissionListSchema.safeParse(record.allow ?? []);
+  const parsedDeny = permissionListSchema.safeParse(record.deny ?? []);
+
+  return {
+    allow: parsedAllow.success ? parsedAllow.data : [],
+    deny: parsedDeny.success ? parsedDeny.data : [],
+  };
+};
+
+const compareGroupMembers = (
+  a: GroupMemberWithPermissions,
+  b: GroupMemberWithPermissions,
+): number => {
+  const roleDiff = ROLE_SORT_ORDER[a.system_role] - ROLE_SORT_ORDER[b.system_role];
+  if (roleDiff !== 0) return roleDiff;
+  return a.users.username.localeCompare(b.users.username);
+};
 
 const getCustomRoleId = async (
   groupId: number,
@@ -495,44 +578,67 @@ export const joinGroupInfos = async (
   return groupInfos;
 };
 
-export const listAllInfosOfOneGroup = async (
+export const listGroupMembers = async (
   context: PermissionContext,
-): Promise<InfosOfTheGroupTheUserIsPartOf> => {
-  const groupInfos = await prisma.groups.findUniqueOrThrow({
+): Promise<GroupMemberWithPermissions[]> => {
+  const profiles = await prisma.group_profiles.findMany({
     where: {
       group_id: context.groupId,
     },
-    select: {
-      name: true,
-      current_size: true,
-      created_at: true,
-
-      group_profiles: {
-        select: {
-          users: {
-            select: {
-              uuid: true,
-              email: true,
-              username: true,
-              profile_image_url: true,
-            },
-          },
-          system_role: true,
-          custom_role: {
-            select: {
-              uuid: true,
-              name: true,
-            },
-          },
-
-          nickname: true,
-          description: true,
-        },
-      },
-    },
+    select: memberProfileSelect,
   });
 
-  return groupInfos;
+  return profiles
+    .map((profile: RawMemberProfile): GroupMemberWithPermissions => {
+      const parsedRolePermissions = profile.custom_role
+        ? permissionListSchema.safeParse(profile.custom_role.permissions)
+        : null;
+
+      const customRolePermissions: Permission[] =
+        parsedRolePermissions && parsedRolePermissions.success ? parsedRolePermissions.data : [];
+
+      const customPermissions = parseCustomPermissions(profile.custom_permissions);
+
+      return {
+        users: profile.users,
+        system_role: profile.system_role,
+        custom_role: profile.custom_role
+          ? {
+              uuid: profile.custom_role.uuid,
+              name: profile.custom_role.name,
+              permissions: customRolePermissions,
+            }
+          : null,
+        custom_permissions: customPermissions,
+        effective_permissions: resolvePermissions(profile.system_role, customRolePermissions),
+        nickname: profile.nickname,
+        description: profile.description,
+      };
+    })
+    .sort(compareGroupMembers);
+};
+
+export const listAllInfosOfOneGroup = async (
+  context: PermissionContext,
+): Promise<InfosOfTheGroupTheUserIsPartOf> => {
+  const [groupInfos, members] = await Promise.all([
+    prisma.groups.findUniqueOrThrow({
+      where: {
+        group_id: context.groupId,
+      },
+      select: {
+        name: true,
+        current_size: true,
+        created_at: true,
+      },
+    }),
+    listGroupMembers(context),
+  ]);
+
+  return {
+    ...groupInfos,
+    group_profiles: members,
+  };
 };
 
 export const deleteGroup = async (context: PermissionContext): Promise<void> => {

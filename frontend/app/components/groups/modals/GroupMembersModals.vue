@@ -53,6 +53,7 @@
           :items="roleOptions"
           label-key="label"
           value-key="value"
+          :disabled="isInviting || isLoadingRoles"
           :popper="{ strategy: 'fixed', placement: 'bottom-start' }"
           :ui="{ content: Z_INDEX_TOKENS.modal }"
         />
@@ -98,7 +99,9 @@ import {
   useInviteUserMutation,
   useRemoveUserMutation,
 } from '~/queries/groups.mutation';
+import { useGroupRolesQuery } from '~/queries/roles.query';
 import { PERMISSIONS, SYSTEM_ROLES } from '~/utils/constants/permissions.constants';
+import { buildInviteRoleOptions } from '~/utils/constants/roles.constants';
 import { getErrorMessage } from '~/utils/error.utils';
 import { canRemoveGroupMember } from '~/utils/groups.utils';
 import { updateGroupSchema, inviteUserSchema } from '~/utils/schemas/groups.schema';
@@ -108,6 +111,7 @@ const groupsStore = useGroupsStore();
 const route = useRoute();
 const membersGroupUuid = computed(() => route.params.uuid as string | undefined);
 const { currentUserUuid, systemRole, hasPermission } = useGroupPermission(membersGroupUuid);
+const { data: rolesData, isLoading: isLoadingRoles } = useGroupRolesQuery(membersGroupUuid);
 const canRenameGroup = computed(() => hasPermission(PERMISSIONS.GROUP_MANAGE));
 const canManageMembers = computed(() => hasPermission(PERMISSIONS.MEMBERS_MANAGE));
 
@@ -155,9 +159,9 @@ const handleUpdateGroup = () => {
 
 /* --- INVITE LOGIC --- */
 const inviteEmail = ref('');
-const inviteRole = ref(SYSTEM_ROLES.MEMBER);
+const inviteRole = ref<string>(SYSTEM_ROLES.MEMBER);
 const inviteValidationError = ref('');
-const roleOptions = [{ label: UI_TEXT.common.member, value: SYSTEM_ROLES.MEMBER }];
+const roleOptions = computed(() => buildInviteRoleOptions(rolesData.value ?? [], systemRole.value));
 const inviteMutation = useInviteUserMutation({
   onSuccess: () => setTimeout(() => groupsStore.closeInviteModal(), 2000),
 });
@@ -175,6 +179,7 @@ watch(
   (isOpen: boolean) => {
     if (!isOpen) {
       inviteEmail.value = '';
+      inviteRole.value = SYSTEM_ROLES.MEMBER;
       inviteValidationError.value = '';
       inviteMutation.reset();
     }
@@ -195,12 +200,21 @@ const handleInviteUser = () => {
       validationResult.error.issues[0]?.message ?? UI_TEXT.errors.invalidData;
     return;
   }
+
+  const isMemberRole = validationResult.data.role === SYSTEM_ROLES.MEMBER;
+
   inviteMutation.mutate({
     groupUuid,
-    data: {
-      invitedUserEmail: validationResult.data.email,
-      inviteWithRole: validationResult.data.role,
-    },
+    data: isMemberRole
+      ? {
+          invitedUserEmail: validationResult.data.email,
+          inviteWithRole: SYSTEM_ROLES.MEMBER,
+        }
+      : {
+          invitedUserEmail: validationResult.data.email,
+          inviteWithRole: SYSTEM_ROLES.CUSTOM,
+          customRoleUuid: validationResult.data.role,
+        },
   });
 };
 
