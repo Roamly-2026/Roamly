@@ -16,6 +16,8 @@ export const logger = pino({
       'newPassword',
       'otp',
       'token',
+      'accessToken',
+      'refreshToken',
       'email',
     ],
     remove: true,

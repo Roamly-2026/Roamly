@@ -26,11 +26,22 @@ export const startCronJobs = (): void => {
         },
       });
 
-      if (pendingResult.count > 0 || resetResult.count > 0) {
+      // Keep expired/revoked refresh tokens for 24h after expiry so reuse detection still catches stale tokens
+      const refreshCutoff = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      const refreshResult = await prisma.refreshToken.deleteMany({
+        where: {
+          expiresAt: {
+            lt: refreshCutoff,
+          },
+        },
+      });
+
+      if (pendingResult.count > 0 || resetResult.count > 0 || refreshResult.count > 0) {
         logger.info(
           {
             pendingUsersDeleted: pendingResult.count,
             passwordResetsDeleted: resetResult.count,
+            refreshTokensDeleted: refreshResult.count,
           },
           'Expired authentication records deleted',
         );

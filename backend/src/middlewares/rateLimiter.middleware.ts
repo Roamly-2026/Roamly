@@ -26,3 +26,17 @@ export const createOtpLimiter = (): RateLimitRequestHandler =>
     standardHeaders: true,
     legacyHeaders: false,
   });
+
+export const refreshLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  keyGenerator: (req: Request): string => {
+    return req.ip ? ipKeyGenerator(req.ip) : 'unknown_ip';
+  },
+  message: {
+    status: 'error',
+    message: 'Too many token refresh attempts! Please try again later.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
