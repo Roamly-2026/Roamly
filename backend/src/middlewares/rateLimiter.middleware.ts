@@ -29,7 +29,7 @@ export const createOtpLimiter = (): RateLimitRequestHandler =>
 
 export const refreshLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 100,
   keyGenerator: (req: Request): string => {
     return req.ip ? ipKeyGenerator(req.ip) : 'unknown_ip';
   },

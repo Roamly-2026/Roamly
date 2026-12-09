@@ -149,16 +149,21 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     return AUTH_NO_RETRY_PATHS.some((authPath) => pathOnly === authPath);
   };
 
-  let refreshPromise: Promise<string | null> | null = null;
+  interface RefreshResult {
+    token: string | null;
+    authFailed: boolean;
+  }
 
-  const executeRefresh = async (redirectOnFailure: boolean): Promise<string | null> => {
+  let refreshPromise: Promise<RefreshResult> | null = null;
+
+  const executeRefresh = async (): Promise<RefreshResult> => {
     const tokenBeforeLock = getAuthStore().accessToken;
 
-    const runRefreshCall = async (): Promise<string | null> => {
+    const runRefreshCall = async (): Promise<RefreshResult> => {
       // Another tab may have updated the access token via BroadcastChannel while waiting for the lock
       const currentToken = getAuthStore().accessToken;
       if (currentToken && currentToken !== tokenBeforeLock) {
-        return currentToken;
+        return { token: currentToken, authFailed: false };
       }
 
       try {
@@ -170,17 +175,15 @@ export default defineNuxtPlugin(async (nuxtApp) => {
         markSessionActive();
         broadcastAuthEvent({ type: 'TOKEN_REFRESHED', accessToken: response.accessToken });
 
-        return response.accessToken;
+        return { token: response.accessToken, authFailed: false };
       } catch (error: unknown) {
         const status = getErrorStatus(error);
         if (status === 401 || status === 403) {
           clearSessionState();
           broadcastAuthEvent({ type: 'LOGOUT' });
-          if (redirectOnFailure) {
-            await redirectToLogin();
-          }
+          return { token: null, authFailed: true };
         }
-        return null;
+        return { token: null, authFailed: false };
       }
     };
 
@@ -197,12 +200,17 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     const redirectOnFailure = options?.redirectOnFailure ?? true;
 
     if (!refreshPromise) {
-      refreshPromise = executeRefresh(redirectOnFailure).finally(() => {
+      refreshPromise = executeRefresh().finally(() => {
         refreshPromise = null;
       });
     }
 
-    return refreshPromise;
+    const result = await refreshPromise;
+    if (!result.token && result.authFailed && redirectOnFailure) {
+      await redirectToLogin();
+    }
+
+    return result.token;
   };
 
   const buildHeadersWithToken = (
@@ -253,20 +261,24 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     create: apiBaseFetch.create,
   }) as unknown as GlobalFetch;
 
-  const globalFetchImpl = async <T = unknown>(
-    request: FetchRequestArg,
-    options?: FetchOptionsArg,
-  ): Promise<T> => {
-    if (isApiRequest(request)) {
-      return apiFetch<T>(request, options) as Promise<T>;
-    }
-    return originalFetch<T>(request, options) as Promise<T>;
-  };
+  // Only override the global $fetch in the browser:
+  // on the server this plugin runs per request,
+  if (import.meta.client) {
+    const globalFetchImpl = async <T = unknown>(
+      request: FetchRequestArg,
+      options?: FetchOptionsArg,
+    ): Promise<T> => {
+      if (isApiRequest(request)) {
+        return apiFetch<T>(request, options) as Promise<T>;
+      }
+      return originalFetch<T>(request, options) as Promise<T>;
+    };
 
-  globalThis.$fetch = Object.assign(globalFetchImpl, {
-    raw: originalFetch.raw,
-    create: originalFetch.create,
-  }) as unknown as GlobalFetch;
+    globalThis.$fetch = Object.assign(globalFetchImpl, {
+      raw: originalFetch.raw,
+      create: originalFetch.create,
+    }) as unknown as GlobalFetch;
+  }
 
   // Restore access token on initial client boot (F5) before protected pages mount
   if (import.meta.client) {
