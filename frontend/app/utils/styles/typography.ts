@@ -35,13 +35,14 @@ export const TEXT_LEADING = {
 // 2. PREDEFINED SEMANTIC TYPOGRAPHY CLASSES
 export const TYPOGRAPHY_CONFIG = {
   // ------------------- GLOBAL TEXTS -------------------
-  pageTitle: `${TEXT_SIZES['3xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.inverse} ${TEXT_TRACKING.wide} text-center`,
+  pageTitle: `${TEXT_SIZES['3xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.inverse} ${TEXT_TRACKING.wide} text-center min-w-0 break-words line-clamp-2`,
   pageSubtitle: `${TEXT_SIZES.sm} ${OPACITY_TOKENS.soft} capitalize ${COLOR_TOKENS.text.inverse} ${FONT_WEIGHTS.semibold} ${SPACING_TOKENS.mt.xs}`,
-  sectionTitleTransparent: `${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.inverse} ${TEXT_TRACKING.wide} text-center flex-1 truncate`,
+  sectionTitleTransparent: `${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.inverse} ${TEXT_TRACKING.wide} text-center flex-1 min-w-0 break-words line-clamp-2`,
 
   cardTitle: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.primary} truncate block w-full`,
   cardTitleSm: `${TEXT_SIZES.sm} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} truncate`,
-  cardTitleCenter: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} text-center ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.primary} w-full`,
+  // px-8 keeps centered titles clear of the absolute corner buttons (leave/delete)
+  cardTitleCenter: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} text-center ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.primary} w-full ${SPACING_TOKENS.px.xl} break-words`,
   cardTitleInverseCenter: `${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} text-center ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.inverse} w-full`,
   documentHeaderTitle: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.sm} ${SPACING_TOKENS.pr.sm} truncate`,
 
@@ -69,6 +70,8 @@ export const TYPOGRAPHY_CONFIG = {
   iconWatermarkXl: `${SIZE_TOKENS.avatar.xl} ${COLOR_TOKENS.text.primaryFaint}`,
   iconAvatarInverse: `${SIZE_TOKENS.avatar.lg} text-btn-primary-text`,
   iconEmptyState: `${SIZE_TOKENS.avatar.md} ${SPACING_TOKENS.mx.auto} ${SPACING_TOKENS.mb.sm} ${OPACITY_TOKENS.muted}`,
+  // Chevron placed inside a wrapping title: follows the last word instead of the row's edge
+  inlineTitleChevron: `inline-block align-middle ${SPACING_TOKENS.ml.xs}`,
   iconDropdownChevron: `${SIZE_TOKENS.icon.lg} ${COLOR_TOKENS.text.inverse} ${OPACITY_TOKENS.high} transition-transform duration-200 shrink-0`,
 
   // ------------------- STATUS & ERRORS -------------------
@@ -102,6 +105,8 @@ export const TYPOGRAPHY_CONFIG = {
   // ------------------- PROFILE TEXTS -------------------
   profileLabel: `w-28 ${FONT_WEIGHTS.medium} ${OPACITY_TOKENS.soft} shrink-0`,
   profileValue: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.lg} truncate`,
+  // Long values (email) wrap instead of being cut off on phones
+  profileValueWrap: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.lg} break-all min-w-0`,
   profileValueLg: `${FONT_WEIGHTS.bold} ${TEXT_SIZES.xl} ${TEXT_LEADING.none}`,
 
   // ------------------- MODAL TEXTS & FORMS -------------------

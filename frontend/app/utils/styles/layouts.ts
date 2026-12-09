@@ -10,25 +10,29 @@ export const LAYOUT_CONFIG = {
 
   // Page Wrappers & Headers (Shared across Desktop & Mobile)
   pageWrapper: `w-full ${SIZE_TOKENS.container.pageMax} ${SPACING_TOKENS.mx.auto} flex flex-col ${SPACING_TOKENS.responsive.containerGap} relative`,
-  pageHeader: `flex flex-col md:flex-row justify-between items-center w-full ${SPACING_TOKENS.responsive.gridGap}`,
-  headerRow: `flex flex-col md:flex-row justify-between items-center w-full ${SPACING_TOKENS.gap.lg} shrink-0`,
-  headerActionLeft: `flex items-center ${SPACING_TOKENS.gap.md} flex-1 justify-start`,
-  headerCenter: 'flex flex-col items-center justify-center shrink-0',
-  headerTitleRow: `flex items-center ${SPACING_TOKENS.gap.xs}`,
-  headerActionRight: `flex items-center ${SPACING_TOKENS.gap.md} flex-1 justify-end`,
-  headerSearchWrapper: `flex items-center w-full ${SIZE_TOKENS.container.search} ${SPACING_TOKENS.ml.md}`,
-  headerDropdownButton: `flex flex-col justify-center items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.p.none} hover:bg-transparent cursor-pointer outline-none`,
-  headerDropdownTitleRow: `flex items-center ${SPACING_TOKENS.gap.sm}`,
+  pageHeader: `flex flex-col lg:flex-row justify-between items-center w-full ${SPACING_TOKENS.responsive.gridGap}`,
+  headerRow: `flex flex-col lg:flex-row justify-between items-center w-full ${SPACING_TOKENS.gap.lg} shrink-0`,
+  headerActionLeft: `flex items-center ${SPACING_TOKENS.gap.md} flex-1 justify-start shrink-0`,
+  // min-w-0 lets a long group name wrap instead of pushing the side actions off-screen
+  headerCenter: 'flex flex-col items-center justify-center min-w-0 max-w-full',
+  headerTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.xs}`,
+  headerActionRight: `flex items-center ${SPACING_TOKENS.gap.md} flex-1 justify-end shrink-0`,
+  headerSearchWrapper: `flex items-center w-full min-w-48 ${SIZE_TOKENS.container.search}`,
+  headerDropdownButton: `flex flex-col justify-center items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.p.none} hover:bg-transparent cursor-pointer outline-none min-w-0 max-w-full`,
+  headerDropdownTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.sm}`,
 
   // Mobile Shared Page & Toolbar Layouts
-  mobilePageWrapper: `flex flex-col flex-1 ${SPACING_TOKENS.gap.md} w-full ${SPACING_TOKENS.p.md} pb-20`,
+  mobilePageWrapper: `flex flex-col flex-1 ${SPACING_TOKENS.gap.md} w-full ${SPACING_TOKENS.py.md} sm:${SPACING_TOKENS.px.md} pb-20`,
   mobileMainWrapper: `${SPACING_TOKENS.p.sm} flex flex-col ${SPACING_TOKENS.gap.md}`,
   mobileContentWrapper: `${GLASS_TOKENS.medium} ${RADIUS_TOKENS.md} ${BORDER_TOKENS.ringSubtle} ${SHADOW_TOKENS.lg} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.mt.md} flex-1 flex flex-col ${SPACING_TOKENS.gap.sm}`,
   mobileTopActions: `flex items-center justify-between w-full ${SPACING_TOKENS.px.sm} ${SPACING_TOKENS.mb.sm}`,
   mobileHeader: 'w-full text-center flex flex-col items-center',
   mobileHeaderButton: `flex flex-col justify-center items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.p.none} hover:bg-transparent cursor-pointer outline-none w-full`,
-  mobileHeaderTitleRow: `flex items-center ${SPACING_TOKENS.gap.sm}`,
+  // The title wraps fully here (no 2-line clamp) so the inline chevron at its end is never cut off
+  mobileHeaderTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.sm} [&>h1]:line-clamp-none`,
   mobileToolbar: `flex items-center ${SPACING_TOKENS.gap.sm} w-full ${SPACING_TOKENS.mt.sm}`,
+  // Selected-tag count on the compact (icon-only) tag filter button
+  filterCountBadge: `absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center pointer-events-none ${RADIUS_TOKENS.full} !bg-btn-primary text-btn-primary-text ${TEXT_SIZES.xs} ${FONT_WEIGHTS.bold} ${SHADOW_TOKENS.sm}`,
 
   // Common Utilities
   actionGroup: `flex items-center ${SPACING_TOKENS.gap.md}`,
@@ -37,6 +41,11 @@ export const LAYOUT_CONFIG = {
   rightButtonWrapper: `${SPACING_TOKENS.mt.md} flex justify-start w-full`,
   divider: `${SPACING_TOKENS.my.xs} ${BORDER_TOKENS.dividerTop} w-full`,
   flexBetween: 'flex justify-between items-center w-full',
+  // Button whose long label may wrap to two lines on narrow screens (grows instead of cutting text)
+  wrappingButton: '!h-auto min-h-12 !py-2.5 [&>span]:!whitespace-normal [&>span]:text-center',
+  // Title + action: stacked in narrow cards, side by side once the card is >=32rem wide.
+  // Container-based (needs an '@container' parent): the same card can be narrow on a wide screen.
+  sectionHeaderWithAction: `flex flex-col @lg:flex-row @lg:justify-between @lg:items-center w-full ${SPACING_TOKENS.gap.md}`,
   cardCornerLeft: `absolute top-4 left-4 ${Z_INDEX_TOKENS.base}`,
   cardCornerRight: `absolute top-4 right-4 ${Z_INDEX_TOKENS.base}`,
   infiniteScrollTrigger: `${SIZE_TOKENS.controlHeight.md} w-full flex items-center justify-center`,
@@ -75,11 +84,13 @@ export const LAYOUT_CONFIG = {
 
   // ------------------- GROUPS, MEMBERS & LIST CARDS -------------------
   cardGrid: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 ${SPACING_TOKENS.responsive.gridGap} w-full`,
+  // Member cards: as many columns as fit at >=19rem, so usernames don't get cut at 1024px
+  memberGrid: `grid grid-cols-1 sm:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))] ${SPACING_TOKENS.responsive.gridGap} w-full`,
   cardContent: `flex flex-col ${SPACING_TOKENS.gap.lg} w-full ${SPACING_TOKENS.pt.sm}`,
   cardFooter: `flex items-end justify-between w-full ${SPACING_TOKENS.pt.md} ${BORDER_TOKENS.dividerTop} ${TEXT_SIZES.xs} ${COLOR_TOKENS.text.primaryMuted}`,
 
-  memberCardInner: `flex items-start ${SPACING_TOKENS.gap.md} w-full h-full min-w-0`,
-  memberCardContent: 'flex-1 flex flex-col justify-between h-full min-h-16 min-w-0',
+  memberCardInner: `flex items-center ${SPACING_TOKENS.gap.md} w-full h-full min-w-0`,
+  memberCardContent: `flex-1 flex flex-col justify-center ${SPACING_TOKENS.gap.sm} min-w-0`,
 
   // Shared List Cards (Participants, Shared Groups, Access Lists)
   listModalScroll: `flex flex-col ${SPACING_TOKENS.gap.sm} overflow-y-auto max-h-[540px] ${SPACING_TOKENS.p.xs} w-full custom-scrollbar`,
@@ -99,10 +110,11 @@ export const LAYOUT_CONFIG = {
   profileDetailRow: `flex items-center ${SPACING_TOKENS.gap.md}`,
 
   // Documents & Media Grid
-  documentGrid: `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 ${SPACING_TOKENS.responsive.gridGap} w-full ${SPACING_TOKENS.mt.md}`,
-  documentCardHeader: `absolute top-0 left-0 w-full ${SPACING_TOKENS.p.md} flex justify-between items-start ${Z_INDEX_TOKENS.base} bg-linear-to-b from-black/50 to-transparent ${COLOR_TOKENS.text.onMedia}`,
+  documentGrid: `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${SPACING_TOKENS.responsive.gridGap} w-full ${SPACING_TOKENS.mt.md}`,
+  // Last child (action icons) never shrinks, so a long file name truncates instead of pushing them out
+  documentCardHeader: `absolute top-0 left-0 w-full ${SPACING_TOKENS.p.md} flex justify-between items-start [&>*:last-child]:shrink-0 ${Z_INDEX_TOKENS.base} bg-linear-to-b from-black/50 to-transparent ${COLOR_TOKENS.text.onMedia}`,
   documentCardImage:
-    'w-full h-40 bg-surface-card-hover/30 flex flex-col items-center justify-center relative overflow-hidden',
+    'w-full h-32 sm:h-40 bg-surface-card-hover/30 flex flex-col items-center justify-center relative overflow-hidden',
   documentCardMeta: `${SPACING_TOKENS.p.md} flex flex-col ${SPACING_TOKENS.gap.xs} ${TEXT_SIZES.xs} ${COLOR_TOKENS.text.primarySoft}`,
   documentCardBottomActions: `absolute bottom-2 ${SPACING_TOKENS.px.md} w-full flex justify-between`,
   documentCardBottomActionEnd: `absolute bottom-2 ${SPACING_TOKENS.px.md} w-full flex justify-end`,
@@ -110,7 +122,7 @@ export const LAYOUT_CONFIG = {
 
   // Media reactions
   mediaReactionBar: `flex flex-wrap items-center ${SPACING_TOKENS.gap.xs}`,
-  mediaReactionChip: `inline-flex items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.px.sm} ${SPACING_TOKENS.py['2xs']} ${RADIUS_TOKENS.full} ${TEXT_SIZES.xs} ${FONT_WEIGHTS.semibold} ${INTERACTION_TOKENS.all} disabled:cursor-wait`,
+  mediaReactionChip: `inline-flex items-center ${SPACING_TOKENS.gap.xs} ${SPACING_TOKENS.px.sm} ${SPACING_TOKENS.py['2xs']} pointer-coarse:py-1.5 ${RADIUS_TOKENS.full} ${TEXT_SIZES.xs} ${FONT_WEIGHTS.semibold} ${INTERACTION_TOKENS.all} disabled:cursor-wait`,
   mediaReactionChipDefault: `${COLOR_TOKENS.surface.subtle} ${BORDER_TOKENS.ringSubtle} ${COLOR_TOKENS.text.primary} hover:bg-btn-primary/10`,
   mediaReactionChipActive: `${COLOR_TOKENS.surface.brandTint} ${BORDER_TOKENS.ringBrand} ${COLOR_TOKENS.text.brandAccent}`,
   mediaReactionChipOverlay:
@@ -143,13 +155,15 @@ export const LAYOUT_CONFIG = {
   modalSizeSm: `w-full ${SIZE_TOKENS.container.modalMd} !w-[90%] !mx-auto sm:!w-full`,
   modalSizeMd: `w-full ${SIZE_TOKENS.container.modalLg} !w-[90%] !mx-auto sm:!w-full`,
   modalSizeLg: `w-full ${SIZE_TOKENS.container.modalXl} !w-[90%] !mx-auto sm:!w-full`,
-  modalScrollBody: `flex flex-col ${SPACING_TOKENS.gap.md} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.pr.md} overflow-y-auto max-h-[70vh] overscroll-contain custom-scrollbar`,
+  modalScrollBody: `flex flex-col ${SPACING_TOKENS.gap.md} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.pr.md} overflow-y-auto max-h-[70vh] overscroll-contain custom-scrollbar scroll-fade-bottom`,
   modalMapWrapper: 'h-[45vh] w-full shrink-0',
   filePreviewChip: `flex items-center ${SPACING_TOKENS.gap.sm} ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.sm} ${RADIUS_TOKENS.sm} bg-surface-subtle ${BORDER_TOKENS.medium}`,
 
   // ------------------- MAP SELECTOR -------------------
   mapSelectorWrapper: 'relative w-full h-full min-h-100 flex flex-col',
   mapCanvas: `w-full h-full z-0 ${RADIUS_TOKENS.sm} ${BORDER_TOKENS.medium}`,
+  // Group map page: floating group navigation just below the sticky header
+  mapNavOverlay: `fixed top-21 left-1/2 -translate-x-1/2 ${Z_INDEX_TOKENS.base} ${GLASS_TOKENS.default} ${BORDER_TOKENS.ringSubtle} ${SHADOW_TOKENS.lg} ${RADIUS_TOKENS.full} ${SPACING_TOKENS.p.xs}`,
   mapSelectorFooter: `w-full ${GLASS_TOKENS.default} ${BORDER_TOKENS.medium} ${RADIUS_TOKENS.sm} ${SPACING_TOKENS.p.md} flex flex-col sm:flex-row justify-between items-center ${SPACING_TOKENS.gap.md} ${Z_INDEX_TOKENS.base} shrink-0`,
 } as const;
 

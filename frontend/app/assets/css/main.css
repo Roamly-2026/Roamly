@@ -97,3 +97,13 @@ input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='
   padding-left: 1rem; /* 16px - SPACING_TOKENS.px.md */
   padding-right: 1rem; /* 16px - SPACING_TOKENS.px.md */
 }
+
+/* Leaflet zoom buttons are 30px on touch devices; make them a comfortable 40px tap target.
+   Extra '.leaflet-container' beats leaflet.css, which loads later from the map components. */
+@media (pointer: coarse) {
+  .leaflet-container.leaflet-touch .leaflet-bar a {
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+  }
+}

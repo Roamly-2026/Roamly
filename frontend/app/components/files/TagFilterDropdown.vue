@@ -1,6 +1,23 @@
 <template>
-  <UPopover v-model:open="isOpen">
+  <UPopover
+    v-model:open="isOpen"
+    :content="compact ? { align: 'start' } : undefined"
+    :ui="{ content: Z_INDEX_TOKENS.popover }"
+  >
+    <!-- Compact: icon-only trigger for the mobile/tablet toolbar, next to the search bar -->
+    <span v-if="compact" class="relative inline-flex shrink-0">
+      <BaseButton
+        icon="i-heroicons-funnel"
+        :variant="selectedTags.length > 0 ? 'glassIconButtonBrand' : 'glassIconButton'"
+        :tooltip="buttonLabel"
+        :aria-label="buttonLabel"
+      />
+      <span v-if="selectedTags.length > 0" :class="LAYOUT_CONFIG.filterCountBadge">
+        {{ selectedTags.length }}
+      </span>
+    </span>
     <BaseButton
+      v-else
       icon="i-heroicons-funnel"
       :label="buttonLabel"
       variant="glassButton"
@@ -76,7 +93,7 @@
         </div>
 
         <div v-else :class="[TYPOGRAPHY_CONFIG.captionMuted, 'text-center', SPACING_TOKENS.py.md]">
-          {{ UI_TEXT.documents.noMatchingDocuments }}
+          {{ UI_TEXT.files.noMatchingTags }}
         </div>
       </div>
     </template>
@@ -90,6 +107,8 @@ const selectedTags = defineModel<string[]>({ default: () => [] });
 
 const props = defineProps<{
   availableTags: string[];
+  // icon-only trigger with a count badge, used in the mobile/tablet toolbars
+  compact?: boolean;
 }>();
 
 const isOpen = ref(false);

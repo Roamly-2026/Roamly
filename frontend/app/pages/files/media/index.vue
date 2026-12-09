@@ -154,7 +154,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { useMediaQuery } from '@vueuse/core';
 import { useToast } from '#imports';
 import { useGroupPermission } from '~/composables/useGroupPermission';
 import { useGroupFilesQuery } from '~/queries/files.query';
@@ -170,7 +169,7 @@ import { useMediaModalsStore } from '~/stores/media.modals.store';
 
 definePageMeta({ layout: 'general', middleware: ['auth'] });
 
-const isMobile = useMediaQuery('(max-width: 768px)');
+const { isMobile } = useScreenSize();
 const groupsStore = useGroupsStore();
 const queryCache = useQueryCache();
 const toast = useToast();

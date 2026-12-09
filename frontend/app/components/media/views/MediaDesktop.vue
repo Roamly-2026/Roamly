@@ -218,7 +218,7 @@ const filteredMedia = computed<GroupFile[]>(() => {
   return filterGroupFiles(props.media, searchQuery.value, selectedTags.value);
 });
 
-const viewMode = useLocalStorage<ViewMode>('roamly_files_view_mode', 'grid');
+const viewMode = useLocalStorage<ViewMode>('roamly_media_view_mode', 'grid');
 
 const handleOpenFile = (file: GroupFile | PrivateDocumentMetadata) => {
   const index = filteredMedia.value.findIndex((f) => f.file_id === file.file_id);
