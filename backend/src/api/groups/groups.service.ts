@@ -610,7 +610,11 @@ export const listGroupMembers = async (
             }
           : null,
         custom_permissions: customPermissions,
-        effective_permissions: resolvePermissions(profile.system_role, customRolePermissions),
+        effective_permissions: resolvePermissions(
+          profile.system_role,
+          customRolePermissions,
+          customPermissions,
+        ),
         nickname: profile.nickname,
         description: profile.description,
       };
