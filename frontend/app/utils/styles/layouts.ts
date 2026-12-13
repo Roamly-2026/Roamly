@@ -108,6 +108,9 @@ export const LAYOUT_CONFIG = {
     'absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/50 to-transparent pointer-events-none',
   profileDetailsWrapper: `flex-1 flex flex-col justify-center ${SPACING_TOKENS.gap.sm} ${COLOR_TOKENS.text.primary} ${SPACING_TOKENS.pt.sm}`,
   profileDetailRow: `flex items-center ${SPACING_TOKENS.gap.md}`,
+  // Member preview permissions: on phones the label sits above the badges so they get the full width
+  profilePermissionsRow: 'flex flex-col items-start gap-2 sm:flex-row sm:gap-4',
+  profilePermissionsList: `flex flex-wrap min-w-0 max-w-full ${SPACING_TOKENS.gap.xs} sm:pt-1`,
 
   // Documents & Media Grid
   documentGrid: `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${SPACING_TOKENS.responsive.gridGap} w-full ${SPACING_TOKENS.mt.md}`,
@@ -158,6 +161,10 @@ export const LAYOUT_CONFIG = {
   modalScrollBody: `flex flex-col ${SPACING_TOKENS.gap.md} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.pr.md} overflow-y-auto max-h-[70vh] overscroll-contain custom-scrollbar scroll-fade-bottom`,
   // min-h keeps the map usable on short (landscape) screens; the modal body scrolls instead of overflowing
   modalMapWrapper: 'h-[45vh] min-h-80 w-full shrink-0',
+  // Location input + "Choose Location on map" button: on phones the button would leave the input ~30px,
+  // so the row wraps and the input takes the full width; from sm up they share one row
+  locationInputRow: `flex flex-wrap items-center ${SPACING_TOKENS.gap.sm}`,
+  locationInputField: 'basis-full sm:basis-0 sm:flex-1',
   filePreviewChip: `flex items-center ${SPACING_TOKENS.gap.sm} ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.sm} ${RADIUS_TOKENS.sm} bg-surface-subtle ${BORDER_TOKENS.medium}`,
 
   // ------------------- MAP SELECTOR -------------------

@@ -42,7 +42,7 @@
                 </div>
               </div>
 
-              <div class="flex flex-col gap-2 pt-3 border-t border-dark-text/10 w-full">
+              <div :class="`flex flex-col gap-2 pt-3 w-full ${BORDER_TOKENS.dividerTop}`">
                 <USelect
                   :model-value="getSelectedAudience(group.uuid)"
                   :items="audienceOptions"
@@ -125,7 +125,7 @@
                 </div>
               </div>
 
-              <div class="flex flex-col gap-2 pt-3 border-t border-dark-text/10 w-full">
+              <div :class="`flex flex-col gap-2 pt-3 w-full ${BORDER_TOKENS.dividerTop}`">
                 <USelect
                   :model-value="getShareAudience(share)"
                   :items="audienceOptions"

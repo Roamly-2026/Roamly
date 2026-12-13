@@ -9,10 +9,12 @@
     >
       <template #body>
         <div :class="LAYOUT_CONFIG.modalScrollBody">
+          <!-- No blur validation: the error message shifts the layout mid-click, so the map button below misses the click -->
           <UForm
             id="add-event-form"
             :schema="createEventSchema"
             :state="formState"
+            :validate-on="['input', 'change']"
             :class="LAYOUT_CONFIG.modalForm"
             @submit="onSubmit"
           >

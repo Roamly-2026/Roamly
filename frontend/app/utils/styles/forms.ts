@@ -68,10 +68,10 @@ export const TEXTAREA_CONFIG = {
   variants: {
     variant: {
       glass: {
-        base: `${INPUT_APPEARANCES.glass} ${RADIUS_TOKENS.md} ${INPUT_SIZES.md} !${SPACING_TOKENS.px.md}`,
+        base: `${INPUT_APPEARANCES.glass} ${RADIUS_TOKENS.md} ${INPUT_SIZES.md} ${SPACING_TOKENS.pxImportant.md}`,
       },
       glassError: {
-        base: `${INPUT_APPEARANCES.error} ${RADIUS_TOKENS.md} ${INPUT_SIZES.md} !${SPACING_TOKENS.px.md}`,
+        base: `${INPUT_APPEARANCES.error} ${RADIUS_TOKENS.md} ${INPUT_SIZES.md} ${SPACING_TOKENS.pxImportant.md}`,
       },
     },
   },

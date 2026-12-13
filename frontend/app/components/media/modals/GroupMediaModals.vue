@@ -8,10 +8,12 @@
       :ui-size="LAYOUT_CONFIG.modalSizeMd"
     >
       <template #body>
+        <!-- No blur validation: the error message shifts the layout mid-click, so the map button below misses the click -->
         <UForm
           id="upload-media-form"
           :schema="groupMediaSchema"
           :state="uploadForm"
+          :validate-on="['input', 'change']"
           :class="LAYOUT_CONFIG.modalScrollBody"
           @submit="handleUpload"
         >
@@ -31,8 +33,12 @@
 
           <div :class="LAYOUT_CONFIG.modalFormGroup">
             <label :class="TYPOGRAPHY_CONFIG.inputLabel">{{ UI_TEXT.events.locationLabel }}</label>
-            <div :class="`flex items-center ${SPACING_TOKENS.gap.sm}`">
-              <BaseInput v-model="uploadForm.location_name" name="location_name" class="flex-1" />
+            <div :class="LAYOUT_CONFIG.locationInputRow">
+              <BaseInput
+                v-model="uploadForm.location_name"
+                name="location_name"
+                :field-class="LAYOUT_CONFIG.locationInputField"
+              />
               <BaseButton
                 icon="i-heroicons-map"
                 :label="UI_TEXT.events.chooseLocation"
@@ -150,8 +156,12 @@
 
           <div :class="LAYOUT_CONFIG.modalFormGroup">
             <label :class="TYPOGRAPHY_CONFIG.inputLabel">{{ UI_TEXT.events.locationLabel }}</label>
-            <div :class="`flex items-center ${SPACING_TOKENS.gap.sm}`">
-              <BaseInput v-model="updateForm.location_name" name="location_name" class="flex-1" />
+            <div :class="LAYOUT_CONFIG.locationInputRow">
+              <BaseInput
+                v-model="updateForm.location_name"
+                name="location_name"
+                :field-class="LAYOUT_CONFIG.locationInputField"
+              />
               <BaseButton
                 icon="i-heroicons-map"
                 :label="UI_TEXT.events.chooseLocation"

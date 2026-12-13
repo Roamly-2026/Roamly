@@ -289,10 +289,10 @@
       v-if="canReadMemberDocuments"
       :class="[
         LAYOUT_CONFIG.sectionWrapper,
-        'border-t border-dark-text/10',
-        `${SPACING_TOKENS.pt.xl}!`,
-        `${SPACING_TOKENS.mt.xl}!`,
-        `${SPACING_TOKENS.mb.xl}!`,
+        BORDER_TOKENS.dividerTop,
+        SPACING_TOKENS.ptImportant.xl,
+        SPACING_TOKENS.mtImportant.xl,
+        SPACING_TOKENS.mbImportant.xl,
       ]"
     >
       <div :class="LAYOUT_CONFIG.headerRow">

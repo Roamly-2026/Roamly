@@ -269,9 +269,9 @@
       <div
         :class="[
           TYPOGRAPHY_CONFIG.sectionTitleTransparent,
-          'border-t border-dark-text/10',
-          `${SPACING_TOKENS.pt.xl}!`,
-          `${SPACING_TOKENS.mt.xl}!`,
+          BORDER_TOKENS.dividerTop,
+          SPACING_TOKENS.ptImportant.xl,
+          SPACING_TOKENS.mtImportant.xl,
         ]"
       >
         {{ UI_TEXT.documents.memberDocumentsHeading }}

@@ -54,7 +54,9 @@
       <template #default><div class="hidden"></div></template>
       <template #close><div class="hidden"></div></template>
       <template #header>
-        <h3 class="text-xl font-bold text-dark-text">{{ UI_TEXT.media.uploadHeading }}</h3>
+        <h3 :class="`text-xl font-bold ${COLOR_TOKENS.text.primary}`">
+          {{ UI_TEXT.media.uploadHeading }}
+        </h3>
       </template>
       <template #body>
         <div :class="`flex flex-col ${SPACING_TOKENS.gap.md}`">
@@ -110,12 +112,16 @@
       <template #default><div class="hidden"></div></template>
       <template #close><div class="hidden"></div></template>
       <template #header>
-        <h3 class="text-xl font-bold text-dark-text">{{ UI_TEXT.media.deletePhoto }}</h3>
+        <h3 :class="`text-xl font-bold ${COLOR_TOKENS.text.primary}`">
+          {{ UI_TEXT.media.deletePhoto }}
+        </h3>
       </template>
       <template #body>
-        <p class="text-dark-text/80">
+        <p :class="COLOR_TOKENS.text.primarySoft">
           {{ ' ' + UI_TEXT.documents.deleteBeforeName + ' '
-          }}<span class="font-bold text-dark-text">{{ fileToDelete?.file_name }}</span
+          }}<span :class="`font-bold ${COLOR_TOKENS.text.primary}`">{{
+            fileToDelete?.file_name
+          }}</span
           >{{ UI_TEXT.documents.deleteAfterName + ' ' }}
         </p>
         <div

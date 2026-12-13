@@ -1,6 +1,6 @@
 <!-- frontend/app/components/base/BaseInput.vue -->
 <template>
-  <UFormField :name="name" :label="label">
+  <UFormField :name="name" :label="label" :class="fieldClass">
     <template #default="{ error: fieldError }">
       <UInput
         v-model="model"
@@ -23,11 +23,14 @@ withDefaults(
     name?: string;
     label?: string;
     variant?: InputProps['variant'];
+    // Classes for the outer UFormField (layout); plain `class` goes to the inner input
+    fieldClass?: string;
   }>(),
   {
     name: undefined,
     label: undefined,
     variant: 'glass',
+    fieldClass: undefined,
   },
 );
 

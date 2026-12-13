@@ -16,6 +16,12 @@ export const AVATAR_CONFIG = {
     size: {
       header: { root: AVATAR_SIZES.sm },
       profileLg: { root: AVATAR_SIZES.lg },
+      // Nuxt UI's built-in sizes, written out here: main.css does not import '@nuxt/ui', so Tailwind
+      // never scans its theme and size-7/8/10 would not exist. Without them an image avatar renders
+      // at the photo's natural size (e.g. the member preview modal)
+      sm: { root: 'size-7 text-sm' },
+      md: { root: 'size-8 text-base' },
+      xl: { root: 'size-10 text-xl' },
     },
   },
   defaultVariants: { size: 'header' },

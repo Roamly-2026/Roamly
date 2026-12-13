@@ -18,7 +18,8 @@
         SPACING_TOKENS.gap.xs,
         TEXT_SIZES.xs,
         FONT_WEIGHTS.semibold,
-        INTERACTION_TOKENS.base,
+        // INTERACTION_TOKENS.base adds cursor-pointer, which would override cursor-help in tier mode
+        tooltipMode === 'tier' ? 'transition-colors' : INTERACTION_TOKENS.base,
         roleAppearance.badgeClass,
       ]"
       @click.stop
@@ -28,7 +29,25 @@
     </span>
 
     <template #content>
+      <!-- Short tooltip: only tells whether this is a system or a custom role -->
+      <span
+        v-if="tooltipMode === 'tier'"
+        :class="[
+          COLOR_TOKENS.surface.card,
+          BORDER_TOKENS.ringCard,
+          RADIUS_TOKENS.md,
+          SHADOW_TOKENS.modal,
+          SPACING_TOKENS.px.sm,
+          SPACING_TOKENS.py.xs,
+          TEXT_SIZES.xs,
+          'block',
+        ]"
+      >
+        {{ roleTierLabel }}
+      </span>
+
       <div
+        v-else
         :class="[
           'w-72 text-left',
           COLOR_TOKENS.surface.card,
@@ -46,11 +65,7 @@
             <span :class="TYPOGRAPHY_CONFIG.cardTitleSm">{{ roleLabel }}</span>
           </div>
           <span :class="TYPOGRAPHY_CONFIG.captionMuted">
-            {{
-              systemRole === SYSTEM_ROLES.CUSTOM
-                ? UI_TEXT.groups.customRoleTier
-                : UI_TEXT.groups.systemRoleTier
-            }}
+            {{ roleTierLabel }}
           </span>
         </div>
 
@@ -107,12 +122,21 @@ const props = withDefaults(
     customRole?: CustomGroupRole | null;
     effectivePermissions?: Permission[];
     showTooltip?: boolean;
+    // 'details': role card with effective permissions; 'tier': only "System role" / "Custom role"
+    tooltipMode?: 'details' | 'tier';
   }>(),
   {
     customRole: null,
     effectivePermissions: undefined,
     showTooltip: true,
+    tooltipMode: 'details',
   },
+);
+
+const roleTierLabel = computed(() =>
+  props.systemRole === SYSTEM_ROLES.CUSTOM
+    ? UI_TEXT.groups.customRoleTier
+    : UI_TEXT.groups.systemRoleTier,
 );
 
 const roleLabel = computed(() => getGroupRoleLabel(props.systemRole, props.customRole));
