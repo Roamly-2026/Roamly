@@ -24,7 +24,7 @@ export const BUTTON_APPEARANCES = {
   secondaryElevated: `${COLOR_TOKENS.button.secondary} ${SHADOW_TOKENS.button} ${INTERACTION_TOKENS.lift}`,
 
   // Outline / Hollow styles
-  outlinePrimary: `${COLOR_TOKENS.text.brandAccent} ${BORDER_TOKENS.ringBrandMedium} hover:${COLOR_TOKENS.surface.brandTint}`,
+  outlinePrimary: `${COLOR_TOKENS.text.brandAccent} ${BORDER_TOKENS.ringBrandMedium} hover:bg-btn-primary/20`,
   outlineSecondary: `bg-surface-card/50 ${BORDER_TOKENS.ringSecondary} text-btn-secondary hover:bg-btn-secondary hover:text-btn-secondary-text ${SHADOW_TOKENS.button} ${INTERACTION_TOKENS.lift}`,
 
   // Glass styles
@@ -38,7 +38,7 @@ export const BUTTON_APPEARANCES = {
   ghostDanger: `${COLOR_TOKENS.text.primaryMuted} hover:text-status-error! [&>span]:transition-colors hover:[&>span]:text-status-error! hover:bg-status-error/10 ${RADIUS_TOKENS.full}`,
   ghostBrand: `${COLOR_TOKENS.text.primaryMuted} hover:text-btn-primary! [&>span]:transition-colors hover:[&>span]:text-btn-primary! hover:bg-btn-primary/10 ${RADIUS_TOKENS.full}`,
   ghostSecondary: `${COLOR_TOKENS.text.primaryMuted} hover:text-btn-secondary! [&>span]:transition-colors hover:[&>span]:text-btn-secondary! hover:bg-btn-secondary/10 ${RADIUS_TOKENS.full}`,
-  ghostInverse: `${COLOR_TOKENS.text.inverse} ${OPACITY_TOKENS.soft} hover:${OPACITY_TOKENS.full} hover:bg-surface-card/20 ${RADIUS_TOKENS.full}`,
+  ghostInverse: `${COLOR_TOKENS.text.inverse} ${OPACITY_TOKENS.soft} hover:opacity-100 hover:bg-surface-card/20 ${RADIUS_TOKENS.full}`,
 
   // Danger styles
   danger: `${COLOR_TOKENS.button.danger} ${SHADOW_TOKENS.sm}`,

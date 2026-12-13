@@ -112,7 +112,7 @@
           INTERACTION_TOKENS.base,
           idx === highlightedIndex
             ? `${COLOR_TOKENS.surface.brandTint} ${COLOR_TOKENS.text.primary}`
-            : `${COLOR_TOKENS.text.primarySoft} hover:${COLOR_TOKENS.text.primary} hover:${COLOR_TOKENS.surface.subtle}`,
+            : `${COLOR_TOKENS.text.primarySoft} hover:text-content-primary hover:bg-surface-subtle`,
         ]"
         @mousedown.prevent="selectSuggestion(suggestion)"
       >

@@ -92,15 +92,15 @@ export const TYPOGRAPHY_CONFIG = {
   homeCardExtendedBox: `${SPACING_TOKENS.my.xs} ${BORDER_TOKENS.dividerTop} w-full ${SPACING_TOKENS.pt.md} ${COLOR_TOKENS.text.inverse} ${OPACITY_TOKENS.high} ${TEXT_LEADING.relaxed}`,
 
   // ------------------- HEADER NAV TEXTS -------------------
-  logoText: `${TEXT_SIZES.lg} md:${TEXT_SIZES.xl} ${FONT_WEIGHTS.semibold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wider}`,
-  navLink: `${COLOR_TOKENS.text.primary} hover:${COLOR_TOKENS.text.brandHover} hover:underline underline-offset-4 ${INTERACTION_TOKENS.base}`,
+  logoText: `${TEXT_SIZES.lg} md:text-xl ${FONT_WEIGHTS.semibold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wider}`,
+  navLink: `${COLOR_TOKENS.text.primary} hover:text-btn-primary-hover hover:underline underline-offset-4 ${INTERACTION_TOKENS.base}`,
   headerUsername: `${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wide} ${TEXT_SIZES.sm} hidden sm:block`,
   loadingTitle: `${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} ${TEXT_TRACKING.wider} animate-pulse`,
 
   // ------------------- AUTH TEXTS -------------------
   authTitle: `${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.medium} ${TEXT_TRACKING.wide} ${COLOR_TOKENS.text.brand}`,
   authTitleWrapper: `text-center ${SPACING_TOKENS.m.xl}`,
-  authResendBtn: `${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} ${COLOR_TOKENS.text.brandAccent} hover:${COLOR_TOKENS.text.brandHover} hover:underline underline-offset-4 ${INTERACTION_TOKENS.base}`,
+  authResendBtn: `${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} ${COLOR_TOKENS.text.brandAccent} hover:text-btn-primary-hover hover:underline underline-offset-4 ${INTERACTION_TOKENS.base}`,
 
   // ------------------- PROFILE TEXTS -------------------
   profileLabel: `w-28 ${FONT_WEIGHTS.medium} ${COLOR_TOKENS.text.primaryMuted} shrink-0`,

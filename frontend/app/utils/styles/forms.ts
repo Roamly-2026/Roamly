@@ -8,7 +8,7 @@ export const CHECKBOX_CONFIG = {
   variants: {
     variant: {
       glass: {
-        root: `${COLOR_TOKENS.text.primaryMuted} hover:${COLOR_TOKENS.text.primary} ${INTERACTION_TOKENS.base} bg-content-primary/5 hover:bg-content-primary/10 ${RADIUS_TOKENS.full} ${SPACING_TOKENS.p.sm}`,
+        root: `${COLOR_TOKENS.text.primaryMuted} hover:text-content-primary ${INTERACTION_TOKENS.base} bg-content-primary/5 hover:bg-content-primary/10 ${RADIUS_TOKENS.full} ${SPACING_TOKENS.p.sm}`,
       },
     },
   },
@@ -27,7 +27,7 @@ export const INPUT_APPEARANCES = {
 
 // Native file input: styled 'Choose file' pill, vertically centered in the h-11 field
 export const FILE_INPUT_UI = {
-  base: `py-1.5 cursor-pointer file:me-3 file:h-8 file:px-4 file:border-0 file:rounded-full file:bg-surface-card-hover file:text-content-primary file:${TEXT_SIZES.sm} file:${FONT_WEIGHTS.semibold} file:cursor-pointer`,
+  base: `py-1.5 cursor-pointer file:me-3 file:h-8 file:px-4 file:border-0 file:rounded-full file:bg-surface-card-hover file:text-content-primary file:text-sm file:font-semibold file:cursor-pointer`,
 } as const;
 
 // 3. INPUT CONFIG
@@ -54,8 +54,8 @@ export const INPUT_CONFIG = {
 } as const;
 
 export const OTP_INPUT_CONFIG = {
-  desktop: `${SIZE_TOKENS.controlHeight.otpDesktop} text-center ${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.bold} ${RADIUS_TOKENS.md} ${INPUT_APPEARANCES.glass} outline-none ${INTERACTION_TOKENS.all} caret-btn-primary disabled:${OPACITY_TOKENS.muted}`,
-  mobile: `${SIZE_TOKENS.controlHeight.otpMobile} text-center ${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} ${RADIUS_TOKENS.md} ${INPUT_APPEARANCES.glass} outline-none ${INTERACTION_TOKENS.all} caret-btn-primary disabled:${OPACITY_TOKENS.muted}`,
+  desktop: `${SIZE_TOKENS.controlHeight.otpDesktop} text-center ${TEXT_SIZES['2xl']} ${FONT_WEIGHTS.bold} ${RADIUS_TOKENS.md} ${INPUT_APPEARANCES.glass} outline-none ${INTERACTION_TOKENS.all} caret-btn-primary disabled:opacity-40`,
+  mobile: `${SIZE_TOKENS.controlHeight.otpMobile} text-center ${TEXT_SIZES.xl} ${FONT_WEIGHTS.bold} ${RADIUS_TOKENS.md} ${INPUT_APPEARANCES.glass} outline-none ${INTERACTION_TOKENS.all} caret-btn-primary disabled:opacity-40`,
   error: BORDER_TOKENS.ringError,
   success: BORDER_TOKENS.ringSuccess,
 } as const;

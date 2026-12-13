@@ -27,3 +27,9 @@
     --scroll-fade-size: 0rem;
   }
 }
+
+/* Light text-inverse over the background photo: shadow keeps it readable on busy areas.
+   Used by COLOR_TOKENS.text.inverse; the value lives in tokens.css. */
+@utility text-shadow-inverse {
+  text-shadow: var(--theme-text-inverse-shadow);
+}

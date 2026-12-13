@@ -23,7 +23,7 @@
         'col-span-3 flex items-center',
         INTERACTION_TOKENS.base,
         OPACITY_TOKENS.soft,
-        `hover:${OPACITY_TOKENS.full}`,
+        `hover:opacity-100`,
       ]"
       @click="emit('sort', 'file_name')"
     >
@@ -41,7 +41,7 @@
         'col-span-2 flex items-center',
         INTERACTION_TOKENS.base,
         OPACITY_TOKENS.soft,
-        `hover:${OPACITY_TOKENS.full}`,
+        `hover:opacity-100`,
       ]"
       @click="emit('sort', 'type')"
     >
@@ -59,7 +59,7 @@
         'col-span-2 flex items-center',
         INTERACTION_TOKENS.base,
         OPACITY_TOKENS.soft,
-        `hover:${OPACITY_TOKENS.full}`,
+        `hover:opacity-100`,
       ]"
       @click="emit('sort', 'file_size')"
     >
@@ -82,7 +82,7 @@
         'col-span-3 flex items-center justify-between',
         INTERACTION_TOKENS.base,
         OPACITY_TOKENS.soft,
-        `hover:${OPACITY_TOKENS.full}`,
+        `hover:opacity-100`,
       ]"
       @click="emit('sort', 'created_at')"
     >

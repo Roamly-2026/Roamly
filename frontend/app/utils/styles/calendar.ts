@@ -7,7 +7,7 @@ export const CALENDAR_CONFIG = {
   //   + sticky AppHeader (py-4 2rem + 2.5rem content + 1px border = 4.5625rem)
   //   + footer (py-4 2rem + text-xs line 1rem + 1px border = 3.0625rem)
   // Update this if the header, footer or main padding changes.
-  eventsWrapper: `w-full ${SIZE_TOKENS.container.calendarMax} ${SPACING_TOKENS.mx.auto} ${SPACING_TOKENS.px.md} md:${SPACING_TOKENS.px.lg} ${SPACING_TOKENS.py.xl} flex flex-col flex-1 min-h-0 ${SPACING_TOKENS.gap.xl} relative lg:flex-none lg:h-[calc(100dvh-11.625rem)] lg:min-h-136`,
+  eventsWrapper: `w-full ${SIZE_TOKENS.container.calendarMax} ${SPACING_TOKENS.mx.auto} ${SPACING_TOKENS.px.md} md:px-6 ${SPACING_TOKENS.py.xl} flex flex-col flex-1 min-h-0 ${SPACING_TOKENS.gap.xl} relative lg:flex-none lg:h-[calc(100dvh-11.625rem)] lg:min-h-136`,
   eventsHeaderRow: LAYOUT_CONFIG.headerRow,
   headerActionLeft: LAYOUT_CONFIG.headerActionLeft,
   headerCenter: LAYOUT_CONFIG.headerCenter,
@@ -64,7 +64,7 @@ export const CALENDAR_CONFIG = {
   metaRowItemCenter: `flex ${SPACING_TOKENS.gap.sm} items-center min-h-8`,
   metaLabel: `${FONT_WEIGHTS.bold} w-24 shrink-0`,
   metaValue: `flex-1 ${TEXT_LEADING.relaxed}`,
-  metaValueLink: `${COLOR_TOKENS.text.brandHover} hover:${COLOR_TOKENS.text.brandAccent} underline underline-offset-2 ${INTERACTION_TOKENS.base}`,
+  metaValueLink: `${COLOR_TOKENS.text.brandHover} hover:text-content-brand underline underline-offset-2 ${INTERACTION_TOKENS.base}`,
 
   previewMapPlaceholder: `w-full h-64 ${SPACING_TOKENS.mt.sm} ${RADIUS_TOKENS.md} overflow-hidden relative flex items-center justify-center ${SHADOW_TOKENS.inner} ${BORDER_TOKENS.medium} bg-surface-card-hover/30`,
   previewRsvpButtonGroup: `flex flex-wrap items-center ${SPACING_TOKENS.gap.sm}`,
@@ -86,6 +86,6 @@ export const CALENDAR_CONFIG = {
   participantsOverlap: '-space-x-2',
   participantsGap: `${SPACING_TOKENS.gap.sm}`,
   participantAvatar: `${BORDER_TOKENS.ringAvatar} cursor-pointer ${SIZE_TOKENS.avatar.xs}`,
-  participantAvatarHover: `hover:${Z_INDEX_TOKENS.base} transition-transform relative`,
+  participantAvatarHover: `hover:z-10 transition-transform relative`,
   participantMoreBadge: `flex items-center justify-center ${SIZE_TOKENS.avatar.xs} ${RADIUS_TOKENS.full} bg-surface-card-hover/80 ${TEXT_SIZES.xs} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} ${BORDER_TOKENS.ringAvatar} relative ${Z_INDEX_TOKENS.base} hover:bg-surface-card ${INTERACTION_TOKENS.base}`,
 } as const;

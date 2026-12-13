@@ -79,7 +79,7 @@
               INTERACTION_TOKENS.base,
               isSelected(tag)
                 ? `${COLOR_TOKENS.surface.brandTint} ${COLOR_TOKENS.text.primary} ${FONT_WEIGHTS.semibold}`
-                : `${COLOR_TOKENS.text.primarySoft} hover:${COLOR_TOKENS.text.primary} hover:${COLOR_TOKENS.surface.subtle}`,
+                : `${COLOR_TOKENS.text.primarySoft} hover:text-content-primary hover:bg-surface-subtle`,
             ]"
             @click="toggleTag(tag)"
           >

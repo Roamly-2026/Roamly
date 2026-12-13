@@ -22,7 +22,7 @@ export const LAYOUT_CONFIG = {
   headerDropdownTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.sm}`,
 
   // Mobile Shared Page & Toolbar Layouts
-  mobilePageWrapper: `flex flex-col flex-1 ${SPACING_TOKENS.gap.md} w-full ${SPACING_TOKENS.py.md} sm:${SPACING_TOKENS.px.md} pb-20`,
+  mobilePageWrapper: `flex flex-col flex-1 ${SPACING_TOKENS.gap.md} w-full ${SPACING_TOKENS.py.md} sm:px-4 pb-20`,
   mobileMainWrapper: `${SPACING_TOKENS.p.sm} flex flex-col ${SPACING_TOKENS.gap.md}`,
   mobileContentWrapper: `${GLASS_TOKENS.medium} ${RADIUS_TOKENS.md} ${BORDER_TOKENS.ringSubtle} ${SHADOW_TOKENS.lg} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.mt.md} flex-1 flex flex-col ${SPACING_TOKENS.gap.sm}`,
   mobileTopActions: `flex items-center justify-between w-full ${SPACING_TOKENS.px.sm} ${SPACING_TOKENS.mb.sm}`,
@@ -51,7 +51,7 @@ export const LAYOUT_CONFIG = {
   infiniteScrollTrigger: `${SIZE_TOKENS.controlHeight.md} w-full flex items-center justify-center`,
 
   // ------------------- HEADER COMPONENT -------------------
-  headerBase: `flex items-center justify-between ${SPACING_TOKENS.px.md} md:${SPACING_TOKENS.px.lg} ${SPACING_TOKENS.py.md} ${GLASS_TOKENS.default} ${SHADOW_TOKENS.sm} ${Z_INDEX_TOKENS.header} ${BORDER_TOKENS.dividerBottom}`,
+  headerBase: `flex items-center justify-between ${SPACING_TOKENS.px.md} md:px-6 ${SPACING_TOKENS.py.md} ${GLASS_TOKENS.default} ${SHADOW_TOKENS.sm} ${Z_INDEX_TOKENS.header} ${BORDER_TOKENS.dividerBottom}`,
   headerSticky: 'sticky top-0',
   headerRelative: 'relative',
   headerLeft: `flex-1 flex items-center ${SPACING_TOKENS.gap.md}`,
@@ -66,7 +66,7 @@ export const LAYOUT_CONFIG = {
   loadingSpinner: `${SIZE_TOKENS.avatar.lg} ${COLOR_TOKENS.text.brandAccent} animate-spin`,
 
   // ------------------- HOME PAGE -------------------
-  homeWrapper: `flex-1 flex flex-col items-center ${SPACING_TOKENS.px.md} md:${SPACING_TOKENS.px.lg} ${SPACING_TOKENS.py.xl} md:${SPACING_TOKENS.py['3xl']} ${SPACING_TOKENS.responsive.containerGap} relative ${Z_INDEX_TOKENS.base} w-full`,
+  homeWrapper: `flex-1 flex flex-col items-center ${SPACING_TOKENS.px.md} md:px-6 ${SPACING_TOKENS.py.xl} md:py-12 ${SPACING_TOKENS.responsive.containerGap} relative ${Z_INDEX_TOKENS.base} w-full`,
   homeHeroSection: `flex flex-col items-center text-center ${SPACING_TOKENS.mt.lg} ${SIZE_TOKENS.container.contentLg} scroll-mt-24`,
   homeCardsSection: `flex flex-col md:flex-row flex-wrap ${SPACING_TOKENS.responsive.gridGap} w-full ${SIZE_TOKENS.container.contentXl} ${SPACING_TOKENS.mb.xl}`,
   homeContentSection: `flex flex-col items-center text-center ${SIZE_TOKENS.container.contentLg} ${SPACING_TOKENS.pt.xl} ${BORDER_TOKENS.dividerTop} scroll-mt-24`,
@@ -102,7 +102,7 @@ export const LAYOUT_CONFIG = {
   // ------------------- PROFILE & DOCUMENTS VIEWS -------------------
   sectionWrapper: `${SPACING_TOKENS.mt.xl} flex flex-col ${SPACING_TOKENS.gap.lg}`,
   profileCard: `w-full ${CARD_APPEARANCES.glass} ${SPACING_TOKENS.responsive.cardPadding} flex flex-col md:flex-row ${SPACING_TOKENS.gap.xl} relative`,
-  profilePictureWrapper: `relative ${SIZE_TOKENS.avatar.xl} shrink-0 ${SPACING_TOKENS.mx.auto} md:mx-0 md:${SPACING_TOKENS.ml.xl} ${SPACING_TOKENS.mt.xl} md:${SPACING_TOKENS.mt.none}`,
+  profilePictureWrapper: `relative ${SIZE_TOKENS.avatar.xl} shrink-0 ${SPACING_TOKENS.mx.auto} md:mx-0 md:ml-8 ${SPACING_TOKENS.mt.xl} md:mt-0`,
   profilePictureInner: `w-full h-full bg-btn-primary ${RADIUS_TOKENS.lg} overflow-hidden ${SHADOW_TOKENS.lg} ${BORDER_TOKENS.cardSubtle} flex items-center justify-center relative`,
   profilePictureOverlay:
     'absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/50 to-transparent pointer-events-none',
@@ -148,7 +148,7 @@ export const LAYOUT_CONFIG = {
   mediaCommentText: `${TYPOGRAPHY_CONFIG.bodySmSoft} whitespace-pre-wrap wrap-break-word`,
   mediaCommentForm: `flex items-start ${SPACING_TOKENS.gap.sm} ${BORDER_TOKENS.dividerTop} ${SPACING_TOKENS.pt.sm}`,
 
-  fileInput: `w-full ${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primaryMuted} file:${SPACING_TOKENS.mr.md} file:${SPACING_TOKENS.py.sm} file:${SPACING_TOKENS.px.lg} file:${RADIUS_TOKENS.full} file:border-0 file:${TEXT_SIZES.xs} file:${FONT_WEIGHTS.semibold} file:bg-transparent file:${COLOR_TOKENS.text.brandAccent} file:ring-1 file:ring-btn-primary/40 hover:file:bg-btn-primary/20 file:transition-colors file:cursor-pointer cursor-pointer`,
+  fileInput: `w-full ${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primaryMuted} file:mr-4 file:py-2 file:px-6 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-transparent file:text-content-brand file:ring-1 file:ring-btn-primary/40 hover:file:bg-btn-primary/20 file:transition-colors file:cursor-pointer cursor-pointer`,
 
   // ------------------- MODAL LAYOUTS -------------------
   modalForm: `flex flex-col ${SPACING_TOKENS.gap.md} ${SPACING_TOKENS.py.sm}`,
@@ -179,6 +179,6 @@ export const LAYOUT_CONFIG = {
 
 // 2. FOOTER CLASSES
 export const FOOTER_CONFIG = {
-  base: `${SPACING_TOKENS.py.md} ${SPACING_TOKENS.px.md} md:${SPACING_TOKENS.px.lg} flex items-center justify-between ${TEXT_SIZES.xs} ${COLOR_TOKENS.text.primary} ${GLASS_TOKENS.default} ${BORDER_TOKENS.dividerTop} ${SHADOW_TOKENS.footer} relative ${Z_INDEX_TOKENS.base}`,
+  base: `${SPACING_TOKENS.py.md} ${SPACING_TOKENS.px.md} md:px-6 flex items-center justify-between ${TEXT_SIZES.xs} ${COLOR_TOKENS.text.primary} ${GLASS_TOKENS.default} ${BORDER_TOKENS.dividerTop} ${SHADOW_TOKENS.footer} relative ${Z_INDEX_TOKENS.base}`,
   text: `${FONT_WEIGHTS.medium} ${OPACITY_TOKENS.soft}`,
 } as const;

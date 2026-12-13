@@ -30,7 +30,7 @@ export const AVATAR_CONFIG = {
 // 2. SHARED DROPDOWN & SELECT APPEARANCES
 export const MENU_APPEARANCES = {
   content: `${Z_INDEX_TOKENS.overlay} ${GLASS_TOKENS.strong} ${RADIUS_TOKENS.lg} ${BORDER_TOKENS.ringBrandSubtle} ${SHADOW_TOKENS.xl} ${COLOR_TOKENS.text.primary}`,
-  itemHighlight: `hover:${COLOR_TOKENS.surface.brandTint} data-highlighted:bg-btn-primary/20 data-highlighted:text-content-primary ${RADIUS_TOKENS.md} ${INTERACTION_TOKENS.base}`,
+  itemHighlight: `hover:bg-btn-primary/20 data-highlighted:bg-btn-primary/20 data-highlighted:text-content-primary ${RADIUS_TOKENS.md} ${INTERACTION_TOKENS.base}`,
   itemBase: `flex items-center justify-start text-left ${SPACING_TOKENS.py.sm} ${SPACING_TOKENS.px.md} ${FONT_WEIGHTS.medium}`,
 } as const;
 
@@ -48,7 +48,7 @@ export const SELECT_CONFIG = {
 export const DROPDOWN_MENU_CONFIG = {
   slots: {
     content: `${MENU_APPEARANCES.content} ${SPACING_TOKENS.p.xs} ${SIZE_TOKENS.container.dropdownSm}`,
-    item: `${MENU_APPEARANCES.itemBase} ${SPACING_TOKENS.gap.sm} w-full py-1.5! px-3! ${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primarySoft} hover:${COLOR_TOKENS.text.primary} ${MENU_APPEARANCES.itemHighlight} whitespace-nowrap`,
+    item: `${MENU_APPEARANCES.itemBase} ${SPACING_TOKENS.gap.sm} w-full py-1.5! px-3! ${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primarySoft} hover:text-content-primary ${MENU_APPEARANCES.itemHighlight} whitespace-nowrap`,
     itemLeadingIcon: `${SIZE_TOKENS.icon.md} text-btn-primary! shrink-0`,
     separator: `h-px ${BORDER_TOKENS.dividerTop} ${SPACING_TOKENS.my.xs}`,
   },
@@ -57,7 +57,7 @@ export const DROPDOWN_MENU_CONFIG = {
 export const WIDE_DROPDOWN_MENU_CONFIG = {
   slots: {
     content: `${MENU_APPEARANCES.content} ${SPACING_TOKENS.p.sm} ${SIZE_TOKENS.container.dropdownLg} max-h-64 overflow-y-auto custom-scrollbar flex flex-col ${SPACING_TOKENS.gap.xs}`,
-    item: `flex items-center ${SPACING_TOKENS.gap.sm} w-full shrink-0 ${SIZE_TOKENS.controlHeight.md} justify-start text-left ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.sm} ${TEXT_SIZES.sm} ${FONT_WEIGHTS.medium} ${COLOR_TOKENS.text.primarySoft} hover:${COLOR_TOKENS.text.primary} ${MENU_APPEARANCES.itemHighlight}`,
+    item: `flex items-center ${SPACING_TOKENS.gap.sm} w-full shrink-0 ${SIZE_TOKENS.controlHeight.md} justify-start text-left ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.sm} ${TEXT_SIZES.sm} ${FONT_WEIGHTS.medium} ${COLOR_TOKENS.text.primarySoft} hover:text-content-primary ${MENU_APPEARANCES.itemHighlight}`,
     itemLeadingIcon: `w-6! h-6! text-btn-primary! shrink-0`,
   },
 } as const;
@@ -76,9 +76,9 @@ export const MODAL_CONFIG = {
   slots: {
     overlay: `fixed inset-0 ${Z_INDEX_TOKENS.overlay} bg-black/25 backdrop-blur-md`,
     content: `fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 ${Z_INDEX_TOKENS.modal} w-[95%] sm:w-full ${GLASS_TOKENS.modal} ${RADIUS_TOKENS.xlImportant} ${SHADOW_TOKENS.modal} ring-1! ring-surface-card/50! divide-none! border-0! focus:outline-none! overflow-hidden flex flex-col`,
-    header: `${SPACING_TOKENS.p.md} sm:${SPACING_TOKENS.px.lg} border-0! ring-0!`,
+    header: `${SPACING_TOKENS.p.md} sm:px-6 border-0! ring-0!`,
     body: `${SPACING_TOKENS.responsive.cardPadding} border-0! ring-0!`,
-    footer: `${SPACING_TOKENS.p.md} sm:${SPACING_TOKENS.px.lg} border-0! ring-0!`,
+    footer: `${SPACING_TOKENS.p.md} sm:px-6 border-0! ring-0!`,
   },
 } as const;
 
