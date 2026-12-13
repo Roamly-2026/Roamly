@@ -156,11 +156,14 @@ export const LAYOUT_CONFIG = {
   modalSizeMd: `w-full ${SIZE_TOKENS.container.modalLg} !w-[90%] !mx-auto sm:!w-full`,
   modalSizeLg: `w-full ${SIZE_TOKENS.container.modalXl} !w-[90%] !mx-auto sm:!w-full`,
   modalScrollBody: `flex flex-col ${SPACING_TOKENS.gap.md} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.pr.md} overflow-y-auto max-h-[70vh] overscroll-contain custom-scrollbar scroll-fade-bottom`,
-  modalMapWrapper: 'h-[45vh] w-full shrink-0',
+  // min-h keeps the map usable on short (landscape) screens; the modal body scrolls instead of overflowing
+  modalMapWrapper: 'h-[45vh] min-h-80 w-full shrink-0',
   filePreviewChip: `flex items-center ${SPACING_TOKENS.gap.sm} ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.sm} ${RADIUS_TOKENS.sm} bg-surface-subtle ${BORDER_TOKENS.medium}`,
 
   // ------------------- MAP SELECTOR -------------------
-  mapSelectorWrapper: 'relative w-full h-full min-h-100 flex flex-col',
+  // Height comes from the parent (modalMapWrapper); the canvas shrinks so the footer always stays visible
+  mapSelectorWrapper: 'relative w-full h-full flex flex-col',
+  mapSelectorCanvas: `w-full flex-1 min-h-0 z-0 ${RADIUS_TOKENS.sm} ${BORDER_TOKENS.medium}`,
   mapCanvas: `w-full h-full z-0 ${RADIUS_TOKENS.sm} ${BORDER_TOKENS.medium}`,
   // Group map page: floating group navigation just below the sticky header
   mapNavOverlay: `fixed top-21 left-1/2 -translate-x-1/2 ${Z_INDEX_TOKENS.base} ${GLASS_TOKENS.default} ${BORDER_TOKENS.ringSubtle} ${SHADOW_TOKENS.lg} ${RADIUS_TOKENS.full} ${SPACING_TOKENS.p.xs}`,

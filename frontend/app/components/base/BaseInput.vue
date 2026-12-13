@@ -6,7 +6,7 @@
         v-model="model"
         v-bind="$attrs"
         :variant="fieldError && variant === 'glass' ? 'glassError' : variant"
-        :ui="isFileInput ? FILE_INPUT_UI : undefined"
+        :ui="inputUi"
       />
     </template>
   </UFormField>
@@ -35,4 +35,10 @@ const model = defineModel<string>();
 
 const attrs = useAttrs();
 const isFileInput = computed(() => attrs.type === 'file');
+
+// Merge the file input styling with any :ui passed from outside, so the caller's ui is not overwritten
+const inputUi = computed(() => {
+  const externalUi = attrs.ui as InputProps['ui'] | undefined;
+  return isFileInput.value ? { ...FILE_INPUT_UI, ...externalUi } : externalUi;
+});
 </script>

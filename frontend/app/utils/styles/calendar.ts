@@ -2,6 +2,11 @@
 
 export const CALENDAR_CONFIG = {
   // Wrapper and Layouts
+  // lg:h-[calc(100dvh-11.625rem)]: viewport minus the chrome around the page on lg screens:
+  //   main padding md:py-8 (2 x 2rem = 4rem)
+  //   + sticky AppHeader (py-4 2rem + 2.5rem content + 1px border = 4.5625rem)
+  //   + footer (py-4 2rem + text-xs line 1rem + 1px border = 3.0625rem)
+  // Update this if the header, footer or main padding changes.
   eventsWrapper: `w-full ${SIZE_TOKENS.container.calendarMax} ${SPACING_TOKENS.mx.auto} ${SPACING_TOKENS.px.md} md:${SPACING_TOKENS.px.lg} ${SPACING_TOKENS.py.xl} flex flex-col flex-1 min-h-0 ${SPACING_TOKENS.gap.xl} relative lg:flex-none lg:h-[calc(100dvh-11.625rem)] lg:min-h-[34rem]`,
   eventsHeaderRow: LAYOUT_CONFIG.headerRow,
   headerActionLeft: LAYOUT_CONFIG.headerActionLeft,

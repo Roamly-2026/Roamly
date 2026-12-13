@@ -93,9 +93,12 @@
           </div>
 
           <!-- Replace file (optional) -->
-          <UFormField :label="UI_TEXT.documents.replaceFile" name="file">
-            <BaseInput name="file" type="file" @change="onUpdateFileChange" />
-          </UFormField>
+          <BaseInput
+            name="file"
+            type="file"
+            :label="UI_TEXT.documents.replaceFile"
+            @change="onUpdateFileChange"
+          />
 
           <BaseTagInput
             v-model="updateForm.tags"

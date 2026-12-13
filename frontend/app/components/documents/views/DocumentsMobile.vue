@@ -67,7 +67,11 @@
       <!-- TOOLBAR: tag filter + search + view + upload -->
       <div :class="[LAYOUT_CONFIG.mobileToolbar, SPACING_TOKENS.mb.md]">
         <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" compact />
-        <BaseSearchInput v-model="searchQuery" :placeholder="UI_TEXT.documents.search" />
+        <BaseSearchInput
+          v-model="searchQuery"
+          :placeholder="UI_TEXT.documents.search"
+          class="flex-1"
+        />
 
         <ViewSwitcher v-model="viewMode" />
 

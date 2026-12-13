@@ -1,7 +1,7 @@
 <!-- frontend/app/components/events/map/EventMapSelector -->
 <template>
   <div :class="LAYOUT_CONFIG.mapSelectorWrapper">
-    <div ref="mapContainer" :class="LAYOUT_CONFIG.mapCanvas"></div>
+    <div ref="mapContainer" :class="LAYOUT_CONFIG.mapSelectorCanvas"></div>
 
     <div :class="LAYOUT_CONFIG.mapSelectorFooter">
       <div :class="LAYOUT_CONFIG.listCardInfo">
