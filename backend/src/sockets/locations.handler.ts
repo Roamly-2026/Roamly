@@ -14,7 +14,12 @@ export const registerLocationHandlers = async (io: Server, socket: Socket): Prom
 
   // loading the sharing rules and joining the group-rooms
   try {
-    const groupUuids = await locationsService.initUserSession(userUuid);
+    const groupUuids = await locationsService.initUserSession(userUuid, socket.id);
+
+    if (!socket.connected) {
+      await locationsService.persistAndCleanSession(userUuid, true, socket.id);
+      return;
+    }
 
     const roomsToJoin = [
       getUserRoom(userUuid),
@@ -70,6 +75,7 @@ export const registerLocationHandlers = async (io: Server, socket: Socket): Prom
       const notifiedGroupUuids = await locationsService.persistAndCleanSession(
         userUuid,
         clearSession,
+        socket.id,
       );
 
       if (notifiedGroupUuids.length > 0) {

@@ -52,9 +52,11 @@ interface MemberWithUser {
 const lastKnownLocations = new Map<string, CachedLocation>();
 // groups of users online where location sharing is turned on
 const activeSharingGroups = new Map<string, SharingRule[]>();
+// active Socket.io connection IDs per user (to support multiple open tabs)
+const activeUserSockets = new Map<string, Set<string>>();
 
 // Socket.io functions
-export const initUserSession = async (userUuid: string): Promise<string[]> => {
+export const initUserSession = async (userUuid: string, socketId: string): Promise<string[]> => {
   const user = await prisma.users.findUniqueOrThrow({
     where: { uuid: userUuid },
     select: {
@@ -84,6 +86,10 @@ export const initUserSession = async (userUuid: string): Promise<string[]> => {
 
   activeSharingGroups.set(userUuid, sharing);
 
+  const userSockets = activeUserSockets.get(userUuid) ?? new Set<string>();
+  userSockets.add(socketId);
+  activeUserSockets.set(userUuid, userSockets);
+
   // users only join Socket.io rooms where they also share their location
   return sharing.map((s: SharingRule) => s.group_uuid);
 };
@@ -91,10 +97,13 @@ export const initUserSession = async (userUuid: string): Promise<string[]> => {
 export const refreshSharingRules = async (userUuid: string): Promise<void> => {
   if (!activeSharingGroups.has(userUuid)) return;
 
+  const now = new Date();
+
   const sharingProfiles = await prisma.group_profiles.findMany({
     where: {
       users: { uuid: userUuid },
       share_location: true,
+      OR: [{ location_shared_until: { gt: now } }, { location_shared_until: null }],
     },
     select: {
       location_shared_until: true,
@@ -122,11 +131,23 @@ export const updateLiveLocation = (
   lastKnownLocations.set(userUuid, { latitude, longitude, updatedAt: now });
 
   const rules = activeSharingGroups.get(userUuid) || [];
-  const targetGroupUuids = rules
-    .filter(
-      (r: SharingRule) => !r.location_shared_until || r.location_shared_until.getTime() >= now,
-    )
-    .map((r: SharingRule) => r.group_uuid);
+  const activeRules: SharingRule[] = [];
+  const expiredGroupUuids: string[] = [];
+
+  for (const rule of rules) {
+    if (!rule.location_shared_until || rule.location_shared_until.getTime() > now) {
+      activeRules.push(rule);
+    } else {
+      expiredGroupUuids.push(rule.group_uuid);
+    }
+  }
+
+  if (expiredGroupUuids.length > 0) {
+    activeSharingGroups.set(userUuid, activeRules);
+    leaveUserFromGroupRooms(userUuid, expiredGroupUuids);
+  }
+
+  const targetGroupUuids = activeRules.map((r: SharingRule) => r.group_uuid);
 
   return { targetGroupUuids, updatedAt: now };
 };
@@ -134,7 +155,24 @@ export const updateLiveLocation = (
 export const persistAndCleanSession = async (
   userUuid: string,
   clearSession: boolean = true,
+  socketId?: string,
 ): Promise<string[]> => {
+  if (clearSession && socketId) {
+    const userSockets = activeUserSockets.get(userUuid);
+
+    if (userSockets) {
+      userSockets.delete(socketId);
+
+      // user still has another connection open (eg: another tab)
+      // keep session open
+      if (userSockets.size > 0) {
+        return [];
+      }
+
+      activeUserSockets.delete(userUuid);
+    }
+  }
+
   const lastLocation = lastKnownLocations.get(userUuid);
   const rules = activeSharingGroups.get(userUuid) || [];
   const notifiedGroupUuids = lastLocation ? rules.map((r: SharingRule) => r.group_uuid) : [];
@@ -324,4 +362,47 @@ export const disableAllLocationSharing = async (userUuid: string): Promise<Globa
     sharing: false,
     group_count: 0,
   };
+};
+
+export const cleanupExpiredLocationSharing = async (): Promise<void> => {
+  const now = new Date();
+  const nowMs = now.getTime();
+
+  for (const [userUuid, rules] of activeSharingGroups.entries()) {
+    const activeRules: SharingRule[] = [];
+    const expiredGroupUuids: string[] = [];
+
+    for (const rule of rules) {
+      if (!rule.location_shared_until || rule.location_shared_until.getTime() > nowMs) {
+        activeRules.push(rule);
+      } else {
+        expiredGroupUuids.push(rule.group_uuid);
+      }
+    }
+
+    if (expiredGroupUuids.length > 0) {
+      activeSharingGroups.set(userUuid, activeRules);
+      leaveUserFromGroupRooms(userUuid, expiredGroupUuids);
+    }
+  }
+
+  const expiredDbResult = await prisma.group_profiles.updateMany({
+    where: {
+      share_location: true,
+      location_shared_until: {
+        lte: now,
+      },
+    },
+    data: {
+      share_location: false,
+      location_shared_until: null,
+    },
+  });
+
+  if (expiredDbResult.count > 0) {
+    logger.info(
+      { expiredLocationShares: expiredDbResult.count },
+      'Expired locations sharing records disabled',
+    );
+  }
 };
