@@ -55,7 +55,7 @@
 
           <!-- Bottom Action Button -->
           <BaseButton
-            variant="ghost"
+            variant="plainButton"
             :class="TYPOGRAPHY_CONFIG.authResendBtn"
             @click="emit('toggleCard', card.id)"
           >

@@ -21,7 +21,7 @@
 
       <div :class="LAYOUT_CONFIG.headerCenter">
         <UPopover v-model:open="isGroupDropdownOpen">
-          <BaseButton variant="ghost" :class="LAYOUT_CONFIG.headerDropdownButton">
+          <BaseButton variant="plainButton" :class="LAYOUT_CONFIG.headerDropdownButton">
             <div :class="LAYOUT_CONFIG.headerDropdownTitleRow">
               <h1 :class="TYPOGRAPHY_CONFIG.pageTitle">
                 <ClientOnly :fallback="UI_TEXT.common.loading">
@@ -51,7 +51,7 @@
                 v-for="group in groups"
                 :key="group.uuid"
                 :class="WIDE_DROPDOWN_MENU_CONFIG.slots.item"
-                variant="ghost"
+                variant="plainButton"
                 @click="selectGroup(group.uuid)"
               >
                 <template #leading>

@@ -9,8 +9,14 @@ export const CHECKBOX_CONFIG = {
     variant: {
       glass: {
         root: `${COLOR_TOKENS.text.primaryMuted} hover:text-content-primary ${INTERACTION_TOKENS.base} bg-content-primary/5 hover:bg-content-primary/10 ${RADIUS_TOKENS.full} ${SPACING_TOKENS.p.sm}`,
+        // The box itself (Nuxt UI draws it with a ring): in the label's color
+        base: 'ring-current',
       },
     },
+    // Checked: our brand color instead of Nuxt UI's primary
+    color: { primary: { indicator: 'bg-btn-primary text-btn-primary-text' } },
+    // The root's gap already spaces the box and the label
+    indicator: { start: { wrapper: 'ms-0' } },
   },
 } as const;
 
@@ -50,7 +56,11 @@ export const INPUT_CONFIG = {
         base: `${INPUT_APPEARANCES.glass} ${RADIUS_TOKENS.full} ${INPUT_SIZES.sm} pl-10! pr-4! [&_input]:pl-10! [&_input]:pr-4! w-full`,
       },
     },
+    // Nuxt UI's size sets the text (16px/20px, 14px from md up) and a gap: our fields inherit the
+    // text size and line height. Padding needs no reset: the global input rule in main.css wins.
+    size: { md: { base: 'text-[length:inherit] gap-0', trailing: 'pe-0' } },
   },
+  compoundVariants: [{ fixed: false, size: 'md', class: 'md:text-[length:inherit]' }],
 } as const;
 
 export const OTP_INPUT_CONFIG = {
@@ -74,7 +84,11 @@ export const TEXTAREA_CONFIG = {
         base: `${INPUT_APPEARANCES.error} ${RADIUS_TOKENS.md} ${INPUT_SIZES.md} ${SPACING_TOKENS.pxImportant.md}`,
       },
     },
+    // Same text reset as INPUT_CONFIG; autoresize keeps the native resize handle
+    size: { md: { base: 'text-[length:inherit] gap-0' } },
+    autoresize: { true: { base: 'resize-y' } },
   },
+  compoundVariants: [{ fixed: false, size: 'md', class: 'md:text-[length:inherit]' }],
 } as const;
 
 // 5. FORM FIELD CONFIG

@@ -1,5 +1,9 @@
 /* frontend/app/assets/css/main.css */
 @import 'tailwindcss';
+/* Nuxt UI: scans its component themes (so their built-in classes get CSS), adds the open/close
+   keyframes for modals, toasts and menus, and its --ui-* variables. Anything it changes in our
+   look is overridden in the component configs (utils/styles) or in tokens.css. */
+@import '@nuxt/ui';
 @custom-variant dark (&:where(.dark, .dark *));
 
 @import './toast.css';
@@ -83,7 +87,18 @@ html {
   opacity: 0;
 }
 
+/* Nuxt UI's base layer gives links a 0 focus outline offset; keep the browser's */
+@layer base {
+  a:focus-visible {
+    outline-offset: revert;
+  }
+}
+
 body {
+  /* Nuxt UI's base layer sets these on body (scheme-light/dark, antialiased): keep the defaults */
+  color-scheme: normal;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
   padding-right: 0 !important;
   color: var(--theme-text-primary);
   background-color: var(--theme-bg-page);

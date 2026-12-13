@@ -21,7 +21,7 @@
 
       <div :class="LAYOUT_CONFIG.headerCenter">
         <UPopover v-model:open="isGroupDropdownOpen">
-          <BaseButton variant="ghost" :class="LAYOUT_CONFIG.headerDropdownButton">
+          <BaseButton variant="plainButton" :class="LAYOUT_CONFIG.headerDropdownButton">
             <div :class="LAYOUT_CONFIG.headerDropdownTitleRow">
               <h1 :class="TYPOGRAPHY_CONFIG.pageTitle">
                 {{
@@ -45,7 +45,7 @@
                 v-for="group in userGroupsList"
                 :key="group.uuid"
                 :class="WIDE_DROPDOWN_MENU_CONFIG.slots.item"
-                variant="ghost"
+                variant="plainButton"
                 @click="$emit('select-group', group.uuid)"
               >
                 <template #leading>
@@ -367,7 +367,7 @@
                       </UTooltip>
                     </div>
                     <BaseButton
-                      variant="link"
+                      variant="plainButton"
                       :class="CALENDAR_CONFIG.metaValueLink"
                       @click="$emit('open-all-participants')"
                       >{{ UI_TEXT.events.showParticipants }}

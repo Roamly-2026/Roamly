@@ -5,6 +5,7 @@
     <UModal
       v-model:open="groupRolesStore.isRolesListModalOpen"
       :title="rolesListModalTitle"
+      :close="{ variant: 'ghostDangerIconButton' }"
       :ui="{ content: LAYOUT_CONFIG.modalSizeMd }"
     >
       <template #body>

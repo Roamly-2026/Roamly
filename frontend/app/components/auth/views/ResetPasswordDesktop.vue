@@ -78,7 +78,7 @@
           <p :class="TYPOGRAPHY_CONFIG.captionMuted">{{ UI_TEXT.auth.noCode }}</p>
           <BaseButton
             :label="UI_TEXT.auth.resend"
-            variant="link"
+            variant="plainButton"
             :class="TYPOGRAPHY_CONFIG.authResendBtn"
             :disabled="isResending || resendCooldown > 0 || isReset"
             :loading="isResending"

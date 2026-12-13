@@ -42,6 +42,9 @@ const isFileInput = computed(() => attrs.type === 'file');
 // Merge the file input styling with any :ui passed from outside, so the caller's ui is not overwritten
 const inputUi = computed(() => {
   const externalUi = attrs.ui as InputProps['ui'] | undefined;
-  return isFileInput.value ? { ...FILE_INPUT_UI, ...externalUi } : externalUi;
+  const ui = isFileInput.value ? { ...FILE_INPUT_UI, ...externalUi } : { ...externalUi };
+  // A field error must not add Nuxt UI's highlight ring (see withoutHighlightRing)
+  const base = typeof ui.base === 'string' ? ui.base : '';
+  return { ...ui, base: (resolved: string) => `${withoutHighlightRing(resolved)} ${base}` };
 });
 </script>

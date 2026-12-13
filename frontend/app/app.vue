@@ -1,5 +1,5 @@
 <template>
-  <UApp :toaster="{ duration: 5000 }">
+  <UApp :toaster="{ duration: 5000, progress: false }">
     <Transition name="fade">
       <LoadingScreen v-if="isAppLoading" />
     </Transition>

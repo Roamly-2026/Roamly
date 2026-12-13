@@ -243,7 +243,7 @@
 
                       <BaseButton
                         v-if="(event.members?.length || 0) > 5"
-                        variant="ghost"
+                        variant="plainButton"
                         :class="CALENDAR_CONFIG.participantMoreBadge"
                         :tooltip="
                           '+' +

@@ -131,7 +131,7 @@
                 <template #content="{ close }">
                   <div :class="DROPDOWN_MENU_CONFIG.slots.content">
                     <BaseButton
-                      variant="ghost"
+                      variant="plainButton"
                       :class="DROPDOWN_MENU_CONFIG.slots.item"
                       @click="
                         filterType = 'ALL';
@@ -149,7 +149,7 @@
                     <BaseButton
                       v-for="type in privateDocumentTypes"
                       :key="type.value"
-                      variant="ghost"
+                      variant="plainButton"
                       :class="DROPDOWN_MENU_CONFIG.slots.item"
                       @click="
                         filterType = type.value;

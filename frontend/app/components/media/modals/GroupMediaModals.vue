@@ -106,6 +106,7 @@
             <template #default="{ error }">
               <UTextarea
                 v-model="uploadForm.description"
+                :ui="{ base: withoutHighlightRing }"
                 :placeholder="UI_TEXT.media.captionPlaceholder"
                 :variant="error ? 'glassError' : 'glass'"
               />

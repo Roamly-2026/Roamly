@@ -36,7 +36,7 @@
           <BaseButton
             :to="{ path: '/forgot-password', query: form.email ? { email: form.email } : {} }"
             :label="UI_TEXT.auth.forgotPasswordPrompt"
-            variant="link"
+            variant="plainButton"
             :class="TYPOGRAPHY_CONFIG.authResendBtn"
           />
         </div>

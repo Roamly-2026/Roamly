@@ -61,6 +61,7 @@
           <template #default="{ error }">
             <UTextarea
               v-model="commentForm.content"
+              :ui="{ base: withoutHighlightRing }"
               :placeholder="UI_TEXT.media.commentPlaceholder"
               :variant="error ? 'glassError' : 'glass'"
               :rows="1"

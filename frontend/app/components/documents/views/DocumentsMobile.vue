@@ -14,7 +14,7 @@
           :class="LAYOUT_CONFIG.fullWidth"
           :popper="{ strategy: 'fixed' }"
         >
-          <BaseButton block variant="ghost" :class="LAYOUT_CONFIG.mobileHeaderButton">
+          <BaseButton block variant="plainButton" :class="LAYOUT_CONFIG.mobileHeaderButton">
             <div :class="LAYOUT_CONFIG.mobileHeaderTitleRow">
               <h1 :class="TYPOGRAPHY_CONFIG.sectionTitleTransparent">
                 <ClientOnly :fallback="UI_TEXT.common.loading">

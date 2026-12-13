@@ -80,12 +80,32 @@ export const BUTTON_VARIANTS = {
   actionDangerButton: `${BASE_BUTTON} ${BUTTON_SIZES.lg} ${BUTTON_APPEARANCES.dangerElevated}`,
 
   pictureOverlayIconButton: `${INTERACTION_TOKENS.base} ${BUTTON_SIZES.iconSm} p-1.5! ${BUTTON_APPEARANCES.pictureOverlay}`,
+
+  // No look of its own: the class passed in styles it (dropdown triggers, menu items, text links).
+  // Use it instead of Nuxt UI's 'ghost' / 'link', which color the button with Nuxt UI's palette.
+  plainButton: '',
+} as const;
+
+// Nuxt UI's size variants also add classes our buttons never had (main.css imports '@nuxt/ui', so
+// they get CSS now). Each is reset to what the button looked like without them: no gap or padding
+// (the variants above set their own with '!'), icons at 1em.
+const BUTTON_SIZE_RESETS = {
+  sm: { base: 'gap-0 px-0', leadingIcon: 'size-[1em]', trailingIcon: 'size-[1em]' },
+  md: { base: 'gap-0 px-0' },
+  xl: { leadingIcon: 'size-[1em]', trailingIcon: 'size-[1em]' },
 } as const;
 
 export const BUTTON_CONFIG = {
   variants: {
     variant: BUTTON_VARIANTS,
+    size: BUTTON_SIZE_RESETS,
+    block: { true: { trailingIcon: 'ms-0' } },
   },
+  // Icon-only buttons (Nuxt UI 'square')
+  compoundVariants: [
+    { size: 'sm', square: true, class: 'p-0' },
+    { size: 'md', square: true, class: 'p-0' },
+  ],
   defaultVariants: {
     variant: 'actionOkButton',
   },

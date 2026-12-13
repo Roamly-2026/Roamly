@@ -31,7 +31,7 @@
                 value-key="value"
                 :placeholder="UI_TEXT.documents.selectType"
                 :popper="{ strategy: 'fixed', placement: 'bottom-start' }"
-                :ui="{ content: Z_INDEX_TOKENS.modal }"
+                :ui="{ base: withoutHighlightRing, content: Z_INDEX_TOKENS.modal }"
               />
             </template>
           </UFormField>
@@ -112,7 +112,7 @@
                 value-key="value"
                 :placeholder="UI_TEXT.documents.selectType"
                 :popper="{ strategy: 'fixed', placement: 'bottom-start' }"
-                :ui="{ content: Z_INDEX_TOKENS.modal }"
+                :ui="{ base: withoutHighlightRing, content: Z_INDEX_TOKENS.modal }"
               />
             </template>
           </UFormField>

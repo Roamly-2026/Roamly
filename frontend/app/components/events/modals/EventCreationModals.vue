@@ -30,11 +30,13 @@
                 <div :class="LAYOUT_CONFIG.modalFormGrid2Col">
                   <UInput
                     v-model="formState.startDate"
+                    :ui="{ base: withoutHighlightRing }"
                     type="date"
                     :variant="error ? 'glassError' : 'glass'"
                   />
                   <UInput
                     v-model="formState.startTime"
+                    :ui="{ base: withoutHighlightRing }"
                     type="time"
                     :variant="error ? 'glassError' : 'glass'"
                   />
@@ -47,11 +49,13 @@
                 <div :class="LAYOUT_CONFIG.modalFormGrid2Col">
                   <UInput
                     v-model="formState.endDate"
+                    :ui="{ base: withoutHighlightRing }"
                     type="date"
                     :variant="error ? 'glassError' : 'glass'"
                   />
                   <UInput
                     v-model="formState.endTime"
+                    :ui="{ base: withoutHighlightRing }"
                     type="time"
                     :variant="error ? 'glassError' : 'glass'"
                   />
@@ -63,6 +67,7 @@
               <template #default="{ error }">
                 <UTextarea
                   v-model="formState.description"
+                  :ui="{ base: withoutHighlightRing }"
                   :placeholder="UI_TEXT.events.descriptionPlaceholder"
                   :variant="error ? 'glassError' : 'glass'"
                 />
