@@ -129,7 +129,7 @@
               @click="setSystemBackground()"
             >
               <img
-                src="/groups/groups-background.jpg"
+                src="/backgrounds/groups-background.jpg"
                 alt="Default background"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />

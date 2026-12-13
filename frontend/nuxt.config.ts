@@ -2,6 +2,10 @@
 export default defineNuxtConfig({
   compatibilityDate: '2023-10-10',
 
+  // Client-only app: the access token lives in the browser, so server rendering of protected
+  // pages had no token (401s, and a /login <-> /groups redirect loop on reload)
+  ssr: false,
+
   css: ['~/assets/css/tokens.css', '~/assets/css/utilities.css', '~/assets/css/main.css'],
 
   modules: [
