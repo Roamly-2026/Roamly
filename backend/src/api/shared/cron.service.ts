@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import prisma from '../../prisma';
 import { logger } from '../../config/logger.config';
+import { cleanupExpiredLocationSharing } from '../locations/locations.service';
 
 export const startCronJobs = (): void => {
   // '0 * * * *' -> it runs at every hours first minute
@@ -48,6 +49,16 @@ export const startCronJobs = (): void => {
       }
     } catch (error: unknown) {
       logger.error({ err: error }, 'Authentication cleanup failed');
+    }
+  });
+
+  // '* * * * *' -> it runs every minute
+  cron.schedule('* * * * *', async () => {
+    try {
+      // stops expired location sharing sessions
+      await cleanupExpiredLocationSharing();
+    } catch (error: unknown) {
+      logger.error({ err: error }, 'Expired location sharing cleanup failed');
     }
   });
 
