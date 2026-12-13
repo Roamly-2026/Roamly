@@ -86,12 +86,12 @@
                 <UAvatar
                   :src="tag.users.profile_image_url || undefined"
                   :alt="tag.users.username"
-                  :class="`${CALENDAR_CONFIG.participantAvatar} !w-6 !h-6 min-w-[24px] min-h-[24px]`"
+                  :class="`${CALENDAR_CONFIG.participantAvatar} w-6! h-6! min-w-[24px] min-h-[24px]`"
                 />
               </UTooltip>
               <div
                 v-if="media.media_files!.media_tags!.length > 3"
-                :class="`${CALENDAR_CONFIG.participantMoreBadge} !w-6 !h-6 min-w-[24px] min-h-[24px]`"
+                :class="`${CALENDAR_CONFIG.participantMoreBadge} w-6! h-6! min-w-[24px] min-h-[24px]`"
               >
                 +{{ media.media_files!.media_tags!.length - 3 }}
               </div>

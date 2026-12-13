@@ -57,7 +57,7 @@
                 :key="role.id"
                 :class="[
                   LAYOUT_CONFIG.listCard,
-                  `flex-col !items-stretch ${SPACING_TOKENS.gap.sm}`,
+                  `flex-col items-stretch! ${SPACING_TOKENS.gap.sm}`,
                 ]"
               >
                 <div :class="LAYOUT_CONFIG.flexBetween">
@@ -128,7 +128,7 @@
                 :key="role.id"
                 :class="[
                   LAYOUT_CONFIG.listCard,
-                  `flex-col !items-stretch ${SPACING_TOKENS.gap.sm}`,
+                  `flex-col items-stretch! ${SPACING_TOKENS.gap.sm}`,
                 ]"
               >
                 <div :class="LAYOUT_CONFIG.flexBetween">

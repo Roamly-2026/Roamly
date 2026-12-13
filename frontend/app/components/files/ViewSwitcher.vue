@@ -22,7 +22,7 @@
         :variant="model === 'grid' ? 'glassIconButtonHighlight' : 'ghost'"
         :class="[
           SIZE_TOKENS.controlHeight.xs,
-          '!w-8',
+          'w-8!',
           RADIUS_TOKENS.full,
           SPACING_TOKENS.p.xs,
           'pointer-events-none',
@@ -35,7 +35,7 @@
         :variant="model === 'list' ? 'glassIconButtonHighlight' : 'ghost'"
         :class="[
           SIZE_TOKENS.controlHeight.xs,
-          '!w-8',
+          'w-8!',
           RADIUS_TOKENS.full,
           SPACING_TOKENS.p.xs,
           'pointer-events-none',

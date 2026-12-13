@@ -6,13 +6,13 @@ const BASE_BUTTON = `inline-flex items-center justify-center ${RADIUS_TOKENS.ful
 export const BUTTON_SIZES = {
   xs: `${SIZE_TOKENS.controlHeight.xs} ${SPACING_TOKENS.pxImportant.md} ${SPACING_TOKENS.pyImportant.xs} ${TEXT_SIZES.xs} ${FONT_WEIGHTS.semibold}`,
   sm: `${SIZE_TOKENS.controlHeight.sm} ${SPACING_TOKENS.pxImportant.lg} ${SPACING_TOKENS.pyImportant.sm} ${TEXT_SIZES.xs} ${FONT_WEIGHTS.bold}`,
-  md: `${SIZE_TOKENS.controlHeight.md} ${SPACING_TOKENS.pxImportant.xl} ${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} !min-w-28 shrink-0 whitespace-nowrap`,
+  md: `${SIZE_TOKENS.controlHeight.md} ${SPACING_TOKENS.pxImportant.xl} ${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} min-w-28! shrink-0 whitespace-nowrap`,
   lg: `${SIZE_TOKENS.controlHeight.xl} ${SPACING_TOKENS.pxImportant['2xl']} ${TEXT_SIZES.lg} ${FONT_WEIGHTS.bold}`,
-  xl: `${SIZE_TOKENS.controlHeight['2xl']} ${SPACING_TOKENS.pxImportant['3xl']} !text-xl ${FONT_WEIGHTS.bold}`,
+  xl: `${SIZE_TOKENS.controlHeight['2xl']} ${SPACING_TOKENS.pxImportant['3xl']} text-xl! ${FONT_WEIGHTS.bold}`,
   // Icon buttons
-  iconMd: `${SIZE_TOKENS.icon.button} !p-0 ${FONT_WEIGHTS.semibold} shrink-0`,
+  iconMd: `${SIZE_TOKENS.icon.button} p-0! ${FONT_WEIGHTS.semibold} shrink-0`,
   // On touch screens the padding grows (28px -> 36px hit area); the icon itself stays 20px
-  iconSm: `!p-1 pointer-coarse:!p-2 [&>span]:!w-5 [&>span]:!h-5`,
+  iconSm: `p-1! pointer-coarse:p-2! [&>span]:w-5! [&>span]:h-5!`,
 } as const;
 
 // 2. BUTTON APPEARANCES
@@ -35,9 +35,9 @@ export const BUTTON_APPEARANCES = {
   glassBrand: `${GLASS_TOKENS.default} ${COLOR_TOKENS.text.brandAccent} ${BORDER_TOKENS.ringSubtle} hover:bg-surface-subtle`,
 
   // Ghost styles
-  ghostDanger: `${COLOR_TOKENS.text.primaryMuted} hover:!text-status-error [&>span]:transition-colors hover:[&>span]:!text-status-error hover:bg-status-error/10 ${RADIUS_TOKENS.full}`,
-  ghostBrand: `${COLOR_TOKENS.text.primaryMuted} hover:!text-btn-primary [&>span]:transition-colors hover:[&>span]:!text-btn-primary hover:bg-btn-primary/10 ${RADIUS_TOKENS.full}`,
-  ghostSecondary: `${COLOR_TOKENS.text.primaryMuted} hover:!text-btn-secondary [&>span]:transition-colors hover:[&>span]:!text-btn-secondary hover:bg-btn-secondary/10 ${RADIUS_TOKENS.full}`,
+  ghostDanger: `${COLOR_TOKENS.text.primaryMuted} hover:text-status-error! [&>span]:transition-colors hover:[&>span]:text-status-error! hover:bg-status-error/10 ${RADIUS_TOKENS.full}`,
+  ghostBrand: `${COLOR_TOKENS.text.primaryMuted} hover:text-btn-primary! [&>span]:transition-colors hover:[&>span]:text-btn-primary! hover:bg-btn-primary/10 ${RADIUS_TOKENS.full}`,
+  ghostSecondary: `${COLOR_TOKENS.text.primaryMuted} hover:text-btn-secondary! [&>span]:transition-colors hover:[&>span]:text-btn-secondary! hover:bg-btn-secondary/10 ${RADIUS_TOKENS.full}`,
   ghostInverse: `${COLOR_TOKENS.text.inverse} ${OPACITY_TOKENS.soft} hover:${OPACITY_TOKENS.full} hover:bg-surface-card/20 ${RADIUS_TOKENS.full}`,
 
   // Danger styles
@@ -45,7 +45,7 @@ export const BUTTON_APPEARANCES = {
   dangerElevated: `${COLOR_TOKENS.button.danger} ${SHADOW_TOKENS.md} ${INTERACTION_TOKENS.lift}`,
 
   // Picture overlay
-  pictureOverlay: `bg-black/60 backdrop-blur-md !text-white [&>span]:!text-white hover:!bg-btn-primary hover:!text-btn-primary-text ${RADIUS_TOKENS.full} ${SHADOW_TOKENS.sm}`,
+  pictureOverlay: `bg-black/60 backdrop-blur-md text-white! [&>span]:text-white! hover:bg-btn-primary! hover:text-btn-primary-text! ${RADIUS_TOKENS.full} ${SHADOW_TOKENS.sm}`,
 } as const;
 
 // 3. PREDEFINED BUTTON VARIANTS
@@ -79,7 +79,7 @@ export const BUTTON_VARIANTS = {
   smallDangerActionButton: `${BASE_BUTTON} ${BUTTON_SIZES.sm} ${BUTTON_APPEARANCES.danger}`,
   actionDangerButton: `${BASE_BUTTON} ${BUTTON_SIZES.lg} ${BUTTON_APPEARANCES.dangerElevated}`,
 
-  pictureOverlayIconButton: `${INTERACTION_TOKENS.base} ${BUTTON_SIZES.iconSm} !p-1.5 ${BUTTON_APPEARANCES.pictureOverlay}`,
+  pictureOverlayIconButton: `${INTERACTION_TOKENS.base} ${BUTTON_SIZES.iconSm} p-1.5! ${BUTTON_APPEARANCES.pictureOverlay}`,
 } as const;
 
 export const BUTTON_CONFIG = {

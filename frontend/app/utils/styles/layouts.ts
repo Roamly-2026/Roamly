@@ -32,7 +32,7 @@ export const LAYOUT_CONFIG = {
   mobileHeaderTitleRow: `flex items-center min-w-0 max-w-full ${SPACING_TOKENS.gap.sm} [&>h1]:line-clamp-none`,
   mobileToolbar: `flex items-center ${SPACING_TOKENS.gap.sm} w-full ${SPACING_TOKENS.mt.sm}`,
   // Selected-tag count on the compact (icon-only) tag filter button
-  filterCountBadge: `absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center pointer-events-none ${RADIUS_TOKENS.full} !bg-btn-primary text-btn-primary-text ${TEXT_SIZES.xs} ${FONT_WEIGHTS.bold} ${SHADOW_TOKENS.sm}`,
+  filterCountBadge: `absolute -top-1 -right-1 min-w-5 h-5 px-1 flex items-center justify-center pointer-events-none ${RADIUS_TOKENS.full} bg-btn-primary! text-btn-primary-text ${TEXT_SIZES.xs} ${FONT_WEIGHTS.bold} ${SHADOW_TOKENS.sm}`,
 
   // Common Utilities
   actionGroup: `flex items-center ${SPACING_TOKENS.gap.md}`,
@@ -42,7 +42,7 @@ export const LAYOUT_CONFIG = {
   divider: `${SPACING_TOKENS.my.xs} ${BORDER_TOKENS.dividerTop} w-full`,
   flexBetween: 'flex justify-between items-center w-full',
   // Button whose long label may wrap to two lines on narrow screens (grows instead of cutting text)
-  wrappingButton: '!h-auto min-h-12 !py-2.5 [&>span]:!whitespace-normal [&>span]:text-center',
+  wrappingButton: 'h-auto! min-h-12 py-2.5! [&>span]:whitespace-normal! [&>span]:text-center',
   // Title + action: stacked in narrow cards, side by side once the card is >=32rem wide.
   // Container-based (needs an '@container' parent): the same card can be narrow on a wide screen.
   sectionHeaderWithAction: `flex flex-col @lg:flex-row @lg:justify-between @lg:items-center w-full ${SPACING_TOKENS.gap.md}`,
@@ -76,8 +76,8 @@ export const LAYOUT_CONFIG = {
 
   // ------------------- AUTH PAGES (Login / Register / Verify) -------------------
   mainAuth: `flex-1 flex items-center justify-center w-full ${SPACING_TOKENS.responsive.cardPadding}`,
-  authWrapper: `w-[92vw] sm:w-[28rem] max-w-[28rem] shrink-0 ${SPACING_TOKENS.mx.auto} flex flex-col ${SPACING_TOKENS.responsive.gridGap}`,
-  mobileAuthWrapper: `w-[92vw] max-w-[28rem] shrink-0 ${SPACING_TOKENS.mx.auto} flex flex-col ${SPACING_TOKENS.gap.lg}`,
+  authWrapper: `w-[92vw] sm:w-md max-w-md shrink-0 ${SPACING_TOKENS.mx.auto} flex flex-col ${SPACING_TOKENS.responsive.gridGap}`,
+  mobileAuthWrapper: `w-[92vw] max-w-md shrink-0 ${SPACING_TOKENS.mx.auto} flex flex-col ${SPACING_TOKENS.gap.lg}`,
   formWrapper: `w-full max-w-full min-w-0 flex flex-col ${SPACING_TOKENS.responsive.listGap}`,
   formLinkRight: 'flex justify-end',
   formActions: `flex items-center justify-between ${SPACING_TOKENS.mt.md} ${SPACING_TOKENS.pt.lg} ${SPACING_TOKENS.mb.xs} ${SPACING_TOKENS.px.xs}`,
@@ -94,7 +94,7 @@ export const LAYOUT_CONFIG = {
 
   // Shared List Cards (Participants, Shared Groups, Access Lists)
   listModalScroll: `flex flex-col ${SPACING_TOKENS.gap.sm} overflow-y-auto max-h-[540px] ${SPACING_TOKENS.p.xs} w-full custom-scrollbar`,
-  listCard: `flex items-center justify-between ${SPACING_TOKENS.gap.md} w-full !p-4 bg-surface-card/40 ${RADIUS_TOKENS.lg} ${BORDER_TOKENS.ringSubtle} hover:bg-surface-card/60 ${INTERACTION_TOKENS.base} shrink-0`,
+  listCard: `flex items-center justify-between ${SPACING_TOKENS.gap.md} w-full p-4! bg-surface-card/40 ${RADIUS_TOKENS.lg} ${BORDER_TOKENS.ringSubtle} hover:bg-surface-card/60 ${INTERACTION_TOKENS.base} shrink-0`,
   listCardSelected: `${BORDER_TOKENS.ringBrand} ${COLOR_TOKENS.surface.brandTint}`,
   listCardAvatar: `shrink-0 ${SHADOW_TOKENS.sm} ${SIZE_TOKENS.avatar.md}`,
   listCardInfo: 'flex flex-col flex-1 min-w-0',
@@ -139,10 +139,10 @@ export const LAYOUT_CONFIG = {
   mediaCommentSection: `flex flex-col ${SPACING_TOKENS.gap.sm}`,
   mediaCommentList: `flex flex-col ${SPACING_TOKENS.gap.md}`,
   mediaCommentItem: `flex items-start ${SPACING_TOKENS.gap.sm}`,
-  mediaCommentAvatar: '!w-7 !h-7 min-w-[28px] min-h-[28px] shrink-0',
+  mediaCommentAvatar: 'w-7! h-7! min-w-[28px] min-h-[28px] shrink-0',
   mediaCommentBody: 'flex flex-col flex-1 min-w-0',
   mediaCommentHeader: `flex flex-wrap items-baseline ${SPACING_TOKENS.gap.sm}`,
-  mediaCommentText: `${TYPOGRAPHY_CONFIG.bodySmSoft} whitespace-pre-wrap break-words`,
+  mediaCommentText: `${TYPOGRAPHY_CONFIG.bodySmSoft} whitespace-pre-wrap wrap-break-word`,
   mediaCommentForm: `flex items-start ${SPACING_TOKENS.gap.sm} ${BORDER_TOKENS.dividerTop} ${SPACING_TOKENS.pt.sm}`,
 
   fileInput: `w-full ${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primaryMuted} file:${SPACING_TOKENS.mr.md} file:${SPACING_TOKENS.py.sm} file:${SPACING_TOKENS.px.lg} file:${RADIUS_TOKENS.full} file:border-0 file:${TEXT_SIZES.xs} file:${FONT_WEIGHTS.semibold} file:bg-transparent file:${COLOR_TOKENS.text.brandAccent} file:ring-1 file:ring-btn-primary/40 hover:file:bg-btn-primary/20 file:transition-colors file:cursor-pointer cursor-pointer`,
@@ -152,9 +152,9 @@ export const LAYOUT_CONFIG = {
   modalFormGroup: `flex flex-col ${SPACING_TOKENS.gap.sm}`,
   modalFormGrid2Col: `grid grid-cols-1 sm:grid-cols-2 ${SPACING_TOKENS.gap.md}`,
   modalActions: `flex flex-col-reverse sm:flex-row items-center justify-between w-full ${SPACING_TOKENS.gap.sm} sm:gap-0 ${SPACING_TOKENS.mb.xs} ${SPACING_TOKENS.px.xs}`,
-  modalSizeSm: `w-full ${SIZE_TOKENS.container.modalMd} !w-[90%] !mx-auto sm:!w-full`,
-  modalSizeMd: `w-full ${SIZE_TOKENS.container.modalLg} !w-[90%] !mx-auto sm:!w-full`,
-  modalSizeLg: `w-full ${SIZE_TOKENS.container.modalXl} !w-[90%] !mx-auto sm:!w-full`,
+  modalSizeSm: `w-full ${SIZE_TOKENS.container.modalMd} w-[90%]! mx-auto! sm:w-full!`,
+  modalSizeMd: `w-full ${SIZE_TOKENS.container.modalLg} w-[90%]! mx-auto! sm:w-full!`,
+  modalSizeLg: `w-full ${SIZE_TOKENS.container.modalXl} w-[90%]! mx-auto! sm:w-full!`,
   modalScrollBody: `flex flex-col ${SPACING_TOKENS.gap.md} ${SPACING_TOKENS.p.sm} ${SPACING_TOKENS.pr.md} overflow-y-auto max-h-[70vh] overscroll-contain custom-scrollbar scroll-fade-bottom`,
   // min-h keeps the map usable on short (landscape) screens; the modal body scrolls instead of overflowing
   modalMapWrapper: 'h-[45vh] min-h-80 w-full shrink-0',

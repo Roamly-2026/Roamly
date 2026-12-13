@@ -7,9 +7,9 @@ export const RADIUS_TOKENS = {
   md: 'rounded-xl', // Inputs, dropdown items, inner cards
   lg: 'rounded-2xl', // Dropdown menus, profile picture
   xl: 'rounded-[25px]', // Main Cards, Modals
-  xlImportant: '!rounded-[25px]',
+  xlImportant: 'rounded-[25px]!',
   full: 'rounded-full', // Buttons, Avatars, Search inputs, Pills
-  fullImportant: '!rounded-full',
+  fullImportant: 'rounded-full!',
 } as const;
 
 export const SHADOW_TOKENS = {
@@ -61,7 +61,7 @@ export const GLASS_TOKENS = {
   default: 'bg-surface-card/70 backdrop-blur-xl',
   strong: 'bg-surface-card/90 backdrop-blur-xl',
   page: 'bg-surface-page/70 backdrop-blur-md',
-  modal: '!bg-surface-modal/70 backdrop-blur-2xl',
+  modal: 'bg-surface-modal/70! backdrop-blur-2xl',
   outline: 'bg-surface-card-hover/10 backdrop-blur-xl',
 } as const;
 
@@ -92,7 +92,7 @@ export const SIZE_TOKENS = {
     sm: 'w-4 h-4',
     md: 'w-5 h-5',
     lg: 'w-6 h-6',
-    tall: '!w-6 !h-8',
+    tall: 'w-6! h-8!',
     button: 'w-10 h-10',
     hero: 'w-14 h-14',
   },
@@ -127,8 +127,8 @@ export const Z_INDEX_TOKENS = {
   // Page-level popovers: above cards (z-10), below the sticky header and modals
   popover: 'z-40',
   header: 'z-50',
-  overlay: 'z-[100]',
-  modal: 'z-[101]',
+  overlay: 'z-100',
+  modal: 'z-101',
 } as const;
 
 export const INTERACTION_TOKENS = {

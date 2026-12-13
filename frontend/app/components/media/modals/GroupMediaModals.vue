@@ -68,7 +68,7 @@
                 :class="[
                   `cursor-pointer ${RADIUS_TOKENS.full} flex items-center ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.xs} ${SPACING_TOKENS.gap.sm} ${INTERACTION_TOKENS.all} select-none transition-all`,
                   user.uuid && uploadForm.tagged_user_uuids?.includes(user.uuid)
-                    ? '!bg-btn-primary !text-btn-primary-text font-semibold shadow-md ring-2 ring-btn-primary'
+                    ? 'bg-btn-primary! text-btn-primary-text! font-semibold shadow-md ring-2 ring-btn-primary'
                     : 'bg-black/30 border border-content-primary/20 text-content-primary/70 hover:bg-black/50 hover:text-content-primary',
                 ]"
                 @click="toggleUploadTag(user.uuid)"
@@ -77,7 +77,7 @@
                   :src="user.profile_image_url || undefined"
                   :alt="user.username"
                   size="header"
-                  class="!w-6 !h-6 min-w-[24px] min-h-[24px] shrink-0 pointer-events-none"
+                  class="w-6! h-6! min-w-[24px] min-h-[24px] shrink-0 pointer-events-none"
                 />
                 <span class="text-xs pointer-events-none">{{ user.username }}</span>
                 <UIcon
@@ -187,7 +187,7 @@
                 :class="[
                   `cursor-pointer ${RADIUS_TOKENS.full} flex items-center ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.xs} ${SPACING_TOKENS.gap.sm} ${INTERACTION_TOKENS.all} select-none transition-all`,
                   user.uuid && updateForm.tagged_user_uuids?.includes(user.uuid)
-                    ? '!bg-btn-primary !text-btn-primary-text font-semibold shadow-md ring-2 ring-btn-primary'
+                    ? 'bg-btn-primary! text-btn-primary-text! font-semibold shadow-md ring-2 ring-btn-primary'
                     : 'bg-black/30 border border-content-primary/20 text-content-primary/70 hover:bg-black/50 hover:text-content-primary',
                 ]"
                 @click="toggleUpdateTag(user.uuid)"
@@ -196,7 +196,7 @@
                   :src="user.profile_image_url || undefined"
                   :alt="user.username"
                   size="header"
-                  class="!w-6 !h-6 min-w-[24px] min-h-[24px] shrink-0 pointer-events-none"
+                  class="w-6! h-6! min-w-[24px] min-h-[24px] shrink-0 pointer-events-none"
                 />
                 <span class="text-xs pointer-events-none">{{ user.username }}</span>
                 <UIcon

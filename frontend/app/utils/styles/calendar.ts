@@ -7,7 +7,7 @@ export const CALENDAR_CONFIG = {
   //   + sticky AppHeader (py-4 2rem + 2.5rem content + 1px border = 4.5625rem)
   //   + footer (py-4 2rem + text-xs line 1rem + 1px border = 3.0625rem)
   // Update this if the header, footer or main padding changes.
-  eventsWrapper: `w-full ${SIZE_TOKENS.container.calendarMax} ${SPACING_TOKENS.mx.auto} ${SPACING_TOKENS.px.md} md:${SPACING_TOKENS.px.lg} ${SPACING_TOKENS.py.xl} flex flex-col flex-1 min-h-0 ${SPACING_TOKENS.gap.xl} relative lg:flex-none lg:h-[calc(100dvh-11.625rem)] lg:min-h-[34rem]`,
+  eventsWrapper: `w-full ${SIZE_TOKENS.container.calendarMax} ${SPACING_TOKENS.mx.auto} ${SPACING_TOKENS.px.md} md:${SPACING_TOKENS.px.lg} ${SPACING_TOKENS.py.xl} flex flex-col flex-1 min-h-0 ${SPACING_TOKENS.gap.xl} relative lg:flex-none lg:h-[calc(100dvh-11.625rem)] lg:min-h-136`,
   eventsHeaderRow: LAYOUT_CONFIG.headerRow,
   headerActionLeft: LAYOUT_CONFIG.headerActionLeft,
   headerCenter: LAYOUT_CONFIG.headerCenter,
@@ -23,8 +23,8 @@ export const CALENDAR_CONFIG = {
   filterButtonWrapper: LAYOUT_CONFIG.rightButtonWrapper,
   clearFilterActive: `${COLOR_TOKENS.status.error} ${BORDER_TOKENS.ringError} hover:bg-status-error/20 ${INTERACTION_TOKENS.base}`,
   clearFilterDisabled: `${COLOR_TOKENS.text.primaryFaint} ${BORDER_TOKENS.ringSubtle} bg-transparent hover:bg-transparent ${OPACITY_TOKENS.muted} cursor-not-allowed`,
-  activeToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} !w-28 justify-center !px-4 shrink-0 whitespace-nowrap !bg-btn-primary !text-btn-primary-text ${BORDER_TOKENS.ringBrand} ${SHADOW_TOKENS.sm}`,
-  inactiveToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} !w-28 justify-center !px-4 shrink-0 whitespace-nowrap`,
+  activeToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} w-28! justify-center px-4! shrink-0 whitespace-nowrap bg-btn-primary! text-btn-primary-text! ${BORDER_TOKENS.ringBrand} ${SHADOW_TOKENS.sm}`,
+  inactiveToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} w-28! justify-center px-4! shrink-0 whitespace-nowrap`,
 
   // Grid & Columns
   // Desktop: fills the viewport-high wrapper, the three columns scroll on their own (single minmax(0,1fr) row)
@@ -73,7 +73,7 @@ export const CALENDAR_CONFIG = {
   emptyPreview: TYPOGRAPHY_CONFIG.emptyStateText,
 
   // Mobile Calendar Styles
-  mobileFilterButton: `${SIZE_TOKENS.controlHeight.md} ${RADIUS_TOKENS.full} !px-4 ${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} ${BORDER_TOKENS.medium} bg-surface-card/70 shrink-0 whitespace-nowrap`,
+  mobileFilterButton: `${SIZE_TOKENS.controlHeight.md} ${RADIUS_TOKENS.full} px-4! ${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} ${BORDER_TOKENS.medium} bg-surface-card/70 shrink-0 whitespace-nowrap`,
   mobileDateButton: `flex justify-between items-center w-full ${SIZE_TOKENS.controlHeight.md} ${RADIUS_TOKENS.full} ${SPACING_TOKENS.px.lg} bg-surface-card/30 ${BORDER_TOKENS.strong} ${COLOR_TOKENS.text.primary} ${SHADOW_TOKENS.inner} ${FONT_WEIGHTS.bold}`,
   mobileEventsWrapper: `flex flex-col w-full ${SPACING_TOKENS.mt.sm} ${BORDER_TOKENS.ringSubtle} ${RADIUS_TOKENS.md} overflow-hidden ${GLASS_TOKENS.faint}`,
   mobileEventItem: `flex items-center justify-between ${SPACING_TOKENS.p.md} ${GLASS_TOKENS.subtle} hover:bg-surface-card/60 ${INTERACTION_TOKENS.base}`,
