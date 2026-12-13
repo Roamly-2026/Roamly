@@ -58,10 +58,10 @@
             :disabled="disabled || !isPermissionGrantable(perm.key)"
             :class="[
               LAYOUT_CONFIG.listCard,
-              '!p-3 text-left',
+              'p-3! text-left',
               isSelected(perm.key) ? LAYOUT_CONFIG.listCardSelected : '',
               disabled || !isPermissionGrantable(perm.key)
-                ? `${OPACITY_TOKENS.muted} !cursor-not-allowed`
+                ? `${OPACITY_TOKENS.muted} cursor-not-allowed!`
                 : '',
             ]"
             @click="togglePermission(perm.key)"

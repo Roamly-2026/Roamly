@@ -13,7 +13,7 @@
           : `${INPUT_SIZES.md} ${RADIUS_TOKENS.md}`,
         SPACING_TOKENS.gap.xs,
         SPACING_TOKENS.px.md,
-        clearable && modelValue.length > 0 ? '!pr-8' : '',
+        clearable && modelValue.length > 0 ? 'pr-8!' : '',
         compact ? SPACING_TOKENS.py['2xs'] : SPACING_TOKENS.py.xs,
         INPUT_APPEARANCES.glass,
         'focus-within:ring-2 focus-within:ring-field-focus',
@@ -112,7 +112,7 @@
           INTERACTION_TOKENS.base,
           idx === highlightedIndex
             ? `${COLOR_TOKENS.surface.brandTint} ${COLOR_TOKENS.text.primary}`
-            : `${COLOR_TOKENS.text.primarySoft} hover:${COLOR_TOKENS.text.primary} hover:${COLOR_TOKENS.surface.subtle}`,
+            : `${COLOR_TOKENS.text.primarySoft} hover:text-content-primary hover:bg-surface-subtle`,
         ]"
         @mousedown.prevent="selectSuggestion(suggestion)"
       >

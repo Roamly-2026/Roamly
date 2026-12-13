@@ -15,11 +15,11 @@
     @click="emit('open', file)"
   >
     <!-- Desktop row -->
-    <div :class="['hidden md:grid grid-cols-12 items-center w-full', SPACING_TOKENS.gap.md]">
+    <div :class="['hidden lg:grid grid-cols-12 items-center w-full', SPACING_TOKENS.gap.md]">
       <!-- Name + Icon (4 cols) -->
       <div
         :class="[
-          'col-span-4 flex items-center min-w-0',
+          'col-span-3 flex items-center min-w-0',
           SPACING_TOKENS.gap.sm,
           SPACING_TOKENS.px.xs,
         ]"
@@ -85,7 +85,7 @@
       </div>
 
       <!-- Date + Actions (2 cols) -->
-      <div class="col-span-2 flex items-center justify-between">
+      <div class="col-span-3 flex items-center justify-between">
         <span :class="[TYPOGRAPHY_CONFIG.captionMuted, 'shrink-0']">
           {{ new Date(file.created_at).toLocaleDateString() }}
         </span>
@@ -122,7 +122,7 @@
     </div>
 
     <!-- Mobile row -->
-    <div :class="['flex md:hidden flex-col', SPACING_TOKENS.gap.sm]">
+    <div :class="['flex lg:hidden flex-col', SPACING_TOKENS.gap.sm]">
       <div class="flex items-center justify-between">
         <div :class="['flex items-center min-w-0 flex-1', SPACING_TOKENS.gap.sm]">
           <UIcon

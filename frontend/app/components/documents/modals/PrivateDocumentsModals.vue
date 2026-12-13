@@ -19,7 +19,6 @@
             :label="UI_TEXT.documents.selectFile"
             name="file"
             type="file"
-            icon="i-heroicons-document-arrow-up"
             @change="onFileChange"
           />
 
@@ -32,7 +31,7 @@
                 value-key="value"
                 :placeholder="UI_TEXT.documents.selectType"
                 :popper="{ strategy: 'fixed', placement: 'bottom-start' }"
-                :ui="{ content: Z_INDEX_TOKENS.modal }"
+                :ui="{ base: withoutHighlightRing, content: Z_INDEX_TOKENS.modal }"
               />
             </template>
           </UFormField>
@@ -58,7 +57,7 @@
         </UForm>
       </template>
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"
@@ -101,7 +100,6 @@
             :label="UI_TEXT.documents.replaceFile"
             name="file"
             type="file"
-            icon="i-heroicons-document-arrow-up"
             @change="onUpdateFileChange"
           />
 
@@ -114,7 +112,7 @@
                 value-key="value"
                 :placeholder="UI_TEXT.documents.selectType"
                 :popper="{ strategy: 'fixed', placement: 'bottom-start' }"
-                :ui="{ content: Z_INDEX_TOKENS.modal }"
+                :ui="{ base: withoutHighlightRing, content: Z_INDEX_TOKENS.modal }"
               />
             </template>
           </UFormField>
@@ -140,7 +138,7 @@
         </UForm>
       </template>
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"

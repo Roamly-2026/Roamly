@@ -21,7 +21,7 @@
 
       <div :class="LAYOUT_CONFIG.headerCenter">
         <UPopover v-model:open="isGroupDropdownOpen">
-          <BaseButton variant="ghost" :class="LAYOUT_CONFIG.headerDropdownButton">
+          <BaseButton variant="plainButton" :class="LAYOUT_CONFIG.headerDropdownButton">
             <div :class="LAYOUT_CONFIG.headerDropdownTitleRow">
               <h1 :class="TYPOGRAPHY_CONFIG.pageTitle">
                 <ClientOnly :fallback="UI_TEXT.common.loading">
@@ -51,7 +51,7 @@
                 v-for="group in groups"
                 :key="group.uuid"
                 :class="WIDE_DROPDOWN_MENU_CONFIG.slots.item"
-                variant="ghost"
+                variant="plainButton"
                 @click="selectGroup(group.uuid)"
               >
                 <template #leading>
@@ -218,7 +218,7 @@ const filteredMedia = computed<GroupFile[]>(() => {
   return filterGroupFiles(props.media, searchQuery.value, selectedTags.value);
 });
 
-const viewMode = useLocalStorage<ViewMode>('roamly_files_view_mode', 'grid');
+const viewMode = useLocalStorage<ViewMode>('roamly_media_view_mode', 'grid');
 
 const handleOpenFile = (file: GroupFile | PrivateDocumentMetadata) => {
   const index = filteredMedia.value.findIndex((f) => f.file_id === file.file_id);

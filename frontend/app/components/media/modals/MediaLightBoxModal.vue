@@ -3,7 +3,7 @@
   <UModal
     :open="mediaStore.isLightboxOpen"
     :ui="{
-      content: `!w-[95vw] lg:!max-w-7xl h-[92vh] sm:h-[90vh] flex flex-col landscape:flex-row lg:flex-row overflow-hidden !bg-black/95 ${BORDER_TOKENS.ringSubtle} ${RADIUS_TOKENS.lg} !p-0 ${SHADOW_TOKENS.heavy}`,
+      content: `w-[95vw]! lg:max-w-7xl! h-[92vh] sm:h-[90vh] flex flex-col landscape:flex-row lg:flex-row overflow-hidden bg-black/95! ${BORDER_TOKENS.ringSubtle} ${RADIUS_TOKENS.lg} p-0! ${SHADOW_TOKENS.heavy}`,
       overlay: MODAL_CONFIG.slots.overlay,
     }"
     @update:open="mediaStore.closeLightbox()"
@@ -109,7 +109,7 @@
                 :alt="activeMedia.creator?.username"
                 icon="i-heroicons-user"
                 size="header"
-                class="!w-9 !h-9 min-w-[36px] min-h-[36px] shrink-0"
+                class="w-9! h-9! min-w-[36px] min-h-[36px] shrink-0"
               />
               <div class="flex flex-col min-w-0">
                 <span :class="TYPOGRAPHY_CONFIG.cardTitleSm">
@@ -157,7 +157,7 @@
                   <span :class="TYPOGRAPHY_CONFIG.captionUppercase">Location</span>
                   <span
                     v-if="activeMedia.media_files?.location_name"
-                    :class="`${TYPOGRAPHY_CONFIG.bodySmSoft} break-words`"
+                    :class="`${TYPOGRAPHY_CONFIG.bodySmSoft} wrap-break-word`"
                   >
                     {{ activeMedia.media_files.location_name }}
                   </span>
@@ -185,7 +185,7 @@
               :class="`flex flex-col ${SPACING_TOKENS.gap.xs}`"
             >
               <span :class="TYPOGRAPHY_CONFIG.captionUppercase">Description</span>
-              <p :class="`${TYPOGRAPHY_CONFIG.bodySmSoft} whitespace-pre-wrap break-words`">
+              <p :class="`${TYPOGRAPHY_CONFIG.bodySmSoft} whitespace-pre-wrap wrap-break-word`">
                 {{ activeMedia.media_files.description }}
               </p>
             </div>
@@ -208,7 +208,7 @@
                     :src="tag.users.profile_image_url || undefined"
                     :alt="tag.users.username"
                     size="header"
-                    class="!w-6 !h-6 min-w-[24px] min-h-[24px] shrink-0"
+                    class="w-6! h-6! min-w-[24px] min-h-[24px] shrink-0"
                   />
                   <span :class="TYPOGRAPHY_CONFIG.captionBoldPrimary">
                     {{ tag.users.username }}

@@ -36,7 +36,7 @@
           <BaseButton
             :to="{ path: '/forgot-password', query: form.email ? { email: form.email } : {} }"
             :label="UI_TEXT.auth.forgotPasswordPrompt"
-            variant="link"
+            variant="plainButton"
             :class="TYPOGRAPHY_CONFIG.authResendBtn"
           />
         </div>
@@ -73,7 +73,7 @@
         :label="UI_TEXT.auth.registerPrompt"
         variant="actionAccentHeroButton"
         :tooltip="UI_TEXT.tooltips.registerPrompt"
-        :class="LAYOUT_CONFIG.fullWidth"
+        :class="[LAYOUT_CONFIG.fullWidth, LAYOUT_CONFIG.wrappingButton]"
       />
     </div>
   </div>

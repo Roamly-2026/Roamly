@@ -23,7 +23,7 @@
       <!-- DROPDOWN HEADER -->
       <div :class="LAYOUT_CONFIG.headerCenter">
         <UPopover v-model:open="isGroupDropdownOpen">
-          <BaseButton variant="ghost" :class="LAYOUT_CONFIG.headerDropdownButton">
+          <BaseButton variant="plainButton" :class="LAYOUT_CONFIG.headerDropdownButton">
             <div :class="LAYOUT_CONFIG.headerDropdownTitleRow">
               <h1 :class="TYPOGRAPHY_CONFIG.pageTitle">
                 <ClientOnly :fallback="UI_TEXT.common.loading">
@@ -289,10 +289,10 @@
       v-if="canReadMemberDocuments"
       :class="[
         LAYOUT_CONFIG.sectionWrapper,
-        'border-t border-dark-text/10',
-        `${SPACING_TOKENS.pt.xl}!`,
-        `${SPACING_TOKENS.mt.xl}!`,
-        `${SPACING_TOKENS.mb.xl}!`,
+        BORDER_TOKENS.dividerTop,
+        SPACING_TOKENS.ptImportant.xl,
+        SPACING_TOKENS.mtImportant.xl,
+        SPACING_TOKENS.mbImportant.xl,
       ]"
     >
       <div :class="LAYOUT_CONFIG.headerRow">
@@ -597,7 +597,7 @@ const getMemberDocUser = (doc: PrivateDocumentMetadata): FileUserDto | null => {
   return doc.creator || doc.owner || null;
 };
 
-const viewMode = useLocalStorage<ViewMode>('roamly_files_view_mode', 'grid');
+const viewMode = useLocalStorage<ViewMode>('roamly_documents_view_mode', 'grid');
 
 // the list rows only emit open, the documents are opened in a new tab like in the grid view
 const openInNewTab = (file: GroupFile | PrivateDocumentMetadata) => {

@@ -73,7 +73,7 @@
             <div :class="LAYOUT_CONFIG.profileDetailRow">
               <p :class="TYPOGRAPHY_CONFIG.profileLabel">{{ UI_TEXT.auth.emailLabel }}</p>
               <div :class="[LAYOUT_CONFIG.actionGroup, LAYOUT_CONFIG.flex1MinW0]">
-                <p :class="TYPOGRAPHY_CONFIG.profileValue">{{ currentUser.email }}</p>
+                <p :class="TYPOGRAPHY_CONFIG.profileValueWrap">{{ currentUser.email }}</p>
                 <BaseButton
                   icon="i-heroicons-pencil"
                   variant="ghostDangerIconButton"
@@ -131,7 +131,7 @@
                 <template #content="{ close }">
                   <div :class="DROPDOWN_MENU_CONFIG.slots.content">
                     <BaseButton
-                      variant="ghost"
+                      variant="plainButton"
                       :class="DROPDOWN_MENU_CONFIG.slots.item"
                       @click="
                         filterType = 'ALL';
@@ -149,7 +149,7 @@
                     <BaseButton
                       v-for="type in privateDocumentTypes"
                       :key="type.value"
-                      variant="ghost"
+                      variant="plainButton"
                       :class="DROPDOWN_MENU_CONFIG.slots.item"
                       @click="
                         filterType = type.value;

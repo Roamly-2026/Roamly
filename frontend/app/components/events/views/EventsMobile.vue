@@ -12,7 +12,7 @@
           :class="LAYOUT_CONFIG.fullWidth"
           :popper="{ strategy: 'fixed' }"
         >
-          <BaseButton block variant="ghost" :class="LAYOUT_CONFIG.mobileHeaderButton">
+          <BaseButton block variant="plainButton" :class="LAYOUT_CONFIG.mobileHeaderButton">
             <div :class="LAYOUT_CONFIG.mobileHeaderTitleRow">
               <h1 :class="TYPOGRAPHY_CONFIG.sectionTitleTransparent">
                 {{
@@ -20,14 +20,15 @@
                     ? UI_TEXT.common.loading
                     : selectedGroupDetails?.name || UI_TEXT.events.selectGroup
                 }}
+                <UIcon
+                  name="i-heroicons-chevron-down"
+                  :class="[
+                    TYPOGRAPHY_CONFIG.iconDropdownChevron,
+                    TYPOGRAPHY_CONFIG.inlineTitleChevron,
+                    isGroupDropdownOpen ? 'rotate-180' : '',
+                  ]"
+                />
               </h1>
-              <UIcon
-                name="i-heroicons-chevron-down"
-                :class="[
-                  TYPOGRAPHY_CONFIG.iconDropdownChevron,
-                  isGroupDropdownOpen ? 'rotate-180' : '',
-                ]"
-              />
             </div>
             <p :class="TYPOGRAPHY_CONFIG.pageSubtitle">
               {{ UI_TEXT.common.calendar }}
@@ -39,7 +40,7 @@
                 v-for="group in userGroupsList"
                 :key="group.uuid"
                 :class="WIDE_DROPDOWN_MENU_CONFIG.slots.item"
-                variant="ghost"
+                variant="plainButton"
                 @click="$emit('select-group', group.uuid)"
               >
                 <template #leading>
@@ -122,7 +123,7 @@
             :class="LAYOUT_CONFIG.flex1MinW0"
             :popper="{ strategy: 'fixed', placement: 'bottom-start' }"
           >
-            <BaseButton block variant="ghost" :class="CALENDAR_CONFIG.mobileDateButton">
+            <BaseButton block variant="plainButton" :class="CALENDAR_CONFIG.mobileDateButton">
               <span :class="TYPOGRAPHY_CONFIG.cardTitleSm">{{
                 selectedDayDetails
                   ? `${selectedDayDetails.date} (${selectedDayDetails.dayOfWeek})`

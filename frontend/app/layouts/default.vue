@@ -29,7 +29,7 @@ const pageName = computed(() => {
 const bgClass = computed(() => {
   // The user's own background (or none) is painted on <body>, see useTheme
   if (preferences.value.background_type !== 'system') {
-    return '!bg-transparent';
+    return 'bg-transparent!';
   }
 
   switch (pageName.value) {

@@ -54,20 +54,31 @@ export const SPACING_TOKENS = {
     '3xl': 'py-12',
   },
   pxImportant: {
-    md: '!px-4',
-    lg: '!px-6',
-    xl: '!px-8',
-    '2xl': '!px-10',
-    '3xl': '!px-12',
+    md: 'px-4!',
+    lg: 'px-6!',
+    xl: 'px-8!',
+    '2xl': 'px-10!',
+    '3xl': 'px-12!',
   },
   pyImportant: {
-    xs: '!py-1',
-    sm: '!py-2',
-    md: '!py-4',
+    xs: 'py-1!',
+    sm: 'py-2!',
+    md: 'py-4!',
   },
   plImportant: {
-    xl: '!pl-8',
-    '2xl': '!pl-10',
+    xl: 'pl-8!',
+    '2xl': 'pl-10!',
+  },
+  // Written out in full: Tailwind only generates classes that appear literally in the source,
+  // so `${SPACING_TOKENS.pt.xl}!` would never produce pt-8!
+  ptImportant: {
+    xl: 'pt-8!',
+  },
+  mtImportant: {
+    xl: 'mt-8!',
+  },
+  mbImportant: {
+    xl: 'mb-8!',
   },
   m: {
     xs: 'm-1',

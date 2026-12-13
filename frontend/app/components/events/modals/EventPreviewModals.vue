@@ -140,7 +140,7 @@
                   </UTooltip>
                 </div>
                 <BaseButton
-                  variant="link"
+                  variant="plainButton"
                   :class="CALENDAR_CONFIG.metaValueLink"
                   @click="openAllParticipantsModal"
                   >{{ UI_TEXT.events.showParticipants }}

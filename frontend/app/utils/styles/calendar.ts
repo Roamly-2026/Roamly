@@ -2,7 +2,12 @@
 
 export const CALENDAR_CONFIG = {
   // Wrapper and Layouts
-  eventsWrapper: `w-full ${SIZE_TOKENS.container.calendarMax} ${SPACING_TOKENS.mx.auto} ${SPACING_TOKENS.px.md} md:${SPACING_TOKENS.px.lg} ${SPACING_TOKENS.py.xl} flex flex-col flex-1 min-h-0 ${SPACING_TOKENS.gap.xl} relative`,
+  // lg:h-[calc(100dvh-11.625rem)]: viewport minus the chrome around the page on lg screens:
+  //   main padding md:py-8 (2 x 2rem = 4rem)
+  //   + sticky AppHeader (py-4 2rem + 2.5rem content + 1px border = 4.5625rem)
+  //   + footer (py-4 2rem + text-xs line 1rem + 1px border = 3.0625rem)
+  // Update this if the header, footer or main padding changes.
+  eventsWrapper: `w-full ${SIZE_TOKENS.container.calendarMax} ${SPACING_TOKENS.mx.auto} ${SPACING_TOKENS.px.md} md:px-6 ${SPACING_TOKENS.py.xl} flex flex-col flex-1 min-h-0 ${SPACING_TOKENS.gap.xl} relative lg:flex-none lg:h-[calc(100dvh-11.625rem)] lg:min-h-136`,
   eventsHeaderRow: LAYOUT_CONFIG.headerRow,
   headerActionLeft: LAYOUT_CONFIG.headerActionLeft,
   headerCenter: LAYOUT_CONFIG.headerCenter,
@@ -18,15 +23,16 @@ export const CALENDAR_CONFIG = {
   filterButtonWrapper: LAYOUT_CONFIG.rightButtonWrapper,
   clearFilterActive: `${COLOR_TOKENS.status.error} ${BORDER_TOKENS.ringError} hover:bg-status-error/20 ${INTERACTION_TOKENS.base}`,
   clearFilterDisabled: `${COLOR_TOKENS.text.primaryFaint} ${BORDER_TOKENS.ringSubtle} bg-transparent hover:bg-transparent ${OPACITY_TOKENS.muted} cursor-not-allowed`,
-  activeToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} !w-28 justify-center !px-4 shrink-0 whitespace-nowrap !bg-btn-primary !text-btn-primary-text ${BORDER_TOKENS.ringBrand} ${SHADOW_TOKENS.sm}`,
-  inactiveToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} !w-28 justify-center !px-4 shrink-0 whitespace-nowrap`,
+  activeToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} w-28! justify-center px-4! shrink-0 whitespace-nowrap bg-btn-primary! text-btn-primary-text! ${BORDER_TOKENS.ringBrand} ${SHADOW_TOKENS.sm}`,
+  inactiveToggleFilterBtn: `${SIZE_TOKENS.controlHeight.md} w-28! justify-center px-4! shrink-0 whitespace-nowrap`,
 
   // Grid & Columns
-  eventsGrid: `grid grid-cols-1 md:grid-cols-12 ${SPACING_TOKENS.gap.xs} flex-1 min-h-0 ${GLASS_TOKENS.medium} ${BORDER_TOKENS.medium} ${RADIUS_TOKENS.md} overflow-hidden ${SHADOW_TOKENS.lg}`,
-  columnBase: 'flex flex-col h-full border-content-primary/10',
-  columnDays: `col-span-12 md:col-span-3 border-r ${GLASS_TOKENS.faint}`,
-  columnEvents: 'col-span-12 md:col-span-4 border-r bg-surface-card/10',
-  columnPreview: `col-span-12 md:col-span-5 ${GLASS_TOKENS.faint} overflow-y-auto`,
+  // Desktop: fills the viewport-high wrapper, the three columns scroll on their own (single minmax(0,1fr) row)
+  eventsGrid: `grid grid-cols-1 lg:grid-cols-[minmax(9rem,2.5fr)_minmax(13rem,4fr)_minmax(0,5.5fr)] lg:grid-rows-[minmax(0,1fr)] ${SPACING_TOKENS.gap.xs} flex-1 min-h-0 ${GLASS_TOKENS.medium} ${BORDER_TOKENS.medium} ${RADIUS_TOKENS.md} overflow-hidden ${SHADOW_TOKENS.lg}`,
+  columnBase: 'flex flex-col h-full min-h-0 border-content-primary/10',
+  columnDays: `border-r ${GLASS_TOKENS.faint}`,
+  columnEvents: 'border-r bg-surface-card/10',
+  columnPreview: `${GLASS_TOKENS.faint}`,
   columnHeader: `${SPACING_TOKENS.p.md} ${FONT_WEIGHTS.semibold} ${TEXT_SIZES.sm} ${COLOR_TOKENS.text.primarySoft} uppercase ${TEXT_TRACKING.wider} shrink-0 bg-surface-card-hover/50 flex justify-between ${BORDER_TOKENS.dividerBottom}`,
   columnBody: 'flex-1 overflow-y-auto',
 
@@ -58,7 +64,7 @@ export const CALENDAR_CONFIG = {
   metaRowItemCenter: `flex ${SPACING_TOKENS.gap.sm} items-center min-h-8`,
   metaLabel: `${FONT_WEIGHTS.bold} w-24 shrink-0`,
   metaValue: `flex-1 ${TEXT_LEADING.relaxed}`,
-  metaValueLink: `${COLOR_TOKENS.text.brandHover} hover:${COLOR_TOKENS.text.brandAccent} underline underline-offset-2 ${INTERACTION_TOKENS.base}`,
+  metaValueLink: `${COLOR_TOKENS.text.brandHover} hover:text-content-brand underline underline-offset-2 ${INTERACTION_TOKENS.base}`,
 
   previewMapPlaceholder: `w-full h-64 ${SPACING_TOKENS.mt.sm} ${RADIUS_TOKENS.md} overflow-hidden relative flex items-center justify-center ${SHADOW_TOKENS.inner} ${BORDER_TOKENS.medium} bg-surface-card-hover/30`,
   previewRsvpButtonGroup: `flex flex-wrap items-center ${SPACING_TOKENS.gap.sm}`,
@@ -67,7 +73,7 @@ export const CALENDAR_CONFIG = {
   emptyPreview: TYPOGRAPHY_CONFIG.emptyStateText,
 
   // Mobile Calendar Styles
-  mobileFilterButton: `${SIZE_TOKENS.controlHeight.md} ${RADIUS_TOKENS.full} !px-4 ${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} ${BORDER_TOKENS.medium} bg-surface-card/70 shrink-0 whitespace-nowrap`,
+  mobileFilterButton: `${SIZE_TOKENS.controlHeight.md} ${RADIUS_TOKENS.full} px-4! ${TEXT_SIZES.sm} ${FONT_WEIGHTS.semibold} ${BORDER_TOKENS.medium} bg-surface-card/70 shrink-0 whitespace-nowrap`,
   mobileDateButton: `flex justify-between items-center w-full ${SIZE_TOKENS.controlHeight.md} ${RADIUS_TOKENS.full} ${SPACING_TOKENS.px.lg} bg-surface-card/30 ${BORDER_TOKENS.strong} ${COLOR_TOKENS.text.primary} ${SHADOW_TOKENS.inner} ${FONT_WEIGHTS.bold}`,
   mobileEventsWrapper: `flex flex-col w-full ${SPACING_TOKENS.mt.sm} ${BORDER_TOKENS.ringSubtle} ${RADIUS_TOKENS.md} overflow-hidden ${GLASS_TOKENS.faint}`,
   mobileEventItem: `flex items-center justify-between ${SPACING_TOKENS.p.md} ${GLASS_TOKENS.subtle} hover:bg-surface-card/60 ${INTERACTION_TOKENS.base}`,
@@ -80,6 +86,6 @@ export const CALENDAR_CONFIG = {
   participantsOverlap: '-space-x-2',
   participantsGap: `${SPACING_TOKENS.gap.sm}`,
   participantAvatar: `${BORDER_TOKENS.ringAvatar} cursor-pointer ${SIZE_TOKENS.avatar.xs}`,
-  participantAvatarHover: `hover:${Z_INDEX_TOKENS.base} transition-transform relative`,
+  participantAvatarHover: `hover:z-10 transition-transform relative`,
   participantMoreBadge: `flex items-center justify-center ${SIZE_TOKENS.avatar.xs} ${RADIUS_TOKENS.full} bg-surface-card-hover/80 ${TEXT_SIZES.xs} ${FONT_WEIGHTS.bold} ${COLOR_TOKENS.text.primary} ${BORDER_TOKENS.ringAvatar} relative ${Z_INDEX_TOKENS.base} hover:bg-surface-card ${INTERACTION_TOKENS.base}`,
 } as const;

@@ -14,19 +14,9 @@
           icon="i-heroicons-user"
         />
 
-        <div :class="`flex flex-wrap items-center ${SPACING_TOKENS.gap.xs}`">
-          <h3 :class="TYPOGRAPHY_CONFIG.cardTitle">
-            {{ userProfile.username }}
-          </h3>
-
-          <RoleBadge
-            v-if="userProfile.system_role"
-            :system-role="userProfile.system_role"
-            :custom-role="userProfile.custom_role"
-            :effective-permissions="resolvedPermissions"
-            :show-tooltip="false"
-          />
-        </div>
+        <h3 :class="TYPOGRAPHY_CONFIG.cardTitle">
+          {{ userProfile.username }}
+        </h3>
       </div>
     </template>
 
@@ -35,7 +25,7 @@
         <div :class="LAYOUT_CONFIG.modalFormGroup">
           <div :class="LAYOUT_CONFIG.profileDetailRow">
             <p :class="TYPOGRAPHY_CONFIG.profileLabel">{{ UI_TEXT.auth.emailLabel }}</p>
-            <p :class="TYPOGRAPHY_CONFIG.profileValue">{{ userProfile?.email ?? '—' }}</p>
+            <p :class="TYPOGRAPHY_CONFIG.profileValueWrap">{{ userProfile?.email ?? '—' }}</p>
           </div>
 
           <div :class="LAYOUT_CONFIG.profileDetailRow">
@@ -48,7 +38,7 @@
                 :system-role="userProfile.system_role"
                 :custom-role="userProfile.custom_role"
                 :effective-permissions="resolvedPermissions"
-                :show-tooltip="false"
+                tooltip-mode="tier"
               />
             </div>
             <p v-else :class="TYPOGRAPHY_CONFIG.profileValue">—</p>
@@ -61,7 +51,7 @@
             </p>
           </div>
 
-          <div :class="LAYOUT_CONFIG.profileDetailRow">
+          <div :class="LAYOUT_CONFIG.profilePermissionsRow">
             <p :class="TYPOGRAPHY_CONFIG.profileLabel">
               {{ permissionsLabel }}
             </p>
@@ -75,7 +65,7 @@
 
             <div
               v-else-if="resolvedPermissions.length"
-              :class="`flex flex-wrap ${SPACING_TOKENS.gap.xs} pt-1`"
+              :class="LAYOUT_CONFIG.profilePermissionsList"
             >
               <PermissionBadge v-for="perm in resolvedPermissions" :key="perm" :permission="perm" />
             </div>

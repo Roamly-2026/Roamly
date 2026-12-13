@@ -8,10 +8,12 @@
       :ui-size="LAYOUT_CONFIG.modalSizeMd"
     >
       <template #body>
+        <!-- No blur validation: the error message shifts the layout mid-click, so the map button below misses the click -->
         <UForm
           id="upload-media-form"
           :schema="groupMediaSchema"
           :state="uploadForm"
+          :validate-on="['input', 'change']"
           :class="LAYOUT_CONFIG.modalScrollBody"
           @submit="handleUpload"
         >
@@ -19,7 +21,6 @@
             :label="UI_TEXT.documents.selectFile"
             name="file"
             type="file"
-            icon="i-heroicons-photo"
             @change="onFileChange"
           />
 
@@ -32,8 +33,12 @@
 
           <div :class="LAYOUT_CONFIG.modalFormGroup">
             <label :class="TYPOGRAPHY_CONFIG.inputLabel">{{ UI_TEXT.events.locationLabel }}</label>
-            <div :class="`flex items-center ${SPACING_TOKENS.gap.sm}`">
-              <BaseInput v-model="uploadForm.location_name" name="location_name" class="flex-1" />
+            <div :class="LAYOUT_CONFIG.locationInputRow">
+              <BaseInput
+                v-model="uploadForm.location_name"
+                name="location_name"
+                :field-class="LAYOUT_CONFIG.locationInputField"
+              />
               <BaseButton
                 icon="i-heroicons-map"
                 :label="UI_TEXT.events.chooseLocation"
@@ -69,7 +74,7 @@
                 :class="[
                   `cursor-pointer ${RADIUS_TOKENS.full} flex items-center ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.xs} ${SPACING_TOKENS.gap.sm} ${INTERACTION_TOKENS.all} select-none transition-all`,
                   user.uuid && uploadForm.tagged_user_uuids?.includes(user.uuid)
-                    ? '!bg-btn-primary !text-btn-primary-text font-semibold shadow-md ring-2 ring-btn-primary'
+                    ? 'bg-btn-primary! text-btn-primary-text! font-semibold shadow-md ring-2 ring-btn-primary'
                     : 'bg-black/30 border border-content-primary/20 text-content-primary/70 hover:bg-black/50 hover:text-content-primary',
                 ]"
                 @click="toggleUploadTag(user.uuid)"
@@ -78,7 +83,7 @@
                   :src="user.profile_image_url || undefined"
                   :alt="user.username"
                   size="header"
-                  class="!w-6 !h-6 min-w-[24px] min-h-[24px] shrink-0 pointer-events-none"
+                  class="w-6! h-6! min-w-[24px] min-h-[24px] shrink-0 pointer-events-none"
                 />
                 <span class="text-xs pointer-events-none">{{ user.username }}</span>
                 <UIcon
@@ -101,6 +106,7 @@
             <template #default="{ error }">
               <UTextarea
                 v-model="uploadForm.description"
+                :ui="{ base: withoutHighlightRing }"
                 :placeholder="UI_TEXT.media.captionPlaceholder"
                 :variant="error ? 'glassError' : 'glass'"
               />
@@ -113,7 +119,7 @@
         </UForm>
       </template>
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"
@@ -151,8 +157,12 @@
 
           <div :class="LAYOUT_CONFIG.modalFormGroup">
             <label :class="TYPOGRAPHY_CONFIG.inputLabel">{{ UI_TEXT.events.locationLabel }}</label>
-            <div :class="`flex items-center ${SPACING_TOKENS.gap.sm}`">
-              <BaseInput v-model="updateForm.location_name" name="location_name" class="flex-1" />
+            <div :class="LAYOUT_CONFIG.locationInputRow">
+              <BaseInput
+                v-model="updateForm.location_name"
+                name="location_name"
+                :field-class="LAYOUT_CONFIG.locationInputField"
+              />
               <BaseButton
                 icon="i-heroicons-map"
                 :label="UI_TEXT.events.chooseLocation"
@@ -188,7 +198,7 @@
                 :class="[
                   `cursor-pointer ${RADIUS_TOKENS.full} flex items-center ${SPACING_TOKENS.px.md} ${SPACING_TOKENS.py.xs} ${SPACING_TOKENS.gap.sm} ${INTERACTION_TOKENS.all} select-none transition-all`,
                   user.uuid && updateForm.tagged_user_uuids?.includes(user.uuid)
-                    ? '!bg-btn-primary !text-btn-primary-text font-semibold shadow-md ring-2 ring-btn-primary'
+                    ? 'bg-btn-primary! text-btn-primary-text! font-semibold shadow-md ring-2 ring-btn-primary'
                     : 'bg-black/30 border border-content-primary/20 text-content-primary/70 hover:bg-black/50 hover:text-content-primary',
                 ]"
                 @click="toggleUpdateTag(user.uuid)"
@@ -197,7 +207,7 @@
                   :src="user.profile_image_url || undefined"
                   :alt="user.username"
                   size="header"
-                  class="!w-6 !h-6 min-w-[24px] min-h-[24px] shrink-0 pointer-events-none"
+                  class="w-6! h-6! min-w-[24px] min-h-[24px] shrink-0 pointer-events-none"
                 />
                 <span class="text-xs pointer-events-none">{{ user.username }}</span>
                 <UIcon
@@ -233,7 +243,7 @@
         </form>
       </template>
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"

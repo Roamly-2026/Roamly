@@ -14,7 +14,7 @@
           :class="LAYOUT_CONFIG.fullWidth"
           :popper="{ strategy: 'fixed' }"
         >
-          <BaseButton block variant="ghost" :class="LAYOUT_CONFIG.mobileHeaderButton">
+          <BaseButton block variant="plainButton" :class="LAYOUT_CONFIG.mobileHeaderButton">
             <div :class="LAYOUT_CONFIG.mobileHeaderTitleRow">
               <h1 :class="TYPOGRAPHY_CONFIG.sectionTitleTransparent">
                 <ClientOnly :fallback="UI_TEXT.common.loading">
@@ -24,14 +24,15 @@
                       : currentGroupDetails?.name || UI_TEXT.documents.selectGroup
                   }}
                 </ClientOnly>
+                <UIcon
+                  name="i-heroicons-chevron-down"
+                  :class="[
+                    TYPOGRAPHY_CONFIG.iconDropdownChevron,
+                    TYPOGRAPHY_CONFIG.inlineTitleChevron,
+                    isGroupDropdownOpen ? 'rotate-180' : '',
+                  ]"
+                />
               </h1>
-              <UIcon
-                name="i-heroicons-chevron-down"
-                :class="[
-                  TYPOGRAPHY_CONFIG.iconDropdownChevron,
-                  isGroupDropdownOpen ? 'rotate-180' : '',
-                ]"
-              />
             </div>
             <p :class="TYPOGRAPHY_CONFIG.pageSubtitle">
               {{ UI_TEXT.documents.groupDocuments }}
@@ -63,8 +64,14 @@
         {{ UI_TEXT.documents.groupDocumentsHeading }}
       </div>
 
-      <div :class="LAYOUT_CONFIG.mobileToolbar">
-        <BaseSearchInput v-model="searchQuery" :placeholder="UI_TEXT.documents.search" />
+      <!-- TOOLBAR: tag filter + search + view + upload -->
+      <div :class="[LAYOUT_CONFIG.mobileToolbar, SPACING_TOKENS.mb.md]">
+        <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" compact />
+        <BaseSearchInput
+          v-model="searchQuery"
+          :placeholder="UI_TEXT.documents.search"
+          class="flex-1"
+        />
 
         <ViewSwitcher v-model="viewMode" />
 
@@ -75,11 +82,6 @@
           :tooltip="UI_TEXT.documents.uploadTitle"
           @click="emit('upload')"
         />
-      </div>
-
-      <!-- MULTI-TAG FILTER WITH AUTOCOMPLETE -->
-      <div :class="[LAYOUT_CONFIG.fullWidth, SPACING_TOKENS.mb.md]">
-        <TagFilterDropdown v-model="selectedTags" :available-tags="availableTags" />
       </div>
 
       <div>
@@ -110,7 +112,7 @@
             />
 
             <!-- GRID VIEW -->
-            <div v-else :class="`flex flex-col ${SPACING_TOKENS.gap.md} w-full`">
+            <div v-else :class="`grid grid-cols-1 sm:grid-cols-2 ${SPACING_TOKENS.gap.md} w-full`">
               <BaseCard
                 v-for="doc in section.items"
                 :key="`${section.key}-${doc.file_id}`"
@@ -124,7 +126,6 @@
                       v-if="canManageFile(doc)"
                       icon="i-heroicons-pencil-square"
                       variant="ghostInverseIconButton"
-                      class="w-6! h-6! p-0"
                       :tooltip="UI_TEXT.common.edit || 'Edit'"
                       @click="emit('edit', doc)"
                     />
@@ -132,14 +133,14 @@
                       v-if="canManageFile(doc)"
                       icon="i-heroicons-trash"
                       variant="ghostDangerIconButton"
-                      class="text-content-muted hover:text-status-error w-6! h-6! p-0"
+                      class="text-content-muted hover:text-status-error"
                       :tooltip="UI_TEXT.common.delete"
                       @click="emit('delete', doc)"
                     />
                   </div>
                 </div>
 
-                <div :class="LAYOUT_CONFIG.documentCardImage" class="h-40!">
+                <div :class="LAYOUT_CONFIG.documentCardImage">
                   <UIcon
                     :name="getFileIcon(doc.mime_type, doc.file_name)"
                     class="w-12 h-12 text-content-muted/50"
@@ -268,9 +269,9 @@
       <div
         :class="[
           TYPOGRAPHY_CONFIG.sectionTitleTransparent,
-          'border-t border-dark-text/10',
-          `${SPACING_TOKENS.pt.xl}!`,
-          `${SPACING_TOKENS.mt.xl}!`,
+          BORDER_TOKENS.dividerTop,
+          SPACING_TOKENS.ptImportant.xl,
+          SPACING_TOKENS.mtImportant.xl,
         ]"
       >
         {{ UI_TEXT.documents.memberDocumentsHeading }}
@@ -342,7 +343,7 @@
             />
 
             <!-- GRID VIEW -->
-            <div v-else :class="`flex flex-col ${SPACING_TOKENS.gap.md} w-full`">
+            <div v-else :class="`grid grid-cols-1 sm:grid-cols-2 ${SPACING_TOKENS.gap.md} w-full`">
               <BaseCard
                 v-for="doc in filteredMemberDocuments(type.value)"
                 :key="doc.file_id"
@@ -353,7 +354,7 @@
                   <p :class="TYPOGRAPHY_CONFIG.documentHeaderTitle">{{ doc.file_name }}</p>
                 </div>
 
-                <div :class="LAYOUT_CONFIG.documentCardImage" class="h-32!">
+                <div :class="LAYOUT_CONFIG.documentCardImage">
                   <UIcon name="i-heroicons-document-text" class="w-12 h-12 text-content-muted/50" />
                   <div :class="`absolute bottom-2 ${SPACING_TOKENS.px.md} w-full flex justify-end`">
                     <BaseButton
@@ -567,7 +568,7 @@ const getMemberDocUser = (doc: PrivateDocumentMetadata): FileUserDto | null => {
   return doc.creator || doc.owner || null;
 };
 
-const viewMode = useLocalStorage<ViewMode>('roamly_files_view_mode', 'grid');
+const viewMode = useLocalStorage<ViewMode>('roamly_documents_view_mode', 'grid');
 
 // the list rows only emit open, the documents are opened in a new tab like in the grid view
 const openInNewTab = (file: GroupFile | PrivateDocumentMetadata) => {

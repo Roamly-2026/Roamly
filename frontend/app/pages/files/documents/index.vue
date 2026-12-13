@@ -76,7 +76,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { useMediaQuery } from '@vueuse/core';
 import { useToast } from '#imports';
 import { useGroupPermission } from '~/composables/useGroupPermission';
 import { useGroupFilesQuery, useGroupMemberDocumentsQuery } from '~/queries/files.query';
@@ -91,7 +90,7 @@ import type { GroupOutDto } from '~/types/groups.type';
 
 definePageMeta({ layout: 'general', middleware: ['auth'] });
 
-const isMobile = useMediaQuery('(max-width: 768px)');
+const { isMobile } = useScreenSize();
 const documentsStore = useDocumentsStore();
 const groupsStore = useGroupsStore();
 const toast = useToast();

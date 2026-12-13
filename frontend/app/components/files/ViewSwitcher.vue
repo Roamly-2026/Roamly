@@ -19,10 +19,10 @@
     >
       <BaseButton
         icon="i-heroicons-squares-2x2"
-        :variant="model === 'grid' ? 'glassIconButtonHighlight' : 'ghost'"
+        :variant="model === 'grid' ? 'glassIconButtonHighlight' : 'plainButton'"
         :class="[
           SIZE_TOKENS.controlHeight.xs,
-          '!w-8',
+          'w-8!',
           RADIUS_TOKENS.full,
           SPACING_TOKENS.p.xs,
           'pointer-events-none',
@@ -32,10 +32,10 @@
 
       <BaseButton
         icon="i-heroicons-bars-4"
-        :variant="model === 'list' ? 'glassIconButtonHighlight' : 'ghost'"
+        :variant="model === 'list' ? 'glassIconButtonHighlight' : 'plainButton'"
         :class="[
           SIZE_TOKENS.controlHeight.xs,
-          '!w-8',
+          'w-8!',
           RADIUS_TOKENS.full,
           SPACING_TOKENS.p.xs,
           'pointer-events-none',

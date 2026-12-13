@@ -20,12 +20,7 @@
             :label="UI_TEXT.documents.selectFileWithSpace + UI_TEXT.documents.acceptedFormats"
             name="file"
           >
-            <BaseInput
-              name="file"
-              type="file"
-              icon="i-heroicons-document-arrow-up"
-              @change="onFileChange"
-            />
+            <BaseInput name="file" type="file" @change="onFileChange" />
           </UFormField>
 
           <BaseTagInput
@@ -57,7 +52,7 @@
       </template>
 
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"
@@ -98,14 +93,12 @@
           </div>
 
           <!-- Replace file (optional) -->
-          <UFormField :label="UI_TEXT.documents.replaceFile" name="file">
-            <BaseInput
-              name="file"
-              type="file"
-              icon="i-heroicons-document-arrow-up"
-              @change="onUpdateFileChange"
-            />
-          </UFormField>
+          <BaseInput
+            name="file"
+            type="file"
+            :label="UI_TEXT.documents.replaceFile"
+            @change="onUpdateFileChange"
+          />
 
           <BaseTagInput
             v-model="updateForm.tags"
@@ -136,7 +129,7 @@
       </template>
 
       <template #footer>
-        <div :class="LAYOUT_CONFIG.flexBetween">
+        <div :class="LAYOUT_CONFIG.modalActions">
           <BaseButton
             :label="UI_TEXT.common.cancel"
             variant="actionCancelButton"
