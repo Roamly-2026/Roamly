@@ -181,6 +181,11 @@
         </p>
       </template>
     </ConfirmModal>
+
+    <PrivateDocumentsSharingModals
+      :shared-groups="sharedGroups"
+      :unshared-groups="unsharedGroups"
+    />
   </div>
 </template>
 
@@ -197,9 +202,13 @@ import {
 import { filesService } from '~/services/files.service';
 import { getErrorMessage } from '~/utils/error.utils';
 import type { ApiError } from '~/types/apiError.type';
+import type { FileShareDto } from '~/types/files.type';
+import type { GroupOutDto } from '~/types/groups.type';
 
 defineProps<{
   privateDocumentTypes?: { label: string; value: string }[];
+  sharedGroups?: FileShareDto[];
+  unsharedGroups?: GroupOutDto[];
 }>();
 
 const documentsStore = useDocumentsStore();

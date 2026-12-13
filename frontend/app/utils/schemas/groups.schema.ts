@@ -1,3 +1,4 @@
+// frontend/app/utils/schemas/groups.schema.ts
 import { z } from 'zod';
 import { SYSTEM_ROLES } from '~/utils/constants/permissions.constants';
 import { emailSchema, groupNameSchema } from './common.schema';
@@ -21,7 +22,7 @@ export const updateGroupSchema = z.object({
 
 export const inviteUserSchema = z.object({
   email: emailSchema,
-  role: z.literal(SYSTEM_ROLES.MEMBER),
+  role: z.string().trim().min(1, UI_TEXT.errors.invalidData),
 });
 
 export type CreateGroupInput = z.infer<typeof createGroupSchema>;

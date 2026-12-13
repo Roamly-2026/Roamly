@@ -5,23 +5,35 @@
     <BaseModal
       v-model:open="documentsStore.isPrivateShareModalOpen"
       :title="UI_TEXT.documents.share"
-      :ui-size="LAYOUT_CONFIG.modalSizeMd"
+      :ui-size="'sm:max-w-xl w-full'"
     >
       <template #body>
-        <div :class="LAYOUT_CONFIG.listModalScroll">
-          <div v-for="group in unsharedGroups" :key="group.uuid" :class="LAYOUT_CONFIG.listCard">
-            <div :class="LAYOUT_CONFIG.flexBetween">
-              <div :class="LAYOUT_CONFIG.actionGroup">
+        <div :class="[LAYOUT_CONFIG.listModalScroll, 'w-full max-h-[65vh]']">
+          <div
+            v-for="group in unsharedGroups"
+            :key="group.uuid"
+            :class="[LAYOUT_CONFIG.listCard, 'w-full py-4 px-4']"
+          >
+            <div class="flex flex-col gap-3 w-full">
+              <div :class="[LAYOUT_CONFIG.actionGroup, 'w-full min-w-0']">
                 <UAvatar
                   :alt="group.name"
                   icon="i-heroicons-user-group"
                   size="xl"
-                  :class="LAYOUT_CONFIG.listCardAvatar"
+                  :class="[LAYOUT_CONFIG.listCardAvatar, 'shrink-0']"
                 />
 
-                <div :class="LAYOUT_CONFIG.listCardInfo">
+                <div :class="[LAYOUT_CONFIG.listCardInfo, 'min-w-0 flex-1']">
                   <div :class="LAYOUT_CONFIG.headerTitleRow">
-                    <h4 :class="TYPOGRAPHY_CONFIG.listCardName">{{ group.name }}</h4>
+                    <UTooltip
+                      :text="group.name"
+                      :disabled="group.name.length <= GROUP_NAME_CHAR_LIMIT"
+                      :ui="{ content: Z_INDEX_TOKENS.modal }"
+                    >
+                      <h4 :class="[TYPOGRAPHY_CONFIG.listCardName, 'truncate']">
+                        {{ truncateGroupName(group.name) }}
+                      </h4>
+                    </UTooltip>
                   </div>
                   <div :class="LAYOUT_CONFIG.headerTitleRow">
                     <UIcon name="i-heroicons-user-solid" :class="TYPOGRAPHY_CONFIG.iconBrandMd" />
@@ -29,14 +41,31 @@
                   </div>
                 </div>
               </div>
-              <BaseButton
-                icon="i-heroicons-share"
-                variant="ghostBrandIconButton"
-                :class="COLOR_TOKENS.text.primaryMuted"
-                :loading="shareMutation.isLoading.value"
-                :tooltip="UI_TEXT.documents.shareWithGroup"
-                @click="handleShareDocument(group.uuid)"
-              />
+
+              <div class="flex flex-col gap-2 pt-3 border-t border-dark-text/10 w-full">
+                <USelect
+                  :model-value="getSelectedAudience(group.uuid)"
+                  :items="audienceOptions"
+                  label-key="label"
+                  value-key="value"
+                  size="sm"
+                  class="w-full"
+                  :popper="{ strategy: 'fixed', placement: 'bottom-end' }"
+                  :ui="{ content: Z_INDEX_TOKENS.modal }"
+                  @update:model-value="
+                    (val) => setSelectedAudience(group.uuid, val as DocumentAudience)
+                  "
+                />
+                <BaseButton
+                  icon="i-heroicons-share"
+                  :label="UI_TEXT.documents.shareWithGroup"
+                  variant="actionOkButton"
+                  block
+                  class="w-full justify-center"
+                  :loading="shareMutation.isLoading.value && sharingGroupUuid === group.uuid"
+                  @click="handleShareDocument(group.uuid)"
+                />
+              </div>
             </div>
           </div>
           <div v-if="!unsharedGroups?.length" :class="TYPOGRAPHY_CONFIG.emptyStateText">
@@ -59,27 +88,35 @@
     <BaseModal
       v-model:open="documentsStore.isPrivateAccessModalOpen"
       :title="UI_TEXT.documents.access"
-      :ui-size="LAYOUT_CONFIG.modalSizeMd"
+      :ui-size="'sm:max-w-xl w-full'"
     >
       <template #body>
-        <div :class="LAYOUT_CONFIG.listModalScroll">
+        <div :class="[LAYOUT_CONFIG.listModalScroll, 'w-full max-h-[65vh]']">
           <div
             v-for="share in sharedGroups"
-            :key="share.groups.name"
-            :class="LAYOUT_CONFIG.listCard"
+            :key="share.groups.uuid"
+            :class="[LAYOUT_CONFIG.listCard, 'w-full py-4 px-4']"
           >
-            <div :class="LAYOUT_CONFIG.flexBetween">
-              <div :class="LAYOUT_CONFIG.actionGroup">
+            <div class="flex flex-col gap-3 w-full">
+              <div :class="[LAYOUT_CONFIG.actionGroup, 'w-full min-w-0']">
                 <UAvatar
                   :alt="share.groups.name"
                   icon="i-heroicons-user-group"
                   size="xl"
-                  :class="LAYOUT_CONFIG.listCardAvatar"
+                  :class="[LAYOUT_CONFIG.listCardAvatar, 'shrink-0']"
                 />
 
-                <div :class="LAYOUT_CONFIG.listCardInfo">
+                <div :class="[LAYOUT_CONFIG.listCardInfo, 'min-w-0 flex-1']">
                   <div :class="LAYOUT_CONFIG.headerTitleRow">
-                    <h4 :class="TYPOGRAPHY_CONFIG.listCardName">{{ share.groups.name }}</h4>
+                    <UTooltip
+                      :text="share.groups.name"
+                      :disabled="share.groups.name.length <= GROUP_NAME_CHAR_LIMIT"
+                      :ui="{ content: Z_INDEX_TOKENS.modal }"
+                    >
+                      <h4 :class="[TYPOGRAPHY_CONFIG.listCardName, 'truncate']">
+                        {{ truncateGroupName(share.groups.name) }}
+                      </h4>
+                    </UTooltip>
                   </div>
                   <p :class="TYPOGRAPHY_CONFIG.bodySmMutedTruncate">
                     {{ ' ' + UI_TEXT.documents.sharedAt + ' '
@@ -87,13 +124,34 @@
                   </p>
                 </div>
               </div>
-              <BaseButton
-                icon="i-heroicons-x-mark"
-                variant="ghostDangerIconButton"
-                :loading="revokeMutation.isLoading.value"
-                :tooltip="UI_TEXT.documents.revokeAccess"
-                @click="handleRevokeAccess(share.groups.name)"
-              />
+
+              <div class="flex flex-col gap-2 pt-3 border-t border-dark-text/10 w-full">
+                <USelect
+                  :model-value="getShareAudience(share)"
+                  :items="audienceOptions"
+                  label-key="label"
+                  value-key="value"
+                  size="sm"
+                  class="w-full"
+                  :disabled="
+                    updateSharingMutation.isLoading.value && updatingGroupUuid === share.groups.uuid
+                  "
+                  :popper="{ strategy: 'fixed', placement: 'bottom-end' }"
+                  :ui="{ content: Z_INDEX_TOKENS.modal }"
+                  @update:model-value="
+                    (val) => handleUpdateAudience(share, val as DocumentAudience)
+                  "
+                />
+                <BaseButton
+                  icon="i-heroicons-x-mark"
+                  :label="UI_TEXT.documents.revokeAccess"
+                  variant="glassButton"
+                  block
+                  class="w-full justify-center text-status-error"
+                  :loading="revokeMutation.isLoading.value"
+                  @click="handleRevokeAccess(share)"
+                />
+              </div>
             </div>
           </div>
           <div v-if="!sharedGroups?.length" :class="TYPOGRAPHY_CONFIG.emptyStateText">
@@ -116,57 +174,119 @@
 </template>
 
 <script setup lang="ts">
-import { useToast } from '#imports';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useDocumentsStore } from '~/stores/documents.modals.store';
-import { useShareDocumentMutation, useDeleteSharingMutation } from '~/queries/files.mutation';
+import {
+  useShareDocumentMutation,
+  useUpdateSharingMutation,
+  useDeleteSharingMutation,
+} from '~/queries/files.mutation';
 import type { FileShareDto } from '~/types/files.type';
 import type { GroupOutDto } from '~/types/groups.type';
+import type { DocumentAudience } from '~/utils/schemas/files.schema';
 
-const props = defineProps<{
+defineProps<{
   sharedGroups?: FileShareDto[];
   unsharedGroups?: GroupOutDto[];
-  allGroups?: GroupOutDto[];
 }>();
 
+const GROUP_NAME_CHAR_LIMIT = 32;
+
+const truncateGroupName = (name: string): string => {
+  if (name.length <= GROUP_NAME_CHAR_LIMIT) return name;
+  return `${name.slice(0, GROUP_NAME_CHAR_LIMIT)}...`;
+};
+
 const documentsStore = useDocumentsStore();
-const toast = useToast();
 
 const privateFileToShare = computed(() => documentsStore.privateFileToShare);
 const privateFileToViewAccess = computed(() => documentsStore.privateFileToViewAccess);
 
-const shareMutation = useShareDocumentMutation();
+const audienceOptions: { label: string; value: DocumentAudience }[] = [
+  {
+    label: UI_TEXT.documents.audienceReviewers,
+    value: 'DOCUMENT_REVIEWERS',
+  },
+  {
+    label: UI_TEXT.documents.audienceMembers,
+    value: 'GROUP_MEMBERS',
+  },
+];
+
+const selectedAudiences = ref<Record<string, DocumentAudience>>({});
+const sharingGroupUuid = ref<string | null>(null);
+const updatingGroupUuid = ref<string | null>(null);
+
+watch(
+  () => documentsStore.isPrivateShareModalOpen,
+  (isOpen) => {
+    if (!isOpen) {
+      selectedAudiences.value = {};
+      sharingGroupUuid.value = null;
+    }
+  },
+);
+
+const getSelectedAudience = (groupUuid: string): DocumentAudience =>
+  selectedAudiences.value[groupUuid] ?? 'DOCUMENT_REVIEWERS';
+
+const setSelectedAudience = (groupUuid: string, audience: DocumentAudience) => {
+  selectedAudiences.value[groupUuid] = audience;
+};
+
+const getShareAudience = (share: FileShareDto): DocumentAudience =>
+  share.audience ?? 'DOCUMENT_REVIEWERS';
+
+const shareMutation = useShareDocumentMutation({
+  onSuccess: () => {
+    sharingGroupUuid.value = null;
+  },
+  onError: () => {
+    sharingGroupUuid.value = null;
+  },
+});
 
 const handleShareDocument = (groupUuid: string) => {
   if (!privateFileToShare.value) return;
 
+  sharingGroupUuid.value = groupUuid;
   shareMutation.mutate({
     fileId: privateFileToShare.value.fileId,
     groupUuid,
-    audience: 'DOCUMENT_REVIEWERS',
+    audience: getSelectedAudience(groupUuid),
+  });
+};
+
+const updateSharingMutation = useUpdateSharingMutation({
+  onSuccess: () => {
+    updatingGroupUuid.value = null;
+  },
+  onError: () => {
+    updatingGroupUuid.value = null;
+  },
+});
+
+const handleUpdateAudience = (share: FileShareDto, audience: DocumentAudience) => {
+  if (!privateFileToViewAccess.value || !audience) return;
+  if (audience === getShareAudience(share)) return;
+
+  const groupUuid = share.groups.uuid;
+  updatingGroupUuid.value = groupUuid;
+  updateSharingMutation.mutate({
+    fileId: privateFileToViewAccess.value.fileId,
+    groupUuid,
+    audience,
   });
 };
 
 const revokeMutation = useDeleteSharingMutation();
 
-const handleRevokeAccess = (groupName: string) => {
+const handleRevokeAccess = (share: FileShareDto) => {
   if (!privateFileToViewAccess.value) return;
-
-  const groupUuid = props.allGroups?.find((g) => g.name === groupName)?.uuid;
-
-  // Local guard before triggering the mutation: requires a client-side toast
-  if (!groupUuid) {
-    toast.add({
-      title: UI_TEXT.common.error,
-      description: UI_TEXT.errors.groupUuidNotFound,
-      class: 'toast-error',
-    });
-    return;
-  }
 
   revokeMutation.mutate({
     fileId: privateFileToViewAccess.value.fileId,
-    groupUuid,
+    groupUuid: share.groups.uuid,
   });
 };
 </script>

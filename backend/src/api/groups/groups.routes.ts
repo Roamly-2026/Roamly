@@ -61,6 +61,13 @@ router.get(
 );
 
 router.get(
+  '/:groupUuid/members',
+  validateData(zodSchemas.groupUuidValidationSchema, 'params'),
+  requireGroupAccess,
+  groupsController.listGroupMembers,
+);
+
+router.get(
   '/:groupUuid',
   validateData(zodSchemas.groupUuidValidationSchema, 'params'),
   requireGroupAccess,

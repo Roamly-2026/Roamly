@@ -35,10 +35,10 @@ export const COLOR_TOKENS = {
     primaryFaint: 'text-content-primary/50',
     secondary: 'text-content-secondary',
     muted: 'text-content-muted',
-    inverse: 'text-content-inverse text-shadow-(--theme-text-inverse-shadow)',
+    inverse: 'text-content-inverse text-shadow-inverse',
     onMedia: 'text-content-on-media',
     brand: 'text-content-brand',
-    brandAccent: 'text-btn-primary',
+    brandAccent: 'text-content-brand',
     brandHover: 'text-btn-primary-hover',
   },
 

@@ -313,3 +313,32 @@ export const useUpdateGroupMediaMutation = (
     },
   });
 };
+
+export const useUpdateSharingMutation = (options?: MutationOptions) => {
+  const queryCache = useQueryCache();
+  const toast = useToast();
+
+  return useMutation({
+    mutation: (params: { fileId: number; groupUuid: string; audience: DocumentAudience }) =>
+      filesService.updateSharingConditions(params.fileId, params.groupUuid, params.audience),
+    onSuccess: (_, { groupUuid }) => {
+      toast.add({
+        title: UI_TEXT.common.success,
+        description: UI_TEXT.documents.updated,
+        class: 'toast-success',
+      });
+      queryCache.invalidateQueries({ key: ['group-files'] });
+      queryCache.invalidateQueries({ key: ['document-shares'] });
+      queryCache.invalidateQueries({ key: ['group-member-documents', groupUuid] });
+      options?.onSuccess?.();
+    },
+    onError: (error) => {
+      toast.add({
+        title: UI_TEXT.common.error,
+        description: getErrorMessage(error),
+        class: 'toast-error',
+      });
+      options?.onError?.(error);
+    },
+  });
+};

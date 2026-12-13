@@ -25,6 +25,7 @@ export type docSharedWithGroups = Prisma.file_sharesGetPayload<{
 
     groups: {
       select: {
+        uuid: true;
         name: true;
       };
     };
