@@ -52,22 +52,26 @@ class UsersController extends BaseController {
     });
   });
 
+  public presignProfilePicture = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const { file_name, mime_type, file_size } = req.body;
+
+      const result = await userService.presignProfilePictureUpload(file_name, mime_type, file_size);
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Upload URL generated successfully!',
+        data: result,
+      });
+    },
+  );
+
   public uploadProfilePicture = this.handleAsync(
     async (req: Request, res: Response): Promise<void> => {
       const user = res.locals.user!;
+      const { file_key } = req.body;
 
-      const file = req.file;
-
-      if (!file) {
-        res.status(400).json({
-          status: 'error',
-          message: 'No image provided!',
-        });
-
-        return;
-      }
-
-      const updatedUser = await userService.uploadProfilePicture(user.uuid, file);
+      const updatedUser = await userService.uploadProfilePicture(user.uuid, file_key);
 
       res.status(200).json({
         status: 'success',
@@ -105,22 +109,30 @@ class UsersController extends BaseController {
     },
   );
 
+  public presignBackgroundImage = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const { file_name, mime_type, file_size } = req.body;
+
+      const result = await userService.presignBackgroundImageUpload(
+        file_name,
+        mime_type,
+        file_size,
+      );
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Upload URL generated successfully!',
+        data: result,
+      });
+    },
+  );
+
   public uploadBackgroundImage = this.handleAsync(
     async (req: Request, res: Response): Promise<void> => {
       const user = res.locals.user!;
+      const { file_key } = req.body;
 
-      const file = req.file;
-
-      if (!file) {
-        res.status(400).json({
-          status: 'error',
-          message: 'No background image provided!',
-        });
-
-        return;
-      }
-
-      const updatedUser = await userService.uploadBackgroundImage(user.uuid, file);
+      const updatedUser = await userService.uploadBackgroundImage(user.uuid, file_key);
 
       res.status(200).json({
         status: 'success',

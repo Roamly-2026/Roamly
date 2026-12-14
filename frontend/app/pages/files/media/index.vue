@@ -259,13 +259,11 @@ const handleUpload = async () => {
   uploadError.value = '';
 
   try {
-    const formData = new FormData();
-    formData.append('file', uploadFile.value);
-    if (uploadDescription.value) {
-      formData.append('description', uploadDescription.value);
-    }
+    await filesService.uploadGroupMediaFile(selectedGroupUuid.value, {
+      file: uploadFile.value,
+      ...(uploadDescription.value ? { description: uploadDescription.value } : {}),
+    });
 
-    await filesService.uploadGroupMediaFile(selectedGroupUuid.value, formData);
     queryCache.invalidateQueries({ key: ['group-files', selectedGroupUuid.value] });
     toast.add({
       title: UI_TEXT.common.success,

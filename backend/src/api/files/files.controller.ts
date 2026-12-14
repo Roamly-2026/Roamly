@@ -5,26 +5,78 @@ import * as FILE_CONSTANTS from '../../constants/files.constants';
 import type { PaginatedFilesQuery, SharedDocumentsFilter } from './files.validation';
 
 class FilesController extends BaseController {
+  public presignPrivateDocument = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const user = res.locals.user!;
+      const { file_name, mime_type, file_size, document_type } = req.body;
+
+      const result = await fileService.presignPrivateDocumentUpload(
+        user.uuid,
+        file_name,
+        mime_type,
+        file_size,
+        document_type,
+      );
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Upload URL generated successfully!',
+        data: result,
+      });
+    },
+  );
+
+  public presignGroupDocument = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const context = res.locals.permissions!;
+      const { file_name, mime_type, file_size } = req.body;
+
+      const result = await fileService.presignGroupFileUpload(
+        context,
+        FILE_CONSTANTS.GROUP_FILE_TYPE.DOCUMENT,
+        file_name,
+        mime_type,
+        file_size,
+      );
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Upload URL generated successfully!',
+        data: result,
+      });
+    },
+  );
+
+  public presignGroupMedia = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const context = res.locals.permissions!;
+      const { file_name, mime_type, file_size } = req.body;
+
+      const result = await fileService.presignGroupFileUpload(
+        context,
+        FILE_CONSTANTS.GROUP_FILE_TYPE.MEDIA_FILE,
+        file_name,
+        mime_type,
+        file_size,
+      );
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Upload URL generated successfully!',
+        data: result,
+      });
+    },
+  );
+
   public uploadPrivateDocument = this.handleAsync(
     async (req: Request, res: Response): Promise<void> => {
       const user = res.locals.user!;
 
-      const file = req.file;
-
-      const { document_type, issue_date, expiry_date } = req.body;
-
-      if (!file) {
-        res.status(400).json({
-          status: 'error',
-          message: 'No document provided!',
-        });
-
-        return;
-      }
+      const { file_key, file_name, document_type, issue_date, expiry_date } = req.body;
 
       const newFile = await fileService.uploadPrivateDocument(
         user.uuid,
-        file,
+        { file_key, file_name },
         document_type,
         issue_date,
         expiry_date,
@@ -94,24 +146,25 @@ class FilesController extends BaseController {
     async (req: Request, res: Response): Promise<void> => {
       const user = res.locals.user!;
 
-      const file = req.file;
-
       const oldFileId = parseInt(req.params.fileId as string, 10);
 
-      const { document_type, issue_date, expiry_date } = req.body;
+      const { file_key, file_name, document_type, issue_date, expiry_date } = req.body;
+      const fileInput = file_key && file_name ? { file_key, file_name } : undefined;
 
       const updatedFile = await fileService.replacePrivateDocument(
         user.uuid,
         oldFileId,
         document_type,
-        file,
+        fileInput,
         issue_date,
         expiry_date,
       );
 
       res.status(200).json({
         status: 'success',
-        message: file ? 'File replaced successfully!' : 'Document metadata replaced successfully',
+        message: fileInput
+          ? 'File replaced successfully!'
+          : 'Document metadata replaced successfully',
         data: updatedFile,
       });
     },
@@ -198,21 +251,12 @@ class FilesController extends BaseController {
   public uploadGroupDocument = this.handleAsync(
     async (req: Request, res: Response): Promise<void> => {
       const context = res.locals.permissions!;
-      const file = req.file;
-      const { tags, issue_date, expiry_date } = req.body;
 
-      if (!file) {
-        res.status(400).json({
-          status: 'error',
-          message: 'No document provided!',
-        });
-
-        return;
-      }
+      const { file_key, file_name, tags, issue_date, expiry_date } = req.body;
 
       const uploadedDocument = await fileService.uploadGroupDocument(
         context,
-        file,
+        { file_key, file_name },
         tags,
         issue_date,
         expiry_date,
@@ -230,8 +274,6 @@ class FilesController extends BaseController {
     async (req: Request, res: Response): Promise<void> => {
       const context = res.locals.permissions!;
 
-      const file = req.file;
-
       const description = req.body.description as string | undefined;
 
       const taken_at = req.body.taken_at as string | undefined;
@@ -246,18 +288,11 @@ class FilesController extends BaseController {
 
       const tags = req.body.tags as string[] | undefined;
 
-      if (!file) {
-        res.status(400).json({
-          status: 'error',
-          message: 'No media file provided!',
-        });
-
-        return;
-      }
+      const { file_key, file_name } = req.body;
 
       const uploadedMedia = await fileService.uploadGroupMediaFile(
         context,
-        file,
+        { file_key, file_name },
         description,
         taken_at,
         location_name,
@@ -281,15 +316,14 @@ class FilesController extends BaseController {
 
       const fileId = parseInt(req.params.fileId as string, 10);
 
-      const file = req.file;
-
-      const { tags, issue_date, expiry_date } = req.body;
+      const { file_key, file_name, tags, issue_date, expiry_date } = req.body;
+      const fileInput = file_key && file_name ? { file_key, file_name } : undefined;
 
       const updatedGroupDocument = await fileService.updateGroupDocument(
         context,
         fileId,
         tags,
-        file,
+        fileInput,
         issue_date,
         expiry_date,
       );
@@ -308,26 +342,27 @@ class FilesController extends BaseController {
 
       const fileId = parseInt(req.params.fileId as string, 10);
 
-      const file = req.file;
-
       const description = req.body.description as string | undefined;
 
       const taken_at = req.body.taken_at as string | undefined;
 
       const location_name = req.body.location_name as string | undefined;
 
-      const latitude = req.body.latitude as number | undefined;
+      const latitude = req.body.latitude as number | null | undefined;
 
-      const longitude = req.body.longitude as number | undefined;
+      const longitude = req.body.longitude as number | null | undefined;
 
       const tagged_user_uuids = req.body.tagged_user_uuids as string[] | undefined;
 
       const tags = req.body.tags as string[] | undefined;
 
+      const { file_key, file_name } = req.body;
+      const fileInput = file_key && file_name ? { file_key, file_name } : undefined;
+
       const updatedGroupMedia = await fileService.updateGroupMediaFile(
         context,
         fileId,
-        file,
+        fileInput,
         description,
         taken_at,
         location_name,

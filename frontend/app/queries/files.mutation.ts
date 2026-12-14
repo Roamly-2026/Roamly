@@ -5,6 +5,13 @@ import type { Ref } from 'vue';
 import { useToast } from '#imports';
 import type { DocumentAudience } from '~/utils/schemas/files.schema';
 import { getErrorMessage } from '../utils/error.utils';
+import type {
+  UploadPrivateDocumentPayload,
+  UploadGroupDocumentPayload,
+  UpdateGroupDocumentPayload,
+  UploadGroupMediaPayload,
+  UpdateGroupMediaPayload,
+} from '~/types/files.type';
 
 interface MutationOptions {
   onSuccess?: () => void;
@@ -36,7 +43,8 @@ export const useUploadPrivateDocumentMutation = (options?: MutationOptions) => {
   const toast = useToast();
 
   const mutation = useMutation({
-    mutation: (formData: FormData) => filesService.uploadPrivateDocument(formData),
+    mutation: (payload: UploadPrivateDocumentPayload) =>
+      filesService.uploadPrivateDocument(payload),
     onSuccess: () => {
       toast.add({
         title: UI_TEXT.common.success,
@@ -95,9 +103,12 @@ export const useUploadGroupDocumentMutation = (
   const toast = useToast();
 
   const mutation = useMutation({
-    mutation: (formData: FormData) => {
-      if (!groupUuid.value) throw new Error(UI_TEXT.errors.groupUuidRequired);
-      return filesService.uploadGroupDocument(groupUuid.value, formData);
+    mutation: (payload: UploadGroupDocumentPayload) => {
+      if (!groupUuid.value) {
+        throw new Error(UI_TEXT.errors.groupUuidRequired);
+      }
+
+      return filesService.uploadGroupDocument(groupUuid.value, payload);
     },
     onSuccess: () => {
       toast.add({
@@ -129,9 +140,12 @@ export const useUpdateGroupDocumentMutation = (
   const toast = useToast();
 
   const mutation = useMutation({
-    mutation: ({ fileId, formData }: { fileId: number; formData: FormData }) => {
-      if (!groupUuid.value) throw new Error(UI_TEXT.errors.groupUuidRequired);
-      return filesService.updateGroupDocument(groupUuid.value, fileId, formData);
+    mutation: ({ fileId, payload }: { fileId: number; payload: UpdateGroupDocumentPayload }) => {
+      if (!groupUuid.value) {
+        throw new Error(UI_TEXT.errors.groupUuidRequired);
+      }
+
+      return filesService.updateGroupDocument(groupUuid.value, fileId, payload);
     },
     onSuccess: () => {
       toast.add({
@@ -258,9 +272,12 @@ export const useUploadGroupMediaMutation = (
   const toast = useToast();
 
   return useMutation({
-    mutation: (formData: FormData) => {
-      if (!groupUuid.value) throw new Error(UI_TEXT.errors.groupUuidRequired);
-      return filesService.uploadGroupMediaFile(groupUuid.value, formData);
+    mutation: (payload: UploadGroupMediaPayload) => {
+      if (!groupUuid.value) {
+        throw new Error(UI_TEXT.errors.groupUuidRequired);
+      }
+
+      return filesService.uploadGroupMediaFile(groupUuid.value, payload);
     },
     onSuccess: () => {
       toast.add({
@@ -290,9 +307,12 @@ export const useUpdateGroupMediaMutation = (
   const toast = useToast();
 
   return useMutation({
-    mutation: ({ fileId, formData }: { fileId: number; formData: FormData }) => {
-      if (!groupUuid.value) throw new Error(UI_TEXT.errors.groupUuidRequired);
-      return filesService.updateGroupMediaFile(groupUuid.value, fileId, formData);
+    mutation: ({ fileId, payload }: { fileId: number; payload: UpdateGroupMediaPayload }) => {
+      if (!groupUuid.value) {
+        throw new Error(UI_TEXT.errors.groupUuidRequired);
+      }
+
+      return filesService.updateGroupMediaFile(groupUuid.value, fileId, payload);
     },
     onSuccess: () => {
       toast.add({

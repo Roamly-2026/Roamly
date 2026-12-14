@@ -4,11 +4,15 @@ import { UpdateProfileInput, userProfileInfo, userProfileSelect } from '../../ty
 import { BadRequestError } from '../../utils/ServerError';
 import {
   deletePublicFileFromCloud,
-  uploadPublicFileToCloud,
-  uploadPrivateFileToCloud,
   deletePrivateFilesFromCloud,
   getPrivatePresignedUrl,
+  generatePublicUploadUrl,
+  getPublicFileMetadataFromCloud,
+  generatePrivateUploadUrl,
+  getPrivateFileMetadataFromCloud,
 } from '../../utils/storage.util';
+import { config } from '../../config/env.config';
+import * as FILE_CONSTANTS from '../../constants/files.constants';
 import { SYSTEM_ROLES } from '../../constants/roles.constants';
 import { Prisma } from '@prisma/client';
 import {
@@ -28,6 +32,48 @@ const resolveUserBackground = async (user: userProfileInfo): Promise<userProfile
   }
 
   return user;
+};
+
+const verifyUploadedImage = async (
+  fileKey: string,
+  expectedFolder: FILE_CONSTANTS.BucketFolderName,
+  maxSizeBytes: number,
+  isPublic: boolean,
+): Promise<void> => {
+  if (!fileKey.startsWith(`${expectedFolder}/`) || fileKey.includes('..')) {
+    throw new BadRequestError('Invalid file key!');
+  }
+
+  const metadata = isPublic
+    ? await getPublicFileMetadataFromCloud(fileKey)
+    : await getPrivateFileMetadataFromCloud(fileKey);
+
+  if (!metadata) {
+    throw new BadRequestError('Uploaded file was not found in storage!');
+  }
+
+  const deleteUploaded = async (): Promise<void> => {
+    if (isPublic) {
+      await deletePublicFileFromCloud(`${config.r2.publicUrl}/${fileKey}`);
+    } else {
+      await deletePrivateFilesFromCloud([fileKey]);
+    }
+  };
+
+  const normalizedMimeType = metadata.contentType?.split(';')[0]?.trim();
+
+  if (
+    !normalizedMimeType ||
+    !(FILE_CONSTANTS.ALLOWED_IMAGE_MIME_TYPES as readonly string[]).includes(normalizedMimeType)
+  ) {
+    await deleteUploaded();
+    throw new BadRequestError('Uploaded file type is not allowed!');
+  }
+
+  if (metadata.size <= 0 || metadata.size > maxSizeBytes) {
+    await deleteUploaded();
+    throw new BadRequestError('Uploaded file size exceeds the allowed limit!');
+  }
 };
 
 export const getProfile = async (uuid: string): Promise<userProfileInfo> => {
@@ -198,34 +244,55 @@ export const changePassword = async (
   ]);
 };
 
+export const presignProfilePictureUpload = async (
+  fileName: string,
+  mimeType: string,
+  fileSize: number,
+): Promise<{ upload_url: string; file_key: string }> => {
+  const { uploadUrl, fileKey } = await generatePublicUploadUrl(
+    fileName,
+    mimeType,
+    fileSize,
+    FILE_CONSTANTS.BUCKET_FOLDER_NAME.PROFILES,
+  );
+
+  return { upload_url: uploadUrl, file_key: fileKey };
+};
+
 export const uploadProfilePicture = async (
   userUuid: string,
-  fileData: Express.Multer.File,
+  fileKey: string,
 ): Promise<userProfileInfo> => {
+  await verifyUploadedImage(
+    fileKey,
+    FILE_CONSTANTS.BUCKET_FOLDER_NAME.PROFILES,
+    FILE_CONSTANTS.MAX_PROFILE_PICTURE_SIZE,
+    true,
+  );
+
   const user = await prisma.users.findFirstOrThrow({
-    where: {
-      uuid: userUuid,
-    },
+    where: { uuid: userUuid },
   });
 
-  // if the user already has a profile picture we first delete the old one
-  if (user.profile_image_url) {
-    await deletePublicFileFromCloud(user.profile_image_url);
+  const cloudPublicUrl = `${config.r2.publicUrl}/${fileKey}`;
+  const oldProfileImageUrl = user.profile_image_url;
+  let updatedUser: userProfileInfo;
+
+  try {
+    updatedUser = await prisma.users.update({
+      where: { user_id: user.user_id },
+      data: { profile_image_url: cloudPublicUrl },
+      select: userProfileSelect,
+    });
+  } catch (err) {
+    await deletePublicFileFromCloud(cloudPublicUrl);
+    throw err;
   }
 
-  // sending the file to the Cloud, it returns the public URL
-  const cloudPublicUrl = await uploadPublicFileToCloud(fileData, 'profiles');
-
-  // saving the public URL in the database
-  const updatedUser = await prisma.users.update({
-    where: {
-      user_id: user.user_id,
-    },
-    data: {
-      profile_image_url: cloudPublicUrl,
-    },
-    select: userProfileSelect,
-  });
+  // if the user already had a profile picture we delete the old one
+  if (oldProfileImageUrl) {
+    await deletePublicFileFromCloud(oldProfileImageUrl);
+  }
 
   return resolveUserBackground(updatedUser);
 };
@@ -309,27 +376,44 @@ export const updateThemePreferences = async (
   return resolveUserBackground(updatedUser);
 };
 
+export const presignBackgroundImageUpload = async (
+  fileName: string,
+  mimeType: string,
+  fileSize: number,
+): Promise<{ upload_url: string; file_key: string }> => {
+  const { uploadUrl, fileKey } = await generatePrivateUploadUrl(
+    fileName,
+    mimeType,
+    fileSize,
+    FILE_CONSTANTS.BUCKET_FOLDER_NAME.BACKGROUNDS,
+  );
+
+  return { upload_url: uploadUrl, file_key: fileKey };
+};
+
 export const uploadBackgroundImage = async (
   userUuid: string,
-  fileData: Express.Multer.File,
+  fileKey: string,
 ): Promise<userProfileInfo> => {
+  await verifyUploadedImage(
+    fileKey,
+    FILE_CONSTANTS.BUCKET_FOLDER_NAME.BACKGROUNDS,
+    FILE_CONSTANTS.MAX_BACKGROUND_IMAGE_SIZE,
+    false,
+  );
+
   const user = await prisma.users.findUniqueOrThrow({
-    where: {
-      uuid: userUuid,
-    },
+    where: { uuid: userUuid },
   });
 
   const oldCustomBg =
     user.background_type === BACKGROUND_TYPES.CUSTOM ? user.background_value : null;
 
-  const fileKey = await uploadPrivateFileToCloud(fileData, 'backgrounds');
-
   let updatedUser: userProfileInfo;
+
   try {
     updatedUser = await prisma.users.update({
-      where: {
-        user_id: user.user_id,
-      },
+      where: { user_id: user.user_id },
       data: {
         background_type: BACKGROUND_TYPES.CUSTOM,
         background_value: fileKey,

@@ -88,3 +88,68 @@ export interface FileShareDto {
     name: string;
   };
 }
+
+// direct cloud upload (presign and payload)
+export interface PresignUploadRequest {
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+}
+
+export interface PresignPrivateDocumentRequest extends PresignUploadRequest {
+  document_type?: string;
+}
+
+export interface PresignUploadResponse {
+  upload_url: string;
+  file_key: string;
+}
+
+export interface UploadPrivateDocumentPayload {
+  file: File;
+  document_type: string;
+  issue_date?: string;
+  expiry_date?: string;
+}
+
+export interface UpdatePrivateDocumentPayload {
+  file?: File | null;
+  document_type?: string;
+  issue_date?: string;
+  expiry_date?: string;
+}
+
+export interface UploadGroupDocumentPayload {
+  file: File;
+  tags?: string[];
+  issue_date?: string;
+  expiry_date?: string;
+}
+
+export interface UpdateGroupDocumentPayload {
+  file?: File | null;
+  tags?: string[];
+  issue_date?: string;
+  expiry_date?: string;
+}
+
+export interface UploadGroupMediaPayload {
+  file: File;
+  description?: string;
+  taken_at?: string;
+  location_name?: string;
+  latitude?: number;
+  longitude?: number;
+  tagged_user_uuids?: string[];
+  tags?: string[];
+}
+export interface UpdateGroupMediaPayload {
+  file?: File | null;
+  description?: string;
+  taken_at?: string;
+  location_name?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  tagged_user_uuids?: string[];
+  tags?: string[];
+}

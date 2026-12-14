@@ -267,13 +267,13 @@ const closeUploadModal = () => {
 
 const handleUpload = (event: FormSubmitEvent<UploadFormState>) => {
   uploadError.value = null;
-  const formData = new FormData();
-  formData.append('file', event.data.file);
-  if (event.data.documentType) formData.append('document_type', event.data.documentType);
-  if (event.data.issueDate) formData.append('issue_date', event.data.issueDate);
-  if (event.data.expiryDate) formData.append('expiry_date', event.data.expiryDate);
 
-  uploadMutation.mutate(formData);
+  uploadMutation.mutate({
+    file: event.data.file,
+    document_type: event.data.documentType,
+    ...(event.data.issueDate ? { issue_date: event.data.issueDate } : {}),
+    ...(event.data.expiryDate ? { expiry_date: event.data.expiryDate } : {}),
+  });
 };
 
 // -------------------------
@@ -331,13 +331,13 @@ const handleUpdate = async (event: FormSubmitEvent<UpdateFormState>) => {
   isUpdating.value = true;
 
   try {
-    const formData = new FormData();
-    if (event.data.file instanceof File) formData.append('file', event.data.file);
-    if (event.data.documentType) formData.append('document_type', event.data.documentType);
-    if (event.data.issueDate) formData.append('issue_date', event.data.issueDate);
-    if (event.data.expiryDate) formData.append('expiry_date', event.data.expiryDate);
+    await filesService.replacePrivateDocument(fileToUpdate.value.fileId, {
+      ...(event.data.file instanceof File ? { file: event.data.file } : {}),
+      ...(event.data.documentType ? { document_type: event.data.documentType } : {}),
+      ...(event.data.issueDate ? { issue_date: event.data.issueDate } : {}),
+      ...(event.data.expiryDate ? { expiry_date: event.data.expiryDate } : {}),
+    });
 
-    await filesService.replacePrivateDocument(fileToUpdate.value.fileId, formData);
     queryCache.invalidateQueries({ key: ['private-documents'] });
 
     toast.add({

@@ -36,8 +36,27 @@ const privateDocumentTypesArray = Object.values(FILE_CONSTANTS.PRIVATE_DOCUMENT_
   ...string[],
 ];
 
+const uploadedFileFields = {
+  file_key: z.string().trim().min(1, 'File key is required!'),
+  file_name: z
+    .string()
+    .trim()
+    .min(1, 'File name is required!')
+    .max(FILE_CONSTANTS.MAX_FILE_NAME_LENGTH, 'File name can not be longer than 255 characters!'),
+};
+
+const optionalUploadedFileFields = {
+  file_key: z.string().trim().min(1).optional(),
+  file_name: z.string().trim().min(1).max(FILE_CONSTANTS.MAX_FILE_NAME_LENGTH).optional(),
+};
+
+const validateOptionalFilePair = (data: { file_key?: string; file_name?: string }): boolean =>
+  Boolean(data.file_key) === Boolean(data.file_name);
+
 export const privateDocumentDataSchema = z
   .object({
+    ...uploadedFileFields,
+
     document_type: z.enum(privateDocumentTypesArray, {
       message: `Document type is required and must be one of: ${privateDocumentTypesArray.join(', ')}!`,
     }),
@@ -62,6 +81,8 @@ export const privateDocumentDataSchema = z
 
 export const privateDocumentUpdateSchema = z
   .object({
+    ...optionalUploadedFileFields,
+
     document_type: z
       .enum(privateDocumentTypesArray, {
         message: `Document type must be one of: ${privateDocumentTypesArray.join(', ')}!`,
@@ -84,7 +105,11 @@ export const privateDocumentUpdateSchema = z
       message: 'Expiry date must be after the issue date!',
       path: ['expiry_date'],
     },
-  );
+  )
+  .refine(validateOptionalFilePair, {
+    message: 'file_key and file_name must be provided together!',
+    path: ['file_key'],
+  });
 
 export const fileIdValidationSchema = z.object({
   fileId: z.string().regex(/^\d+$/, 'File ID must be a valid number!'),
@@ -98,6 +123,8 @@ export const sharingUpdateSchema = z.object({
 
 export const groupDocumentDataSchema = z
   .object({
+    ...uploadedFileFields,
+
     tags: tagsValidation,
 
     issue_date: z.iso.date('Invalid date format! Use ISO format (YYYY-MM-DD)').optional(),
@@ -228,21 +255,35 @@ const validateCoordinates = (data: {
   return hasLat === hasLng;
 };
 
-export const groupMediaDataSchema = z.object(groupMediaUploadFields).refine(validateCoordinates, {
-  message: 'Latitude and longitude must be provided together!',
-  path: ['latitude'],
-});
-
-export const groupMediaUpdateSchema = z
-  .object(groupMediaUpdateFields)
-  .partial()
+export const groupMediaDataSchema = z
+  .object({
+    ...groupMediaUploadFields,
+    ...uploadedFileFields,
+  })
   .refine(validateCoordinates, {
     message: 'Latitude and longitude must be provided together!',
     path: ['latitude'],
   });
 
+export const groupMediaUpdateSchema = z
+  .object({
+    ...groupMediaUpdateFields,
+    ...optionalUploadedFileFields,
+  })
+  .partial()
+  .refine(validateCoordinates, {
+    message: 'Latitude and longitude must be provided together!',
+    path: ['latitude'],
+  })
+  .refine(validateOptionalFilePair, {
+    message: 'file_key and file_name must be provided together!',
+    path: ['file_key'],
+  });
+
 export const groupDocumentUpdateSchema = z
   .object({
+    ...optionalUploadedFileFields,
+
     tags: tagsValidation,
 
     issue_date: z.iso.date('Invalid date format! Use ISO format (YYYY-MM-DD)').optional(),
@@ -261,7 +302,11 @@ export const groupDocumentUpdateSchema = z
       message: 'Expiry date must be after the issue date!',
       path: ['expiry_date'],
     },
-  );
+  )
+  .refine(validateOptionalFilePair, {
+    message: 'file_key and file_name must be provided together!',
+    path: ['file_key'],
+  });
 
 export const paginatedQuerySchema = z.object({
   limit: z.coerce
@@ -301,6 +346,47 @@ export const getAllFilterQuerySchema = z.object({
   documentType: z.enum(privateDocumentTypesArray).optional(),
 
   targetUserUuid: z.uuid('Target user query param must be a valid uuid!').optional(),
+});
+
+const fileNameField = z
+  .string()
+  .trim()
+  .min(1, 'File name is required!')
+  .max(
+    FILE_CONSTANTS.MAX_FILE_NAME_LENGTH,
+    `File name can not be longer than ${FILE_CONSTANTS.MAX_FILE_NAME_LENGTH} characters!`,
+  );
+
+const createFileSizeField = (maxSizeBytes: number): z.ZodNumber =>
+  z
+    .number({ message: 'File size must be a number!' })
+    .int('File size must be an integer!')
+    .positive('File size must be greater than 0!')
+    .max(maxSizeBytes, `File size cannot exceed ${maxSizeBytes / (1024 * 1024)}MB!`);
+
+export const presignPrivateDocumentSchema = z.object({
+  file_name: fileNameField,
+  mime_type: z.enum(FILE_CONSTANTS.ALLOWED_DOCUMENT_MIME_TYPES, {
+    message: `Invalid document type! Allowed: ${FILE_CONSTANTS.ALLOWED_DOCUMENT_MIME_TYPES.join(', ')}`,
+  }),
+  file_size: createFileSizeField(FILE_CONSTANTS.MAX_DOCUMENT_SIZE),
+  document_type: z.enum(privateDocumentTypesArray).optional(),
+});
+
+export const presignGroupDocumentSchema = z.object({
+  file_name: fileNameField,
+  mime_type: z.enum(FILE_CONSTANTS.ALLOWED_DOCUMENT_MIME_TYPES, {
+    message: `Invalid document type! Allowed: ${FILE_CONSTANTS.ALLOWED_DOCUMENT_MIME_TYPES.join(', ')}`,
+  }),
+  file_size: createFileSizeField(FILE_CONSTANTS.MAX_DOCUMENT_SIZE),
+});
+
+export const presignGroupMediaSchema = z.object({
+  file_name: fileNameField,
+  mime_type: z.enum(FILE_CONSTANTS.ALLOWED_MEDIA_MIME_TYPES, {
+    message: `Invalid media file type! Allowed: ${FILE_CONSTANTS.ALLOWED_MEDIA_MIME_TYPES.join(', ')}`,
+  }),
+  file_size: createFileSizeField(FILE_CONSTANTS.MAX_MEDIA_SIZE),
 });
 
 export type PaginatedFilesQuery = z.infer<typeof paginatedQuerySchema>;

@@ -8,6 +8,7 @@ import {
   THEME_PALETTES,
 } from '../../constants/theme.constants';
 import { UpdateProfileInput } from '../../types/users.types';
+import * as FILE_CONSTANTS from '../../constants/files.constants';
 
 export const updateProfileScheme: z.ZodType<UpdateProfileInput> = z.object({
   username: usernameSchema.optional(),
@@ -78,3 +79,35 @@ export const updateThemePreferencesSchema = z
       path: ['background_value'],
     },
   );
+
+const createImagePresignSchema = (maxSizeBytes: number): z.ZodType =>
+  z.object({
+    file_name: z
+      .string()
+      .trim()
+      .min(1, 'File name is required!')
+      .max(
+        FILE_CONSTANTS.MAX_FILE_NAME_LENGTH,
+        `File name can not be longer than ${FILE_CONSTANTS.MAX_FILE_NAME_LENGTH} characters!`,
+      ),
+    mime_type: z.enum(FILE_CONSTANTS.ALLOWED_IMAGE_MIME_TYPES, {
+      message: `Invalid image type! Allowed: ${FILE_CONSTANTS.ALLOWED_IMAGE_MIME_TYPES.join(', ')}`,
+    }),
+    file_size: z
+      .number({ message: 'File size must be a number!' })
+      .int('File size must be an integer!')
+      .positive('File size must be greater than 0!')
+      .max(maxSizeBytes, `File size cannot exceed ${maxSizeBytes / (1024 * 1024)}MB!`),
+  });
+
+export const presignProfilePictureSchema = createImagePresignSchema(
+  FILE_CONSTANTS.MAX_PROFILE_PICTURE_SIZE,
+);
+
+export const presignBackgroundImageSchema = createImagePresignSchema(
+  FILE_CONSTANTS.MAX_BACKGROUND_IMAGE_SIZE,
+);
+
+export const confirmUploadedImageSchema = z.object({
+  file_key: z.string().trim().min(1, 'File key is required!'),
+});
