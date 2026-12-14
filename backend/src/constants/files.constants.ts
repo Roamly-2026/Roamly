@@ -10,6 +10,8 @@ export type Ownership = (typeof OWNERSHIP)[keyof typeof OWNERSHIP];
 export const BUCKET_FOLDER_NAME = {
   DOCUMENT: 'document',
   GROUP_FILES: 'group_files',
+  PROFILES: 'profiles',
+  BACKGROUNDS: 'backgrounds',
 } as const;
 
 export type BucketFolderName = (typeof BUCKET_FOLDER_NAME)[keyof typeof BUCKET_FOLDER_NAME];
@@ -66,3 +68,15 @@ export const ALLOWED_MEDIA_MIME_TYPES = [
 export const MAX_DOCUMENT_SIZE = 10 * 1024 * 1024;
 // 200 MB
 export const MAX_MEDIA_SIZE = 200 * 1024 * 1024;
+
+export const ALLOWED_IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/gif',
+] as const;
+
+// 5 MB
+export const MAX_PROFILE_PICTURE_SIZE = 5 * 1024 * 1024;
+// 10 MB
+export const MAX_BACKGROUND_IMAGE_SIZE = 10 * 1024 * 1024;

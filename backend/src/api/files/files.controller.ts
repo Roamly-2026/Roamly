@@ -68,7 +68,6 @@ class FilesController extends BaseController {
     },
   );
 
-
   public uploadPrivateDocument = this.handleAsync(
     async (req: Request, res: Response): Promise<void> => {
       const user = res.locals.user!;
@@ -163,7 +162,9 @@ class FilesController extends BaseController {
 
       res.status(200).json({
         status: 'success',
-        message: fileInput ? 'File replaced successfully!' : 'Document metadata replaced successfully',
+        message: fileInput
+          ? 'File replaced successfully!'
+          : 'Document metadata replaced successfully',
         data: updatedFile,
       });
     },

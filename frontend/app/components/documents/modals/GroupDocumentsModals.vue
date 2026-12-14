@@ -273,14 +273,12 @@ const handleUpload = (event: FormSubmitEvent<UploadFormState>) => {
 
   uploadError.value = null;
 
-  const formData = new FormData();
-  formData.append('file', event.data.file);
-  formData.append('tags', JSON.stringify(event.data.tags || []));
-
-  if (event.data.issueDate) formData.append('issue_date', event.data.issueDate);
-  if (event.data.expiryDate) formData.append('expiry_date', event.data.expiryDate);
-
-  uploadMutation.mutate(formData);
+  uploadMutation.mutate({
+    file: event.data.file,
+    tags: event.data.tags || [],
+    ...(event.data.issueDate ? { issue_date: event.data.issueDate } : {}),
+    ...(event.data.expiryDate ? { expiry_date: event.data.expiryDate } : {}),
+  });
 };
 
 // -------------------------
@@ -357,13 +355,15 @@ const handleUpdate = (event: FormSubmitEvent<UpdateFormState>) => {
 
   updateError.value = null;
 
-  const formData = new FormData();
-  if (event.data.file instanceof File) formData.append('file', event.data.file);
-  formData.append('tags', JSON.stringify(event.data.tags || []));
-  if (event.data.issueDate) formData.append('issue_date', event.data.issueDate);
-  if (event.data.expiryDate) formData.append('expiry_date', event.data.expiryDate);
-
-  updateMutation.mutate({ fileId: file.fileId, formData });
+  updateMutation.mutate({
+    fileId: file.fileId,
+    payload: {
+      ...(event.data.file instanceof File ? { file: event.data.file } : {}),
+      tags: event.data.tags || [],
+      ...(event.data.issueDate ? { issue_date: event.data.issueDate } : {}),
+      ...(event.data.expiryDate ? { expiry_date: event.data.expiryDate } : {}),
+    },
+  });
 };
 
 // -------------------------

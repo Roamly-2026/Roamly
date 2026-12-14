@@ -2,6 +2,8 @@
 import { useApi } from '~/composables/useApi';
 import type { UserOutDto, UserInDto, UpdateThemePreferencesDto } from '~/types/user.type';
 import type { ApiResponse } from '~/types/api.type';
+import { presignAndUploadFile } from '~/services/files.service';
+import type { PresignUploadRequest, PresignUploadResponse } from '~/types/files.type';
 
 export const userService = {
   createUser(userData: UserInDto) {
@@ -45,14 +47,32 @@ export const userService = {
     });
   },
 
-  uploadProfilePicture(file: File) {
+  presignProfilePictureUpload(
+    payload: PresignUploadRequest,
+  ): Promise<ApiResponse<PresignUploadResponse>> {
     const api = useApi();
-    const formData = new FormData();
-    formData.append('picture', file);
+
+    return api('/users/profile-picture/presign', {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
+  async uploadProfilePicture(file: File): Promise<ApiResponse<UserOutDto>> {
+    const api = useApi();
+    const { file_key } = await presignAndUploadFile(
+      () =>
+        userService.presignProfilePictureUpload({
+          file_name: file.name,
+          mime_type: file.type,
+          file_size: file.size,
+        }),
+      file,
+    );
 
     return api<ApiResponse<UserOutDto>>('/users/profile-picture', {
       method: 'POST',
-      body: formData,
+      body: { file_key },
     });
   },
 
@@ -64,14 +84,33 @@ export const userService = {
     });
   },
 
-  uploadBackgroundImage(file: File) {
+  presignBackgroundImageUpload(
+    payload: PresignUploadRequest,
+  ): Promise<ApiResponse<PresignUploadResponse>> {
     const api = useApi();
-    const formData = new FormData();
-    formData.append('background', file);
+
+    return api('/users/me/themePreferences/background/presign', {
+      method: 'POST',
+      body: payload,
+    });
+  },
+
+  async uploadBackgroundImage(file: File): Promise<ApiResponse<UserOutDto>> {
+    const api = useApi();
+
+    const { file_key } = await presignAndUploadFile(
+      () =>
+        userService.presignBackgroundImageUpload({
+          file_name: file.name,
+          mime_type: file.type,
+          file_size: file.size,
+        }),
+      file,
+    );
 
     return api<ApiResponse<UserOutDto>>('/users/me/themePreferences/background', {
       method: 'POST',
-      body: formData,
+      body: { file_key },
     });
   },
 };

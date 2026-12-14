@@ -429,28 +429,19 @@ const handleUpload = () => {
   if (!props.canUpload || !(uploadForm.file instanceof File)) return;
   uploadError.value = null;
 
-  const fd = new FormData();
-  fd.append('file', uploadForm.file);
-  if (uploadForm.description) fd.append('description', uploadForm.description.trim());
-  if (uploadForm.taken_at) fd.append('taken_at', new Date(uploadForm.taken_at).toISOString());
-
-  if (uploadForm.latitude != null && uploadForm.longitude != null) {
-    fd.append('latitude', uploadForm.latitude.toString());
-    fd.append('longitude', uploadForm.longitude.toString());
-  }
-  if (uploadForm.location_name) {
-    fd.append('location_name', uploadForm.location_name.trim());
-  }
-
-  if (uploadForm.tagged_user_uuids?.length) {
-    fd.append('tagged_user_uuids', JSON.stringify(uploadForm.tagged_user_uuids));
-  }
-
-  if (uploadForm.tags?.length) {
-    fd.append('tags', JSON.stringify(uploadForm.tags));
-  }
-
-  uploadMutation.mutate(fd);
+  uploadMutation.mutate({
+    file: uploadForm.file,
+    ...(uploadForm.description ? { description: uploadForm.description.trim() } : {}),
+    ...(uploadForm.taken_at ? { taken_at: new Date(uploadForm.taken_at).toISOString() } : {}),
+    ...(uploadForm.latitude != null && uploadForm.longitude != null
+      ? { latitude: uploadForm.latitude, longitude: uploadForm.longitude }
+      : {}),
+    ...(uploadForm.location_name ? { location_name: uploadForm.location_name.trim() } : {}),
+    ...(uploadForm.tagged_user_uuids?.length
+      ? { tagged_user_uuids: uploadForm.tagged_user_uuids }
+      : {}),
+    ...(uploadForm.tags?.length ? { tags: uploadForm.tags } : {}),
+  });
 };
 
 // ------------------------------------------
@@ -520,25 +511,19 @@ const handleUpdate = () => {
   if (!media || !props.canManageFile(media)) return;
   updateError.value = null;
 
-  const fd = new FormData();
-  fd.append('description', updateForm.description.trim());
-  fd.append('taken_at', updateForm.taken_at ? new Date(updateForm.taken_at).toISOString() : '');
-  fd.append('location_name', updateForm.location_name.trim());
-
-  if (updateForm.latitude != null && updateForm.longitude != null) {
-    fd.append('latitude', updateForm.latitude.toString());
-    fd.append('longitude', updateForm.longitude.toString());
-  } else {
-    fd.append('latitude', '');
-    fd.append('longitude', '');
-  }
-
-  fd.append('tagged_user_uuids', JSON.stringify(updateForm.tagged_user_uuids || []));
-  fd.append('tags', JSON.stringify(updateForm.tags || []));
+  const hasCoords = updateForm.latitude != null && updateForm.longitude != null;
 
   updateMutation.mutate({
     fileId: media.file_id,
-    formData: fd,
+    payload: {
+      description: updateForm.description.trim(),
+      taken_at: updateForm.taken_at ? new Date(updateForm.taken_at).toISOString() : '',
+      location_name: updateForm.location_name.trim(),
+      latitude: hasCoords ? updateForm.latitude : null,
+      longitude: hasCoords ? updateForm.longitude : null,
+      tagged_user_uuids: updateForm.tagged_user_uuids || [],
+      tags: updateForm.tags || [],
+    },
   });
 };
 

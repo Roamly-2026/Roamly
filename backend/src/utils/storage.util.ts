@@ -112,31 +112,6 @@ export const getPublicFileMetadataFromCloud = (
 ): Promise<{ size: number; contentType: string | undefined } | null> =>
   getFileMetadataFromCloud(publicS3Client, config.r2.publicBucketName, fileKey);
 
-// upload the file from memory to the cloud
-export const uploadPublicFileToCloud = async (
-  file: Express.Multer.File,
-  folder: string = 'profiles',
-): Promise<string> => {
-  // generate safe, unique name for the file
-  const extension = path.extname(file.originalname);
-  const uniqueFileName = `${folder}/${crypto.randomUUID()}${extension}`;
-
-  // putting together the command for our Cloud provider
-  const command = new PutObjectCommand({
-    Bucket: config.r2.publicBucketName,
-    Key: uniqueFileName,
-    // we give it the file from the memory
-    Body: file.buffer,
-    ContentType: file.mimetype,
-  });
-
-  // sending it to the Cloud
-  await publicS3Client.send(command);
-
-  // returning the public URL path
-  return `${config.r2.publicUrl}/${uniqueFileName}`;
-};
-
 // delete file from cloud
 export const deletePublicFileFromCloud = async (publicUrl: string): Promise<void> => {
   try {
@@ -177,31 +152,6 @@ export const getPrivateFileMetadataFromCloud = (
   fileKey: string,
 ): Promise<{ size: number; contentType: string | undefined } | null> =>
   getFileMetadataFromCloud(privateS3Client, config.r2.privateBucketName, fileKey);
-
-// upload the file from memory to the cloud
-export const uploadPrivateFileToCloud = async (
-  file: Express.Multer.File,
-  folder: string = 'documents',
-): Promise<string> => {
-  // generate safe, unique name for the file
-  const extension = path.extname(file.originalname);
-  const uniqueFileName = `${folder}/${crypto.randomUUID()}${extension}`;
-
-  // putting together the command for our Cloud provider
-  const command = new PutObjectCommand({
-    Bucket: config.r2.privateBucketName,
-    Key: uniqueFileName,
-    // we give it the file from the memory
-    Body: file.buffer,
-    ContentType: file.mimetype,
-  });
-
-  // sending it to the Cloud
-  await privateS3Client.send(command);
-
-  // returning only the key (file name) without the URL to be more secure
-  return uniqueFileName;
-};
 
 // get a URL that let's the user check his private document for 1 day
 export const getPrivatePresignedUrl = async (fileKey: string): Promise<string> => {

@@ -226,7 +226,6 @@ export const uploadPrivateDocument = async (
     FILE_CONSTANTS.MAX_DOCUMENT_SIZE,
   );
 
-
   try {
     return await prisma.files.create({
       data: {
@@ -237,7 +236,7 @@ export const uploadPrivateDocument = async (
         ownership_type: FILE_CONSTANTS.OWNERSHIP.PRIVATE,
         user_id: user.user_id,
         uploaded_by: user.user_id,
-        
+
         documents: {
           create: {
             document_type,
@@ -246,7 +245,7 @@ export const uploadPrivateDocument = async (
           },
         },
       },
-      
+
       include: {
         documents: true,
         creator: creatorSelect,
@@ -478,7 +477,7 @@ export const replacePrivateDocument = async (
     const updatedFile = await prisma.files.update({
       where: { file_id: fileId },
       data: updateData,
-      
+
       include: {
         documents: true,
         creator: creatorSelect,
@@ -865,7 +864,7 @@ export const updateGroupDocument = async (
     const updatedFile = await prisma.files.update({
       where: { file_id: fileId },
       data: updateData,
-      
+
       include: {
         documents: true,
         creator: creatorSelect,

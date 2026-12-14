@@ -55,7 +55,7 @@ const validateOptionalFilePair = (data: { file_key?: string; file_name?: string 
 export const privateDocumentDataSchema = z
   .object({
     ...uploadedFileFields,
-    
+
     document_type: z.enum(privateDocumentTypesArray, {
       message: `Document type is required and must be one of: ${privateDocumentTypesArray.join(', ')}!`,
     }),
