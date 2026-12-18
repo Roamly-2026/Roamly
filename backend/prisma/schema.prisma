@@ -105,6 +105,11 @@ model groups {
   current_size   Int              @db.SmallInt
   created_at     DateTime         @default(now()) @db.Timestamp(6)
   updated_at     DateTime         @updatedAt @db.Timestamp(6)
+
+  rules_text              String   @default("") @db.Text
+  required_document_types String[] @default([])
+  rules_version           Int      @default(0)
+
   events         events[]
   file_shares    file_shares[]
   files          files[]

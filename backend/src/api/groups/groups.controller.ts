@@ -152,6 +152,34 @@ class GroupsController extends BaseController {
     });
   });
 
+  public getGroupRequirements = this.handleAsync(
+    async (_req: Request, res: Response): Promise<void> => {
+      const context = res.locals.permissions!;
+
+      const requirements = await groupsService.getGroupRequirements(context);
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Group requirements:',
+        data: requirements,
+      });
+    },
+  );
+
+  public updateGroupRequirements = this.handleAsync(
+    async (req: Request, res: Response): Promise<void> => {
+      const context = res.locals.permissions!;
+
+      const requirements = await groupsService.updateGroupRequirements(context, req.body);
+
+      res.status(200).json({
+        status: 'success',
+        message: 'Group requirements updated successfully!',
+        data: requirements,
+      });
+    },
+  );
+
   public removeUserFromGroup = this.handleAsync(
     async (req: Request, res: Response): Promise<void> => {
       const context = res.locals.permissions!;

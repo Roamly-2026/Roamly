@@ -16,6 +16,7 @@ export const useGroupsStore = defineStore('groups', () => {
   const isUpdateModalOpen = ref(false);
   const isInviteModalOpen = ref(false);
   const isUserProfileModalOpen = ref(false);
+  const isRequirementsModalOpen = ref(false);
 
   const groupNameToUpdate = ref('');
   const selectedGroupToDelete = ref<GroupOutDto | null>(null);
@@ -23,6 +24,7 @@ export const useGroupsStore = defineStore('groups', () => {
   const selectedGroupToJoin = ref<GroupInvitesOutDto | null>(null);
   const selectedMemberToRemove = ref<GroupProfileDto | null>(null);
   const selectedUserProfile = ref<UserProfileModalDto | null>(null);
+  const requirementsGroupUuid = ref<string | null>(null);
 
   const openCreateModal = () => {
     isCreateModalOpen.value = true;
@@ -99,6 +101,15 @@ export const useGroupsStore = defineStore('groups', () => {
     selectedUserProfile.value = null;
   };
 
+  const openRequirementsModal = (groupUuid: string) => {
+    requirementsGroupUuid.value = groupUuid;
+    isRequirementsModalOpen.value = true;
+  };
+
+  const closeRequirementsModal = () => {
+    isRequirementsModalOpen.value = false;
+  };
+
   return {
     isCreateModalOpen,
     isDeleteModalOpen,
@@ -108,7 +119,9 @@ export const useGroupsStore = defineStore('groups', () => {
     isInviteModalOpen,
     isRemoveUserModalOpen,
     isUserProfileModalOpen,
+    isRequirementsModalOpen,
     groupNameToUpdate,
+    requirementsGroupUuid,
 
     selectedGroupToLeave,
     selectedGroupToJoin,
@@ -132,5 +145,7 @@ export const useGroupsStore = defineStore('groups', () => {
     closeRemoveUserModal,
     openUserProfileModal,
     closeUserProfileModal,
+    openRequirementsModal,
+    closeRequirementsModal,
   };
 });

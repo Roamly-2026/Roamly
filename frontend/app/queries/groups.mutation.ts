@@ -4,6 +4,7 @@ import { groupsService } from '~/services/groupsService';
 import { useToast } from '#imports';
 import { getErrorMessage } from '../utils/error.utils';
 import type { CreateGroupInput } from '~/utils/schemas/groups.schema';
+import type { UpdateGroupRequirementsInput } from '~/types/groups.type';
 
 interface MutationOptions {
   onSuccess?: () => void;
@@ -190,6 +191,37 @@ export const useRemoveUserMutation = (options?: MutationOptions) => {
       queryCache.invalidateQueries({ key: ['groups', 'infos', variables.groupUuid] });
       queryCache.invalidateQueries({ key: ['groups', 'list'] });
       queryCache.invalidateQueries({ key: ['groups', 'members', variables.groupUuid] });
+      options?.onSuccess?.();
+    },
+    onError: (error) => {
+      toast.add({
+        title: UI_TEXT.common.error,
+        description: getErrorMessage(error),
+        class: 'toast-error',
+      });
+      options?.onError?.(error);
+    },
+  });
+};
+
+export const useUpdateGroupRequirementsMutation = (
+  groupUuid: Ref<string | null>,
+  options?: MutationOptions,
+) => {
+  const queryCache = useQueryCache();
+  const toast = useToast();
+
+  return useMutation({
+    mutation: (data: UpdateGroupRequirementsInput) =>
+      groupsService.updateRequirements(unref(groupUuid)!, data),
+    onSuccess: (requirements) => {
+      toast.add({
+        title: UI_TEXT.common.success,
+        description: UI_TEXT.requirements.saved,
+        class: 'toast-success',
+      });
+      // the PUT response is the new state, so the modal never shows the old content
+      queryCache.setQueryData(['groups', 'requirements', unref(groupUuid) ?? ''], requirements);
       options?.onSuccess?.();
     },
     onError: (error) => {

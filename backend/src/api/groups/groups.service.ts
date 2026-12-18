@@ -7,6 +7,7 @@ import {
   InfosOfTheGroupTheUserIsPartOf,
   PaginatedInvites,
   CreatedGroup,
+  GroupRequirements,
 } from '../../types/group.types';
 import {
   BadRequestError,
@@ -29,6 +30,7 @@ import {
   ChangeMemberRoleInput,
   changeMemberRoleSchema,
   inviteUsersToYourGroupBodySchema,
+  UpdateGroupRequirementsInput,
 } from './groups.validation';
 import { resolvePermissions } from '../../utils/permissions.utils';
 import { permissionListSchema } from '../shared/permission.validation';
@@ -671,6 +673,53 @@ export const updateGroup = async (
   });
 
   return updatedGroup;
+};
+
+const groupRequirementsSelect = {
+  rules_text: true,
+  required_document_types: true,
+  rules_version: true,
+} as const;
+
+// the owner is exempt from the group requirements
+const toGroupRequirements = (
+  row: Prisma.groupsGetPayload<{ select: typeof groupRequirementsSelect }>,
+  context: PermissionContext,
+): GroupRequirements => ({
+  rulesText: row.rules_text,
+  requiredDocumentTypes: row.required_document_types as GroupRequirements['requiredDocumentTypes'],
+  rulesVersion: row.rules_version,
+  appliesToMe: context.systemRole !== SYSTEM_ROLES.OWNER,
+});
+
+export const getGroupRequirements = async (
+  context: PermissionContext,
+): Promise<GroupRequirements> => {
+  const group = await prisma.groups.findUniqueOrThrow({
+    where: { group_id: context.groupId },
+    select: groupRequirementsSelect,
+  });
+
+  return toGroupRequirements(group, context);
+};
+
+export const updateGroupRequirements = async (
+  context: PermissionContext,
+  data: UpdateGroupRequirementsInput,
+): Promise<GroupRequirements> => {
+  assertPermission(context, PERMISSIONS.GROUP_MANAGE);
+
+  const group = await prisma.groups.update({
+    where: { group_id: context.groupId },
+    data: {
+      rules_text: data.rulesText,
+      required_document_types: data.requiredDocumentTypes,
+      rules_version: { increment: 1 },
+    },
+    select: groupRequirementsSelect,
+  });
+
+  return toGroupRequirements(group, context);
 };
 
 export const removeUserFromGroup = async (

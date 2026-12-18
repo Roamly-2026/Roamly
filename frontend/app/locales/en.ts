@@ -575,6 +575,18 @@ export const UI_TEXT = {
     removeTagAria: (tag: string) => `Remove ${tag}`,
     untaggedSection: 'Untagged',
   },
+  requirements: {
+    title: 'Group rules',
+    tooltip: 'Group rules',
+    empty: 'This group has no rules yet.',
+    rulesLabel: 'Rules',
+    rulesPlaceholder: 'Describe the rules of the group...',
+    requiredDocumentsLabel: 'Required documents',
+    noRequiredDocuments: 'No documents are required.',
+    version: 'Version',
+    ownerExempt: 'These requirements do not apply to the group owner.',
+    saved: 'Group rules saved!',
+  },
   roles: {
     manageRolesTitle: 'Manage roles',
     viewRolesTitle: 'Group roles',

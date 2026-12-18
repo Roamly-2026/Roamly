@@ -74,3 +74,4 @@ export const sharingUpdateSchema = z.object({
 });
 
 export type DocumentAudience = z.infer<typeof sharingUpdateSchema>['audience'];
+export type PrivateDocumentType = z.infer<typeof privateDocumentSchema>['document_type'];

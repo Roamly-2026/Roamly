@@ -55,6 +55,12 @@
 
         <div :class="LAYOUT_CONFIG.headerTitleRow">
           <BaseButton
+            icon="i-heroicons-document-text"
+            variant="glassIconButton"
+            :tooltip="UI_TEXT.requirements.tooltip"
+            @click="groupsStore.openRequirementsModal(groupUuid)"
+          />
+          <BaseButton
             icon="i-heroicons-shield-check"
             variant="glassIconButton"
             :tooltip="

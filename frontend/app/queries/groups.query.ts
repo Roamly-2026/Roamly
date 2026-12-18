@@ -64,3 +64,14 @@ export const useGroupMembersQuery = (groupUuid: Ref<string | undefined> | string
     gcTime: 1000 * 60 * 10,
   });
 };
+
+export const useGroupRequirementsQuery = (groupUuid: Ref<string | null> | string) => {
+  const { isAuthenticated } = useAuth();
+  return useQuery({
+    key: () => ['groups', 'requirements', unref(groupUuid) ?? ''] as const,
+    query: () => groupsService.getRequirements(unref(groupUuid)!),
+    enabled: () => isAuthenticated.value && !!unref(groupUuid),
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
+  });
+};

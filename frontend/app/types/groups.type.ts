@@ -63,3 +63,15 @@ export interface AvailableGroupRoleDto {
   name: string;
   isSystem: boolean;
 }
+
+export interface GroupRequirementsDto {
+  rulesText: string;
+  requiredDocumentTypes: PrivateDocumentType[];
+  rulesVersion: number;
+  appliesToMe: boolean;
+}
+
+export type UpdateGroupRequirementsInput = Pick<
+  GroupRequirementsDto,
+  'rulesText' | 'requiredDocumentTypes'
+>;
