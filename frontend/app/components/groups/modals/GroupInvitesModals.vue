@@ -43,6 +43,7 @@ import { useGroupsStore } from '~/stores/groups.modals.store';
 import { useJoinGroupMutation } from '~/queries/groups.mutation';
 import { getErrorMessage } from '~/utils/error.utils';
 import { getGroupRoleLabel } from '~/utils/groups.utils';
+import { groupsService } from '~/services/groupsService';
 
 /* --- COMPOSABLES --- */
 const groupsStore = useGroupsStore();
@@ -52,7 +53,9 @@ const isJoining = computed(() => joinMutation.isLoading.value);
 /* --- API MUTATIONS --- */
 const joinMutation = useJoinGroupMutation({
   onSuccess: () => {
+    const joinedGroupUuid = groupsStore.selectedGroupToJoin?.uuid;
     groupsStore.closeJoinModal();
+    if (joinedGroupUuid) void showRequirementsAfterJoin(joinedGroupUuid);
   },
 });
 
@@ -62,6 +65,18 @@ const joinErrorText = computed(() =>
 );
 
 /* --- HANDLERS --- */
+// right after joining, the new member sees the group rules (if there are any)
+const showRequirementsAfterJoin = async (groupUuid: string) => {
+  try {
+    const requirements = await groupsService.getRequirements(groupUuid);
+    if (requirements.rulesText || requirements.requiredDocumentTypes.length > 0) {
+      groupsStore.openRequirementsModal(groupUuid);
+    }
+  } catch {
+    // the join already succeeded, the rules stay reachable from the members page
+  }
+};
+
 const confirmJoin = () => {
   if (!groupsStore.selectedGroupToJoin) return;
   joinMutation.reset();
