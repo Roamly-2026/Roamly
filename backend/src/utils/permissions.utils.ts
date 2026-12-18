@@ -6,6 +6,7 @@ import {
 import {
   MEMBER_PERMISSIONS,
   PERMISSION_CHAINS,
+  PERMISSION_IMPLICATIONS,
   PERMISSIONS,
   type Permission,
 } from '../constants/permission.constants';
@@ -51,6 +52,10 @@ export const resolvePermissions = (
     if (permissions.has(contribute)) permissions.add(read);
   }
 
+  for (const [existing, implied] of PERMISSION_IMPLICATIONS) {
+    if (permissions.has(existing)) permissions.add(implied);
+  }
+
   for (const permission of deny) {
     permissions.delete(permission);
   }
@@ -58,6 +63,10 @@ export const resolvePermissions = (
   for (const [read, contribute, manage] of PERMISSION_CHAINS) {
     if (!permissions.has(read)) permissions.delete(contribute);
     if (!permissions.has(contribute)) permissions.delete(manage);
+  }
+
+  for (const [existing, implied] of PERMISSION_IMPLICATIONS) {
+    if (!permissions.has(implied)) permissions.delete(existing);
   }
 
   return Object.values(PERMISSIONS).filter((permission: Permission): boolean =>

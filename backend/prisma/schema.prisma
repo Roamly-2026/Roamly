@@ -226,6 +226,7 @@ model documents {
   issue_date    DateTime? @db.Date
   expiry_date   DateTime? @db.Date
   files         files     @relation(fields: [file_id], references: [file_id], onDelete: Cascade, onUpdate: NoAction)
+  is_restricted Boolean   @default(false)
 }
 
 model files {

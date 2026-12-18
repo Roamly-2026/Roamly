@@ -14,6 +14,8 @@ export const PERMISSIONS = {
   MEDIA_MANAGE: 'media:manage',
   // reads personal documents explicitly shared with document reviewers
   PERSONAL_DOCUMENTS_READ_RESTRICTED: 'personal-documents:read-restricted',
+  //allows to read protected group documents
+  DOCUMENTS_READ_RESTRICTED: 'documents:read-restricted',
 } as const;
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
@@ -30,4 +32,9 @@ export const PERMISSION_CHAINS = [
   [PERMISSIONS.EVENTS_READ, PERMISSIONS.EVENTS_CONTRIBUTE, PERMISSIONS.EVENTS_MANAGE],
   [PERMISSIONS.DOCUMENTS_READ, PERMISSIONS.DOCUMENTS_CONTRIBUTE, PERMISSIONS.DOCUMENTS_MANAGE],
   [PERMISSIONS.MEDIA_READ, PERMISSIONS.MEDIA_CONTRIBUTE, PERMISSIONS.MEDIA_MANAGE],
+] as const;
+
+//scheme: [permission, impliedPermission]
+export const PERMISSION_IMPLICATIONS = [
+  [PERMISSIONS.DOCUMENTS_READ_RESTRICTED, PERMISSIONS.DOCUMENTS_READ],
 ] as const;
