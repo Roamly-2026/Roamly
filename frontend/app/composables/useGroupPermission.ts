@@ -63,6 +63,9 @@ export const useGroupPermission = (groupUuid: Ref<string | undefined>) => {
   const canReadDocuments = computed(() => hasPermission(PERMISSIONS.DOCUMENTS_READ));
   const canContributeDocuments = computed(() => hasPermission(PERMISSIONS.DOCUMENTS_CONTRIBUTE));
   const canManageDocuments = computed(() => hasPermission(PERMISSIONS.DOCUMENTS_MANAGE));
+  const canReadRestrictedDocuments = computed(() =>
+    hasPermission(PERMISSIONS.DOCUMENTS_READ_RESTRICTED),
+  );
 
   const canReadMedia = computed(() => hasPermission(PERMISSIONS.MEDIA_READ));
   const canContributeMedia = computed(() => hasPermission(PERMISSIONS.MEDIA_CONTRIBUTE));
@@ -99,6 +102,7 @@ export const useGroupPermission = (groupUuid: Ref<string | undefined>) => {
     canReadDocuments,
     canContributeDocuments,
     canManageDocuments,
+    canReadRestrictedDocuments,
     canReadMedia,
     canContributeMedia,
     canManageMedia,

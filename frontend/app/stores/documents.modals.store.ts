@@ -29,6 +29,7 @@ export const useDocumentsStore = defineStore('documentsModals', () => {
     tags?: string[];
     issueDate?: string;
     expiryDate?: string;
+    isRestricted?: boolean;
   } | null>(null);
 
   const openDeleteModal = (file: {
@@ -64,6 +65,7 @@ export const useDocumentsStore = defineStore('documentsModals', () => {
     tags?: string[];
     issueDate?: string;
     expiryDate?: string;
+    isRestricted?: boolean;
   }) => {
     groupFileToUpdate.value = file;
     isGroupUpdateModalOpen.value = true;

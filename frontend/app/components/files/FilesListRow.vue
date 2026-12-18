@@ -2,17 +2,17 @@
 <template>
   <div
     :class="[
-      'w-full cursor-pointer',
+      'w-full',
+      isRestrictedLocked ? 'cursor-not-allowed' : 'cursor-pointer hover:bg-surface-card/90',
       GLASS_TOKENS.default,
       RADIUS_TOKENS.lg,
       BORDER_TOKENS.ringCard,
       SHADOW_TOKENS.sm,
       INTERACTION_TOKENS.base,
-      'hover:bg-surface-card/90',
       SPACING_TOKENS.px.lg,
       SPACING_TOKENS.py.md,
     ]"
-    @click="emit('open', file)"
+    @click="handleRowOpen"
   >
     <!-- Desktop row -->
     <div :class="['hidden lg:grid grid-cols-12 items-center w-full', SPACING_TOKENS.gap.md]">
@@ -40,10 +40,47 @@
         <span :class="[TYPOGRAPHY_CONFIG.cardTitleSm, 'truncate']" :title="file.file_name">
           {{ file.file_name }}
         </span>
+        <UIcon
+          v-if="isRestrictedDocument"
+          name="i-heroicons-lock-closed"
+          :class="[SIZE_TOKENS.icon.sm, 'text-amber-600 dark:text-amber-400 shrink-0']"
+        />
       </div>
 
       <!-- Type / Tags (2 cols) -->
       <div :class="['col-span-2 flex items-center flex-wrap min-w-0', SPACING_TOKENS.gap.xs]">
+        <span
+          v-if="isRestrictedDocument"
+          :class="[
+            'inline-flex items-center border shrink-0',
+            RADIUS_TOKENS.full,
+            SPACING_TOKENS.px.sm,
+            SPACING_TOKENS.py['2xs'],
+            SPACING_TOKENS.gap.xs,
+            TEXT_SIZES.xs,
+            FONT_WEIGHTS.medium,
+            'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+          ]"
+        >
+          <UIcon name="i-heroicons-lock-closed" :class="SIZE_TOKENS.icon.sm" />
+          <span>{{ UI_TEXT.documents.restrictedBadge }}</span>
+        </span>
+        <span
+          v-if="isReviewersOnly"
+          :class="[
+            'inline-flex items-center border shrink-0',
+            RADIUS_TOKENS.full,
+            SPACING_TOKENS.px.sm,
+            SPACING_TOKENS.py['2xs'],
+            SPACING_TOKENS.gap.xs,
+            TEXT_SIZES.xs,
+            FONT_WEIGHTS.medium,
+            'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+          ]"
+        >
+          <UIcon name="i-heroicons-shield-check" :class="SIZE_TOKENS.icon.sm" />
+          <span>{{ UI_TEXT.documents.reviewersOnlyBadge }}</span>
+        </span>
         <span
           v-if="file.documents?.document_type"
           :class="[TYPOGRAPHY_CONFIG.badgeRole, 'truncate max-w-full']"
@@ -94,14 +131,20 @@
           <BaseButton
             icon="i-heroicons-eye"
             variant="ghostBrandIconButton"
-            :tooltip="UI_TEXT.common.view"
-            @click.stop="emit('open', file)"
+            :disabled="isRestrictedLocked"
+            :tooltip="
+              isRestrictedLocked ? UI_TEXT.documents.restrictedTooltip : UI_TEXT.common.view
+            "
+            @click.stop="handleRowOpen"
           />
           <BaseButton
             icon="i-heroicons-arrow-down-tray"
             variant="ghostBrandIconButton"
-            :tooltip="UI_TEXT.common.download"
-            @click.stop.prevent="emit('download', fileUrl, file.file_name)"
+            :disabled="isRestrictedLocked"
+            :tooltip="
+              isRestrictedLocked ? UI_TEXT.documents.restrictedTooltip : UI_TEXT.common.download
+            "
+            @click.stop.prevent="handleRowDownload"
           />
           <BaseButton
             v-if="canManage && canEdit"
@@ -132,6 +175,41 @@
           <span :class="[TYPOGRAPHY_CONFIG.cardTitleSm, 'truncate']">
             {{ file.file_name }}
           </span>
+          <UIcon
+            v-if="isRestrictedDocument"
+            name="i-heroicons-lock-closed"
+            :class="[SIZE_TOKENS.icon.sm, 'text-amber-600 dark:text-amber-400 shrink-0']"
+          />
+          <span
+            v-if="isRestrictedDocument"
+            :class="[
+              'inline-flex items-center border shrink-0',
+              RADIUS_TOKENS.full,
+              SPACING_TOKENS.px.xs,
+              SPACING_TOKENS.py['2xs'],
+              TEXT_SIZES.xs,
+              FONT_WEIGHTS.medium,
+              'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+            ]"
+          >
+            {{ UI_TEXT.documents.restrictedBadge }}
+          </span>
+          <span
+            v-if="isReviewersOnly"
+            :class="[
+              'inline-flex items-center border shrink-0',
+              RADIUS_TOKENS.full,
+              SPACING_TOKENS.px.xs,
+              SPACING_TOKENS.py['2xs'],
+              SPACING_TOKENS.gap.xs,
+              TEXT_SIZES.xs,
+              FONT_WEIGHTS.medium,
+              'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+            ]"
+          >
+            <UIcon name="i-heroicons-shield-check" :class="SIZE_TOKENS.icon.sm" />
+            <span>{{ UI_TEXT.documents.reviewersOnlyBadge }}</span>
+          </span>
         </div>
         <span :class="[TYPOGRAPHY_CONFIG.captionMuted, 'shrink-0']">
           {{ formatFileSize(file.file_size) }}
@@ -160,12 +238,20 @@
           <BaseButton
             icon="i-heroicons-eye"
             variant="ghostBrandIconButton"
-            @click.stop="emit('open', file)"
+            :disabled="isRestrictedLocked"
+            :tooltip="
+              isRestrictedLocked ? UI_TEXT.documents.restrictedTooltip : UI_TEXT.common.view
+            "
+            @click.stop="handleRowOpen"
           />
           <BaseButton
             icon="i-heroicons-arrow-down-tray"
             variant="ghostBrandIconButton"
-            @click.stop.prevent="emit('download', fileUrl, file.file_name)"
+            :disabled="isRestrictedLocked"
+            :tooltip="
+              isRestrictedLocked ? UI_TEXT.documents.restrictedTooltip : UI_TEXT.common.download
+            "
+            @click.stop.prevent="handleRowDownload"
           />
           <BaseButton
             v-if="canManage && canEdit"
@@ -205,6 +291,7 @@ const emit = defineEmits<{
   edit: [file: GroupFile | PrivateDocumentMetadata];
   delete: [file: GroupFile | PrivateDocumentMetadata];
   download: [url: string | undefined, filename: string];
+  'download-file': [file: GroupFile | PrivateDocumentMetadata];
   open: [file: GroupFile | PrivateDocumentMetadata];
 }>();
 
@@ -224,4 +311,30 @@ const fileUrl = computed<string | undefined>(() => {
   }
   return props.file.file_url;
 });
+
+const isRestrictedDocument = computed<boolean>(() => Boolean(props.file.documents?.is_restricted));
+
+const isRestrictedLocked = computed<boolean>(
+  () =>
+    isRestrictedDocument.value &&
+    props.file.ownership_type === 'GROUP' &&
+    !('download_url' in props.file && props.file.download_url),
+);
+
+const isReviewersOnly = computed<boolean>(
+  () =>
+    'file_shares' in props.file &&
+    Boolean(props.file.file_shares?.some((share) => share.audience === 'DOCUMENT_REVIEWERS')),
+);
+
+const handleRowOpen = () => {
+  if (isRestrictedLocked.value) return;
+  emit('open', props.file);
+};
+
+const handleRowDownload = () => {
+  if (isRestrictedLocked.value) return;
+  emit('download-file', props.file);
+  emit('download', fileUrl.value, props.file.file_name);
+};
 </script>

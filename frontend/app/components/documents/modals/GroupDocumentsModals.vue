@@ -45,6 +45,34 @@
             />
           </div>
 
+          <div
+            v-if="canManageRestricted"
+            :class="[
+              'flex items-start justify-between',
+              SPACING_TOKENS.gap.md,
+              SPACING_TOKENS.p.sm,
+              RADIUS_TOKENS.lg,
+              BORDER_TOKENS.ringCard,
+              COLOR_TOKENS.surface.subtle,
+            ]"
+          >
+            <div :class="['flex items-start', SPACING_TOKENS.gap.sm]">
+              <UIcon
+                name="i-heroicons-lock-closed"
+                :class="[SIZE_TOKENS.icon.md, 'text-amber-600 dark:text-amber-400 shrink-0 mt-0.5']"
+              />
+              <div class="flex flex-col">
+                <span :class="TYPOGRAPHY_CONFIG.cardTitleSm">
+                  {{ UI_TEXT.documents.restrictedToggleLabel }}
+                </span>
+                <span :class="TYPOGRAPHY_CONFIG.captionMuted">
+                  {{ UI_TEXT.documents.restrictedToggleHint }}
+                </span>
+              </div>
+            </div>
+            <USwitch v-model="uploadForm.isRestricted" />
+          </div>
+
           <div v-if="uploadError" :class="TYPOGRAPHY_CONFIG.formStatusError">
             {{ getErrorMessage(uploadError) }}
           </div>
@@ -122,6 +150,34 @@
             />
           </div>
 
+          <div
+            v-if="canManageRestricted"
+            :class="[
+              'flex items-start justify-between',
+              SPACING_TOKENS.gap.md,
+              SPACING_TOKENS.p.sm,
+              RADIUS_TOKENS.lg,
+              BORDER_TOKENS.ringCard,
+              COLOR_TOKENS.surface.subtle,
+            ]"
+          >
+            <div :class="['flex items-start', SPACING_TOKENS.gap.sm]">
+              <UIcon
+                name="i-heroicons-lock-closed"
+                :class="[SIZE_TOKENS.icon.md, 'text-amber-600 dark:text-amber-400 shrink-0 mt-0.5']"
+              />
+              <div class="flex flex-col">
+                <span :class="TYPOGRAPHY_CONFIG.cardTitleSm">
+                  {{ UI_TEXT.documents.restrictedToggleLabel }}
+                </span>
+                <span :class="TYPOGRAPHY_CONFIG.captionMuted">
+                  {{ UI_TEXT.documents.restrictedToggleHint }}
+                </span>
+              </div>
+            </div>
+            <USwitch v-model="updateForm.isRestricted" />
+          </div>
+
           <div v-if="updateError" :class="TYPOGRAPHY_CONFIG.formStatusError">
             {{ getErrorMessage(updateError) }}
           </div>
@@ -189,11 +245,13 @@ const props = withDefaults(
     availableTags?: string[];
     groupUuid?: string;
     canUpload: boolean;
+    canManageRestricted?: boolean;
     canManageDocument: (creatorUuid: string | null) => boolean;
   }>(),
   {
     availableTags: () => [],
     groupUuid: undefined,
+    canManageRestricted: false,
   },
 );
 
@@ -217,6 +275,7 @@ const uploadDocumentSchema = z.object({
   tags: tagsSchema.default([]),
   issueDate: z.string().optional(),
   expiryDate: z.string().optional(),
+  isRestricted: z.boolean().default(false),
 });
 
 type UploadFormState = z.infer<typeof uploadDocumentSchema>;
@@ -226,6 +285,7 @@ const uploadForm = reactive<UploadFormState>({
   tags: [],
   issueDate: '',
   expiryDate: '',
+  isRestricted: false,
 });
 
 const onFileChange = (e: Event) => {
@@ -252,13 +312,27 @@ const submitUploadForm = () => {
   }
 };
 
-const closeUploadModal = () => {
-  documentsStore.closeUploadModal();
+const resetUploadForm = () => {
   uploadForm.file = null;
   uploadForm.tags = [];
   uploadForm.issueDate = '';
   uploadForm.expiryDate = '';
+  uploadForm.isRestricted = false;
   uploadError.value = null;
+};
+
+watch(
+  () => documentsStore.isUploadModalOpen,
+  (isOpen) => {
+    if (!isOpen) {
+      resetUploadForm();
+    }
+  },
+);
+
+const closeUploadModal = () => {
+  documentsStore.closeUploadModal();
+  resetUploadForm();
 };
 
 const handleUpload = (event: FormSubmitEvent<UploadFormState>) => {
@@ -272,6 +346,9 @@ const handleUpload = (event: FormSubmitEvent<UploadFormState>) => {
 
   if (event.data.issueDate) formData.append('issue_date', event.data.issueDate);
   if (event.data.expiryDate) formData.append('expiry_date', event.data.expiryDate);
+  if (props.canManageRestricted) {
+    formData.append('is_restricted', String(Boolean(event.data.isRestricted)));
+  }
 
   uploadMutation.mutate(formData);
 };
@@ -285,6 +362,7 @@ const updateDocumentSchema = z.object({
   tags: tagsSchema.default([]),
   issueDate: z.string().optional(),
   expiryDate: z.string().optional(),
+  isRestricted: z.boolean().default(false),
 });
 
 type UpdateFormState = z.infer<typeof updateDocumentSchema>;
@@ -294,6 +372,7 @@ const updateForm = reactive<UpdateFormState>({
   tags: [],
   issueDate: '',
   expiryDate: '',
+  isRestricted: false,
 });
 
 const groupFileToUpdate = computed(() => documentsStore.groupFileToUpdate);
@@ -308,6 +387,7 @@ watch(
       updateForm.tags = [...(file.tags || [])];
       updateForm.issueDate = file.issueDate ?? '';
       updateForm.expiryDate = file.expiryDate ?? '';
+      updateForm.isRestricted = Boolean(file.isRestricted);
     }
   },
 );
@@ -329,6 +409,7 @@ const closeUpdateModal = () => {
   updateForm.tags = [];
   updateForm.issueDate = '';
   updateForm.expiryDate = '';
+  updateForm.isRestricted = false;
   updateError.value = null;
 };
 
@@ -355,6 +436,9 @@ const handleUpdate = (event: FormSubmitEvent<UpdateFormState>) => {
   formData.append('tags', JSON.stringify(event.data.tags || []));
   if (event.data.issueDate) formData.append('issue_date', event.data.issueDate);
   if (event.data.expiryDate) formData.append('expiry_date', event.data.expiryDate);
+  if (props.canManageRestricted) {
+    formData.append('is_restricted', String(Boolean(event.data.isRestricted)));
+  }
 
   updateMutation.mutate({ fileId: file.fileId, formData });
 };

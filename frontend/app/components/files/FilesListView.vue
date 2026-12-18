@@ -14,6 +14,7 @@
       @edit="emit('edit', $event)"
       @delete="emit('delete', $event)"
       @download="(url: string | undefined, filename: string) => emit('download', url, filename)"
+      @download-file="emit('download-file', $event)"
     />
   </div>
 </template>
@@ -36,6 +37,7 @@ const emit = defineEmits<{
   edit: [file: GroupFile | PrivateDocumentMetadata];
   delete: [file: GroupFile | PrivateDocumentMetadata];
   download: [url: string | undefined, filename: string];
+  'download-file': [file: GroupFile | PrivateDocumentMetadata];
   open: [file: GroupFile | PrivateDocumentMetadata];
 }>();
 

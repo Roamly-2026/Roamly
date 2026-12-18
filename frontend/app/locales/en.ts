@@ -138,6 +138,9 @@ export const UI_TEXT = {
     noMatchingDocuments: 'No documents match the selected filter.',
     noPrivateDocuments: 'No private documents yet. Upload one to get started.',
     updated: 'Profile updated successfully!',
+    privateBadge: 'Private',
+    sharedWith: 'Shared with:',
+    notShared: 'Not shared with any group',
   },
   home: {
     title: 'Home',
@@ -386,6 +389,12 @@ export const UI_TEXT = {
     sharingDeleted: 'Document no longer shared with group!',
     audienceReviewers: 'Document reviewers',
     audienceMembers: 'All group members',
+    restrictedBadge: 'Restricted',
+    restrictedTooltip: 'You do not have permission to view or download restricted documents.',
+    restrictedToggleLabel: 'Restricted document',
+    restrictedToggleHint:
+      'Only members with restricted document access can open or download this file.',
+    reviewersOnlyBadge: 'Reviewers only',
   },
   documentTypes: {
     ticket: 'Ticket',
@@ -676,6 +685,10 @@ export const UI_TEXT = {
       documentsManage: {
         label: 'Manage all documents',
         description: 'Edit and delete any document in the group.',
+      },
+      documentsReadRestricted: {
+        label: 'View restricted group documents',
+        description: 'Open and download group documents marked as restricted.',
       },
       personalDocumentsReadRestricted: {
         label: 'View restricted personal documents',

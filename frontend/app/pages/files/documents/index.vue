@@ -33,6 +33,8 @@
         @delete-group="handleDeleteGroup"
         @leave-group="handleLeaveGroup"
         @download="handleDownload"
+        @open-member="handleOpenMemberDocument"
+        @download-member="handleDownloadMemberDocument"
       />
       <DocumentsMobile
         v-else
@@ -57,6 +59,8 @@
         @delete-group="handleDeleteGroup"
         @leave-group="handleLeaveGroup"
         @download="handleDownload"
+        @open-member="handleOpenMemberDocument"
+        @download-member="handleDownloadMemberDocument"
       />
     </ClientOnly>
 
@@ -65,6 +69,7 @@
       :available-tags="availableTags"
       :group-uuid="selectedGroupUuid"
       :can-upload="canUploadDocument"
+      :can-manage-restricted="canManageDocuments"
       :can-manage-document="canManageDocument"
     />
 
@@ -79,6 +84,7 @@ import { useRoute } from 'vue-router';
 import { useToast } from '#imports';
 import { useGroupPermission } from '~/composables/useGroupPermission';
 import { useGroupFilesQuery, useGroupMemberDocumentsQuery } from '~/queries/files.query';
+import { useGetPrivateDocumentUrlMutation } from '~/queries/files.mutation';
 import { useGroupsQuery } from '~/queries/groups.query';
 import { useDocumentsStore } from '~/stores/documents.modals.store';
 import { useGroupsStore } from '~/stores/groups.modals.store';
@@ -137,6 +143,7 @@ const { currentUserUuid, systemRole, hasPermission } = useGroupPermission(select
 
 const canReadDocuments = computed(() => hasPermission(PERMISSIONS.DOCUMENTS_READ));
 const canUploadDocument = computed(() => hasPermission(PERMISSIONS.DOCUMENTS_CONTRIBUTE));
+const canManageDocuments = computed(() => hasPermission(PERMISSIONS.DOCUMENTS_MANAGE));
 const canReadMemberDocuments = computed(
   () => canReadDocuments.value || hasPermission(PERMISSIONS.PERSONAL_DOCUMENTS_READ_RESTRICTED),
 );
@@ -205,6 +212,7 @@ const handleEdit = (file: GroupFile) => {
     tags: file.tags || [],
     issueDate: file.documents?.issue_date ? file.documents.issue_date.slice(0, 10) : '',
     expiryDate: file.documents?.expiry_date ? file.documents.expiry_date.slice(0, 10) : '',
+    isRestricted: Boolean(file.documents?.is_restricted),
   });
 };
 
@@ -244,9 +252,56 @@ const handleLeaveGroup = () => {
   }
 };
 
+const getPrivateUrlMutation = useGetPrivateDocumentUrlMutation();
+
+const handleOpenMemberDocument = async (doc: PrivateDocumentMetadata) => {
+  try {
+    const response = await getPrivateUrlMutation.mutateAsync({
+      fileId: doc.file_id,
+      type: 'view',
+    });
+    const url = response.data?.url;
+    if (url) {
+      window.open(url, '_blank', 'noopener');
+    }
+  } catch (error) {
+    console.error('Failed to open member document:', error);
+  }
+};
+
+const handleDownloadMemberDocument = async (doc: PrivateDocumentMetadata) => {
+  try {
+    const response = await getPrivateUrlMutation.mutateAsync({
+      fileId: doc.file_id,
+      type: 'download',
+    });
+    const url = response.data?.url;
+    if (url) {
+      await handleDownload(url, doc.file_name);
+    }
+  } catch (error) {
+    console.error('Failed to download member document:', error);
+  }
+};
+
 const handleDownload = async (url: string | undefined, filename: string) => {
   if (!url) return;
   try {
+    const fileRes = await fetch(url);
+    if (!fileRes.ok) throw new Error(`Download failed with status ${fileRes.status}`);
+
+    const blob = await fileRes.blob();
+    const blobUrl = window.URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.URL.revokeObjectURL(blobUrl);
+  } catch (error) {
+    console.error('Download trigger failed:', error);
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
@@ -254,8 +309,6 @@ const handleDownload = async (url: string | undefined, filename: string) => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-  } catch (error) {
-    console.error('Download trigger failed:', error);
   }
 };
 </script>

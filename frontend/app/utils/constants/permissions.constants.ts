@@ -17,6 +17,7 @@ export const PERMISSIONS = {
   DOCUMENTS_READ: 'documents:read',
   DOCUMENTS_CONTRIBUTE: 'documents:contribute',
   DOCUMENTS_MANAGE: 'documents:manage',
+  DOCUMENTS_READ_RESTRICTED: 'documents:read-restricted',
   MEDIA_READ: 'media:read',
   MEDIA_CONTRIBUTE: 'media:contribute',
   MEDIA_MANAGE: 'media:manage',
