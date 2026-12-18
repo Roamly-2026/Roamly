@@ -10,6 +10,8 @@ import {
   privateDocumentMetadata,
   creatorSelect,
   SharedPrivateDocumentMetadata,
+  PrivateDocumentListItem,
+  privateDocumentSharesSelect,
 } from '../../types/files.types';
 import { summarizeReactions } from '../memories/memories.service';
 import * as FILE_CONSTANTS from '../../constants/files.constants';
@@ -17,6 +19,12 @@ import { PermissionContext } from '../../types/permissions.types';
 import { PERMISSIONS } from '../../constants/permission.constants';
 import { assertPermission, loadPermissionContext } from '../shared/permissions.service';
 import { SharedDocumentsFilter } from './files.validation';
+
+const stripFileUrl = <T extends { file_url: string }>(file: T): Omit<T, 'file_url'> => {
+  const { file_url: _fileUrl, ...rest } = file;
+  void _fileUrl;
+  return rest;
+};
 
 const getOwnedPrivateDocument = async (
   userId: number,
@@ -245,7 +253,7 @@ export const deletePrivateDocument = async (userUuid: string, fileId: number): P
 
 export const getAllPrivateDocumentsMetadataOfAUser = async (
   userUuid: string,
-): Promise<privateDocumentMetadata[]> => {
+): Promise<PrivateDocumentListItem[]> => {
   const user = await prisma.users.findUniqueOrThrow({
     where: {
       uuid: userUuid,
@@ -260,13 +268,14 @@ export const getAllPrivateDocumentsMetadataOfAUser = async (
     include: {
       documents: true,
       creator: creatorSelect,
+      file_shares: privateDocumentSharesSelect,
     },
     orderBy: {
       created_at: 'desc',
     },
   });
 
-  return privateDocumentsMetadata;
+  return privateDocumentsMetadata.map(stripFileUrl);
 };
 
 export const replacePrivateDocument = async (
@@ -1017,7 +1026,8 @@ export const getGroupFiles = async (
         finalDownloadUrl = presignedUrl;
       }
 
-      const { media_files: mediaFile, ...fileData } = file;
+      const { media_files: mediaFile, file_url: _fileUrl, ...fileData } = file;
+      void _fileUrl;
 
       if (!mediaFile) {
         return {
@@ -1106,5 +1116,5 @@ export const getAllPrivateDocumentsMetadataOfAllUsersInAGroup = async (
     },
   });
 
-  return privateDocumentsList;
+  return privateDocumentsList.map(stripFileUrl);
 };

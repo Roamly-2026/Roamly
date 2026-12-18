@@ -10,6 +10,29 @@ export const creatorSelect = {
   },
 } as const;
 
+export const privateDocumentSharesSelect = {
+  select: {
+    shared_at: true,
+    audience: true,
+    groups: {
+      select: {
+        uuid: true,
+        name: true,
+      },
+    },
+  },
+} as const;
+
+type PrivateDocumentWithShares = Prisma.filesGetPayload<{
+  include: {
+    documents: true;
+    creator: typeof creatorSelect;
+    file_shares: typeof privateDocumentSharesSelect;
+  };
+}>;
+
+export type PrivateDocumentListItem = Omit<PrivateDocumentWithShares, 'file_url'>;
+
 export type privateDocumentMetadata = Prisma.filesGetPayload<{
   include: {
     documents: true;
@@ -50,7 +73,7 @@ export type GroupFile = Prisma.filesGetPayload<{
   };
 }>;
 
-export type GroupFileWithUrl = Omit<GroupFile, 'media_files'> & {
+export type GroupFileWithUrl = Omit<GroupFile, 'media_files' | 'file_url'> & {
   media_files: Omit<NonNullable<GroupFile['media_files']>, 'media_reactions'> | null;
   download_url: string | null;
   reactions: MemoryReactionSummary[];
@@ -80,4 +103,4 @@ export type GroupMemberPrivateDocument = Prisma.filesGetPayload<{
   };
 }>;
 
-export type SharedPrivateDocumentMetadata = GroupMemberPrivateDocument;
+export type SharedPrivateDocumentMetadata = Omit<GroupMemberPrivateDocument, 'file_url'>;
