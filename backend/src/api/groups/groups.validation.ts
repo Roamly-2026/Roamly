@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { SYSTEM_ROLES } from '../../constants/roles.constants';
 import { emailSchema, groupNameSchema, groupUuidSchema } from '../shared/common.validation';
+import { PRIVATE_DOCUMENT_TYPES, type PrivateDocumentType } from '../../constants/files.constants';
 
 export const createGroupSchema = z.object({
   groupName: groupNameSchema,
@@ -67,3 +68,12 @@ export const changeMemberRoleSchema = z
   );
 
 export type ChangeMemberRoleInput = z.infer<typeof changeMemberRoleSchema>;
+
+export const updateGroupRequirementsSchema = z.object({
+  rulesText: z.string().trim().max(5000, 'Rules text can be at most 5000 characters!'),
+  requiredDocumentTypes: z
+    .array(z.enum(Object.values(PRIVATE_DOCUMENT_TYPES), { message: 'Invalid document type!' }))
+    .transform((types: PrivateDocumentType[]): PrivateDocumentType[] => [...new Set(types)]),
+});
+
+export type UpdateGroupRequirementsInput = z.infer<typeof updateGroupRequirementsSchema>;

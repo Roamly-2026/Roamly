@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import type { PrivateDocumentType } from '../constants/files.constants';
 
 export type CreatedGroup = Prisma.groupsGetPayload<{
   include: {
@@ -116,3 +117,10 @@ export type userGroupProfile = Prisma.group_profilesGetPayload<{
     };
   };
 }>;
+
+export type GroupRequirements = {
+  rulesText: string;
+  requiredDocumentTypes: PrivateDocumentType[];
+  rulesVersion: number;
+  appliesToMe: boolean;
+};
