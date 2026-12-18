@@ -526,8 +526,13 @@ export const uploadGroupDocument = async (
   tags: string[] = [],
   issue_date?: string,
   expiry_date?: string,
+  is_restricted?: boolean,
 ): Promise<privateDocumentMetadata> => {
   assertPermission(context, PERMISSIONS.DOCUMENTS_CONTRIBUTE);
+
+  if (is_restricted) {
+    assertPermission(context, PERMISSIONS.DOCUMENTS_MANAGE);
+  }
 
   // uploading the document to the cloud
   const fileKey = await cloudOperations.uploadPrivateFileToCloud(
@@ -552,6 +557,7 @@ export const uploadGroupDocument = async (
         create: {
           issue_date: issue_date ? new Date(issue_date) : null,
           expiry_date: expiry_date ? new Date(expiry_date) : null,
+          is_restricted: is_restricted ?? false,
         },
       },
     },
@@ -657,6 +663,7 @@ export const updateGroupDocument = async (
   fileData?: Express.Multer.File,
   issue_date?: string,
   expiry_date?: string,
+  is_restricted?: boolean,
 ): Promise<privateDocumentMetadata> => {
   const file = await prisma.files.findUniqueOrThrow({
     where: {
@@ -682,6 +689,10 @@ export const updateGroupDocument = async (
   }
 
   assertGroupFileWriteAccess(context, file.uploaded_by, FILE_CONSTANTS.GROUP_FILE_TYPE.DOCUMENT);
+
+  if (is_restricted !== undefined) {
+    assertPermission(context, PERMISSIONS.DOCUMENTS_MANAGE);
+  }
 
   const effectiveIssueDate =
     issue_date === undefined
@@ -713,6 +724,7 @@ export const updateGroupDocument = async (
           issue_date === undefined ? undefined : issue_date === '' ? null : new Date(issue_date),
         expiry_date:
           expiry_date === undefined ? undefined : expiry_date === '' ? null : new Date(expiry_date),
+        is_restricted: is_restricted,
       },
     },
   };
@@ -990,11 +1002,20 @@ export const getGroupFiles = async (
   const groupFiles = await prisma.files.findMany(queryOptions);
   const hasNextPage = groupFiles.length > limit;
   const pageFiles = groupFiles.slice(0, limit);
+  const hasReadRestrictedPerm = context.effectivePermissions.includes(
+    PERMISSIONS.DOCUMENTS_READ_RESTRICTED,
+  );
 
   // generating presigned URLs
   const filesWithUrls = await Promise.all(
     pageFiles.map(async (file: GroupFile) => {
-      const presignedUrl = await cloudOperations.getPrivatePresignedUrl(file.file_url);
+      let finalDownloadUrl: string | null;
+      if (file.documents?.is_restricted && !hasReadRestrictedPerm) {
+        finalDownloadUrl = null;
+      } else {
+        const presignedUrl = await cloudOperations.getPrivatePresignedUrl(file.file_url);
+        finalDownloadUrl = presignedUrl;
+      }
 
       const { media_files: mediaFile, ...fileData } = file;
 
@@ -1002,7 +1023,7 @@ export const getGroupFiles = async (
         return {
           ...fileData,
           media_files: null,
-          download_url: presignedUrl,
+          download_url: finalDownloadUrl,
           reactions: [],
         };
       }
@@ -1012,7 +1033,7 @@ export const getGroupFiles = async (
       return {
         ...fileData,
         media_files: mediaData,
-        download_url: presignedUrl,
+        download_url: finalDownloadUrl,
         reactions: summarizeReactions(media_reactions, context.userId),
       };
     }),

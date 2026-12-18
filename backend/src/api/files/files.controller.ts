@@ -199,7 +199,7 @@ class FilesController extends BaseController {
     async (req: Request, res: Response): Promise<void> => {
       const context = res.locals.permissions!;
       const file = req.file;
-      const { tags, issue_date, expiry_date } = req.body;
+      const { tags, issue_date, expiry_date, is_restricted } = req.body;
 
       if (!file) {
         res.status(400).json({
@@ -216,6 +216,7 @@ class FilesController extends BaseController {
         tags,
         issue_date,
         expiry_date,
+        is_restricted,
       );
 
       res.status(201).json({
@@ -283,7 +284,7 @@ class FilesController extends BaseController {
 
       const file = req.file;
 
-      const { tags, issue_date, expiry_date } = req.body;
+      const { tags, issue_date, expiry_date, is_restricted } = req.body;
 
       const updatedGroupDocument = await fileService.updateGroupDocument(
         context,
@@ -292,6 +293,7 @@ class FilesController extends BaseController {
         file,
         issue_date,
         expiry_date,
+        is_restricted,
       );
 
       res.status(200).json({

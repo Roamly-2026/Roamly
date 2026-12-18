@@ -52,7 +52,7 @@ export type GroupFile = Prisma.filesGetPayload<{
 
 export type GroupFileWithUrl = Omit<GroupFile, 'media_files'> & {
   media_files: Omit<NonNullable<GroupFile['media_files']>, 'media_reactions'> | null;
-  download_url: string;
+  download_url: string | null;
   reactions: MemoryReactionSummary[];
 };
 
