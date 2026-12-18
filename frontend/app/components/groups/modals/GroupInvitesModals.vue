@@ -47,6 +47,7 @@ import { groupsService } from '~/services/groupsService';
 
 /* --- COMPOSABLES --- */
 const groupsStore = useGroupsStore();
+const queryCache = useQueryCache();
 
 const isJoining = computed(() => joinMutation.isLoading.value);
 
@@ -69,6 +70,8 @@ const joinErrorText = computed(() =>
 const showRequirementsAfterJoin = async (groupUuid: string) => {
   try {
     const requirements = await groupsService.getRequirements(groupUuid);
+    // fresh data replaces any cached copy from an earlier membership
+    queryCache.setQueryData(['groups', 'requirements', groupUuid], requirements);
     if (requirements.rulesText || requirements.requiredDocumentTypes.length > 0) {
       groupsStore.openRequirementsModal(groupUuid);
     }
