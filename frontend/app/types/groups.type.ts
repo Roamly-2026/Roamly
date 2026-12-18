@@ -63,3 +63,17 @@ export interface AvailableGroupRoleDto {
   name: string;
   isSystem: boolean;
 }
+
+export type PrivateDocumentTypeValue = 'ID' | 'PASSPORT' | 'DRIVING_LICENSE' | 'OTHER';
+
+export interface GroupRequirementsDto {
+  rulesText: string;
+  requiredDocumentTypes: PrivateDocumentTypeValue[];
+  rulesVersion: number;
+  appliesToMe: boolean;
+}
+
+export interface UpdateGroupRequirementsInput {
+  rulesText: string;
+  requiredDocumentTypes: PrivateDocumentTypeValue[];
+}

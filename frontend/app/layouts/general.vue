@@ -14,6 +14,7 @@
     <GroupModals />
     <GroupInvitesModals />
     <GroupMembersModals />
+    <GroupRequirementsModal />
     <ProfileModals />
     <UserProfileModal />
     <EventsModals />

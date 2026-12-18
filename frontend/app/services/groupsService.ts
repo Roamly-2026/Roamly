@@ -6,6 +6,8 @@ import type {
   GroupMembershipRole,
   GroupSummary,
   MyGroupPermissionsDto,
+  GroupRequirementsDto,
+  UpdateGroupRequirementsInput,
 } from '~/types/groups.type';
 import type {
   PaginatedGroupsResponse,
@@ -116,6 +118,26 @@ export const groupsService = {
     const api = useApi();
     const response = await api<ApiResponse<MyGroupPermissionsDto>>(
       `/groups/${groupUuid}/my-permissions`,
+    );
+    return response.data;
+  },
+
+  async getRequirements(groupUuid: string): Promise<GroupRequirementsDto> {
+    const api = useApi();
+    const response = await api<ApiResponse<GroupRequirementsDto>>(
+      `/groups/${groupUuid}/requirements`,
+    );
+    return response.data;
+  },
+
+  async updateRequirements(
+    groupUuid: string,
+    data: UpdateGroupRequirementsInput,
+  ): Promise<GroupRequirementsDto> {
+    const api = useApi();
+    const response = await api<ApiResponse<GroupRequirementsDto>>(
+      `/groups/${groupUuid}/requirements`,
+      { method: 'PUT', body: data },
     );
     return response.data;
   },
