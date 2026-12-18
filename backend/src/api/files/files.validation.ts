@@ -22,6 +22,24 @@ const parseTagsArray = (val: unknown): unknown => {
   return val;
 };
 
+const parseBoolean = (val: unknown): unknown => {
+  if (val === undefined || val === '') {
+    return undefined;
+  }
+  if (typeof val === 'boolean') {
+    return val;
+  }
+  if (typeof val === 'string') {
+    if (val.trim().toLowerCase() === 'true') {
+      return true;
+    }
+    if (val.trim().toLowerCase() === 'false') {
+      return false;
+    }
+  }
+  return val;
+};
+
 const tagsValidation = z.preprocess(
   parseTagsArray,
   z
@@ -96,6 +114,8 @@ export const sharingUpdateSchema = z.object({
   audience: z.enum(FILE_CONSTANTS.DOCUMENT_AUDIENCE),
 });
 
+export const restrictedValidation = z.preprocess(parseBoolean, z.boolean().optional());
+
 export const groupDocumentDataSchema = z
   .object({
     tags: tagsValidation,
@@ -103,6 +123,8 @@ export const groupDocumentDataSchema = z
     issue_date: z.iso.date('Invalid date format! Use ISO format (YYYY-MM-DD)').optional(),
 
     expiry_date: z.iso.date('Invalid date format! Use ISO format (YYYY-MM-DD)').optional(),
+
+    is_restricted: restrictedValidation,
   })
   .refine(
     (data: { issue_date?: string; expiry_date?: string }) => {
@@ -248,6 +270,8 @@ export const groupDocumentUpdateSchema = z
     issue_date: z.iso.date('Invalid date format! Use ISO format (YYYY-MM-DD)').optional(),
 
     expiry_date: z.iso.date('Invalid date format! Use ISO format (YYYY-MM-DD)').optional(),
+
+    is_restricted: restrictedValidation,
   })
   .refine(
     (data: { issue_date?: string; expiry_date?: string }) => {
