@@ -587,7 +587,6 @@ export const UI_TEXT = {
     ownerExempt: 'These requirements do not apply to the group owner.',
     edit: 'Edit',
     saved: 'Group rules saved!',
-    tooLong: 'Rules text can be at most 5000 characters!',
   },
   roles: {
     manageRolesTitle: 'Manage roles',

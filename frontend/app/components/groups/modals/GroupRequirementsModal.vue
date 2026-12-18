@@ -94,12 +94,12 @@
             <UCheckbox
               v-for="option in PRIVATE_DOCUMENT_TYPES"
               :key="option.value"
-              :model-value="formDocumentTypes.includes(option.value as PrivateDocumentTypeValue)"
+              :model-value="formDocumentTypes.includes(option.value as PrivateDocumentType)"
               :label="option.label"
               variant="glass"
               @update:model-value="
                 (checked: boolean | 'indeterminate') =>
-                  toggleDocumentType(option.value as PrivateDocumentTypeValue, checked === true)
+                  toggleDocumentType(option.value as PrivateDocumentType, checked === true)
               "
             />
           </div>
@@ -149,7 +149,6 @@
 <script setup lang="ts">
 import { useGroupRequirementsQuery } from '~/queries/groups.query';
 import { useUpdateGroupRequirementsMutation } from '~/queries/groups.mutation';
-import type { PrivateDocumentTypeValue } from '~/types/groups.type';
 
 const RULES_TEXT_MAX_LENGTH = 5000;
 
@@ -162,7 +161,7 @@ const { canManageGroup } = useGroupPermission(permissionGroupUuid);
 /* --- STATE --- */
 const mode = ref<'view' | 'edit'>('view');
 const formRulesText = ref('');
-const formDocumentTypes = ref<PrivateDocumentTypeValue[]>([]);
+const formDocumentTypes = ref<PrivateDocumentType[]>([]);
 
 /* --- API --- */
 const { data: requirements, isPending, error } = useGroupRequirementsQuery(groupUuid);
@@ -184,10 +183,10 @@ const isEmpty = computed(
 );
 
 /* --- HANDLERS --- */
-const getDocumentTypeLabel = (type: PrivateDocumentTypeValue) =>
+const getDocumentTypeLabel = (type: PrivateDocumentType) =>
   PRIVATE_DOCUMENT_TYPES.find((option) => option.value === type)?.label ?? type;
 
-const toggleDocumentType = (type: PrivateDocumentTypeValue, checked: boolean) => {
+const toggleDocumentType = (type: PrivateDocumentType, checked: boolean) => {
   formDocumentTypes.value = checked
     ? [...formDocumentTypes.value, type]
     : formDocumentTypes.value.filter((item) => item !== type);
