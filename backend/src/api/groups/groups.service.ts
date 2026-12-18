@@ -683,7 +683,7 @@ const groupRequirementsSelect = {
 
 // the owner is exempt from the group requirements
 const toGroupRequirements = (
-  row: { rules_text: string; required_document_types: string[]; rules_version: number },
+  row: Prisma.groupsGetPayload<{ select: typeof groupRequirementsSelect }>,
   context: PermissionContext,
 ): GroupRequirements => ({
   rulesText: row.rules_text,

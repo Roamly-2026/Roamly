@@ -120,7 +120,7 @@
           />
           <BaseButton
             v-if="canManageGroup && requirements"
-            :label="UI_TEXT.requirements.edit"
+            :label="UI_TEXT.common.edit"
             :class="TYPOGRAPHY_CONFIG.modalActionBtnOk"
             @click="startEdit"
           />

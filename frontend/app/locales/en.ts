@@ -577,7 +577,6 @@ export const UI_TEXT = {
   },
   requirements: {
     title: 'Group rules',
-    tooltip: 'Group rules',
     empty: 'This group has no rules yet.',
     rulesLabel: 'Rules',
     rulesPlaceholder: 'Describe the rules of the group...',
@@ -585,7 +584,6 @@ export const UI_TEXT = {
     noRequiredDocuments: 'No documents are required.',
     version: 'Version',
     ownerExempt: 'These requirements do not apply to the group owner.',
-    edit: 'Edit',
     saved: 'Group rules saved!',
   },
   roles: {
