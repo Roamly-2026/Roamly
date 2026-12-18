@@ -114,8 +114,8 @@ const groupsList = computed(() => groupsData.value?.items || []);
 const useUnsharedGroups = () => {
   return computed(() => {
     const allGroups = groupsList.value;
-    const sharedGroupNames = sharedWithGroups.value.map((share) => share.groups.name);
-    return allGroups.filter((group) => !sharedGroupNames.includes(group.name));
+    const sharedGroupUuids = sharedWithGroups.value.map((share) => share.groups.uuid);
+    return allGroups.filter((group) => !sharedGroupUuids.includes(group.uuid));
   });
 };
 
@@ -159,7 +159,7 @@ const handleAccess = (doc: PrivateDocumentMetadata) => {
 
 const handleView = async (doc: PrivateDocumentMetadata) => {
   try {
-    const response = await getUrlMutation.mutateAsync(doc.file_id);
+    const response = await getUrlMutation.mutateAsync({ fileId: doc.file_id, type: 'view' });
     const realUrl = response.data?.url;
     if (realUrl) {
       window.open(realUrl, '_blank');
@@ -175,7 +175,7 @@ const handleView = async (doc: PrivateDocumentMetadata) => {
 
 const handleDownload = async (doc: PrivateDocumentMetadata) => {
   try {
-    const response = await getUrlMutation.mutateAsync(doc.file_id);
+    const response = await getUrlMutation.mutateAsync({ fileId: doc.file_id, type: 'download' });
     const realUrl = response.data?.url;
     if (!realUrl) return;
 

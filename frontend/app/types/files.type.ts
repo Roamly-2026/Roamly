@@ -17,6 +17,7 @@ export interface DocumentDto {
   document_type?: string | null;
   issue_date: string | null;
   expiry_date: string | null;
+  is_restricted?: boolean;
 }
 
 export interface MediaTagDto {
@@ -41,7 +42,7 @@ export interface MediaDto {
 export interface FileDto {
   file_id: number;
   file_name: string;
-  file_url: string;
+  file_url?: string;
   file_size: number;
   mime_type: string;
   ownership_type: OwnershipType;
@@ -53,19 +54,29 @@ export interface FileDto {
   tags: string[];
 }
 
+export interface PrivateDocumentShareDto {
+  shared_at: string;
+  audience: DocumentAudience;
+  groups?: {
+    uuid: string;
+    name: string;
+  };
+}
+
 export interface PrivateDocumentMetadata extends FileDto {
   documents: DocumentDto | null;
   // Present on shared documents returned by the group endpoint.
   creator?: FileUserDto;
 
   owner?: FileUserDto;
+  file_shares?: PrivateDocumentShareDto[];
 }
 
 export interface GroupFile extends FileDto {
   documents: DocumentDto | null;
   media_files: MediaDto | null;
   creator: FileUserDto | null;
-  download_url?: string;
+  download_url?: string | null;
   reactions: MemoryReactionDto[];
 }
 

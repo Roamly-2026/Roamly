@@ -169,23 +169,55 @@
                   <BaseButton
                     icon="i-heroicons-eye"
                     variant="ghostDangerIconButton"
-                    :href="doc.download_url || doc.file_url"
-                    target="_blank"
-                    :tooltip="UI_TEXT.common.view"
+                    :href="isRestrictedLocked(doc) ? undefined : doc.download_url || undefined"
+                    :target="isRestrictedLocked(doc) ? undefined : '_blank'"
+                    :disabled="isRestrictedLocked(doc)"
+                    :tooltip="
+                      isRestrictedLocked(doc)
+                        ? UI_TEXT.documents.restrictedTooltip
+                        : UI_TEXT.common.view
+                    "
                   />
                   <BaseButton
                     icon="i-heroicons-arrow-down-tray"
                     variant="ghostBrandIconButton"
                     :class="COLOR_TOKENS.text.primaryMuted"
-                    :tooltip="UI_TEXT.common.download"
+                    :disabled="isRestrictedLocked(doc)"
+                    :tooltip="
+                      isRestrictedLocked(doc)
+                        ? UI_TEXT.documents.restrictedTooltip
+                        : UI_TEXT.common.download
+                    "
                     @click.prevent="
-                      emit('download', doc.download_url || doc.file_url, doc.file_name)
+                      !isRestrictedLocked(doc) &&
+                      emit('download', doc.download_url || undefined, doc.file_name)
                     "
                   />
                 </div>
               </div>
 
               <div :class="LAYOUT_CONFIG.documentCardMeta">
+                <div
+                  v-if="doc.documents?.is_restricted"
+                  :class="['flex items-center', SPACING_TOKENS.mb.xs]"
+                >
+                  <span
+                    :class="[
+                      'inline-flex items-center border',
+                      RADIUS_TOKENS.full,
+                      SPACING_TOKENS.px.sm,
+                      SPACING_TOKENS.py['2xs'],
+                      SPACING_TOKENS.gap.xs,
+                      TEXT_SIZES.xs,
+                      FONT_WEIGHTS.medium,
+                      'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+                    ]"
+                  >
+                    <UIcon name="i-heroicons-lock-closed" :class="SIZE_TOKENS.icon.sm" />
+                    <span>{{ UI_TEXT.documents.restrictedBadge }}</span>
+                  </span>
+                </div>
+
                 <!-- Creator with Avatar -->
                 <div :class="['flex items-center', SPACING_TOKENS.mb.xs, SPACING_TOKENS.gap.xs]">
                   <UAvatar
@@ -366,8 +398,8 @@
             <FilesListView
               v-if="viewMode === 'list'"
               :files="filteredMemberDocuments(type.value)"
-              @open="openInNewTab"
-              @download="(url, filename) => emit('download', url, filename)"
+              @open="(file) => emit('open-member', file as PrivateDocumentMetadata)"
+              @download-file="(file) => emit('download-member', file as PrivateDocumentMetadata)"
             />
 
             <div v-else :class="LAYOUT_CONFIG.documentGrid">
@@ -390,21 +422,41 @@
                     <BaseButton
                       icon="i-heroicons-eye"
                       variant="ghostDangerIconButton"
-                      :href="doc.file_url"
-                      target="_blank"
                       :tooltip="UI_TEXT.common.view"
+                      @click.prevent="emit('open-member', doc)"
                     />
                     <BaseButton
                       icon="i-heroicons-arrow-down-tray"
                       variant="ghostBrandIconButton"
                       :class="COLOR_TOKENS.text.primaryMuted"
                       :tooltip="UI_TEXT.common.download"
-                      @click.prevent="emit('download', doc.file_url, doc.file_name)"
+                      @click.prevent="emit('download-member', doc)"
                     />
                   </div>
                 </div>
 
                 <div :class="LAYOUT_CONFIG.documentCardMeta">
+                  <div
+                    v-if="isReviewersOnly(doc)"
+                    :class="['flex items-center', SPACING_TOKENS.mb.xs]"
+                  >
+                    <span
+                      :class="[
+                        'inline-flex items-center border',
+                        RADIUS_TOKENS.full,
+                        SPACING_TOKENS.px.sm,
+                        SPACING_TOKENS.py['2xs'],
+                        SPACING_TOKENS.gap.xs,
+                        TEXT_SIZES.xs,
+                        FONT_WEIGHTS.medium,
+                        'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+                      ]"
+                    >
+                      <UIcon name="i-heroicons-shield-check" :class="SIZE_TOKENS.icon.sm" />
+                      <span>{{ UI_TEXT.documents.reviewersOnlyBadge }}</span>
+                    </span>
+                  </div>
+
                   <div :class="['flex items-center', SPACING_TOKENS.mb.xs, SPACING_TOKENS.gap.xs]">
                     <UAvatar
                       :src="getMemberDocUser(doc)?.profile_image_url || undefined"
@@ -527,6 +579,8 @@ const emit = defineEmits<{
   'delete-group': [];
   'leave-group': [];
   download: [url: string | undefined, filename: string];
+  'open-member': [doc: PrivateDocumentMetadata];
+  'download-member': [doc: PrivateDocumentMetadata];
 }>();
 
 const isGroupDropdownOpen = ref(false);
@@ -597,11 +651,18 @@ const getMemberDocUser = (doc: PrivateDocumentMetadata): FileUserDto | null => {
   return doc.creator || doc.owner || null;
 };
 
+const isRestrictedLocked = (doc: GroupFile): boolean =>
+  Boolean(doc.documents?.is_restricted) && !doc.download_url;
+
+const isReviewersOnly = (doc: PrivateDocumentMetadata): boolean =>
+  Boolean(doc.file_shares?.some((share) => share.audience === 'DOCUMENT_REVIEWERS'));
+
 const viewMode = useLocalStorage<ViewMode>('roamly_documents_view_mode', 'grid');
 
 // the list rows only emit open, the documents are opened in a new tab like in the grid view
 const openInNewTab = (file: GroupFile | PrivateDocumentMetadata) => {
-  const url = 'download_url' in file && file.download_url ? file.download_url : file.file_url;
+  const url = 'download_url' in file ? file.download_url : undefined;
+  if (!url) return;
   window.open(url, '_blank', 'noopener');
 };
 </script>

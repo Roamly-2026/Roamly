@@ -15,7 +15,12 @@ export const useGetPrivateDocumentUrlMutation = (options?: MutationOptions) => {
   const toast = useToast();
 
   return useMutation({
-    mutation: (fileId: number) => filesService.getPrivateDocumentUrl(fileId),
+    mutation: (params: number | { fileId: number; type?: 'view' | 'download' }) => {
+      if (typeof params === 'number') {
+        return filesService.getPrivateDocumentUrl(params);
+      }
+      return filesService.getPrivateDocumentUrl(params.fileId, params.type);
+    },
     onSuccess: () => {
       // no toast, it just starts the downloading
       options?.onSuccess?.();
@@ -204,6 +209,7 @@ export const useShareDocumentMutation = (options?: MutationOptions) => {
       });
       queryCache.invalidateQueries({ key: ['group-files'] });
       queryCache.invalidateQueries({ key: ['document-shares'] });
+      queryCache.invalidateQueries({ key: ['private-documents'] });
       queryCache.invalidateQueries({ key: ['group-member-documents', groupUuid] });
       options?.onSuccess?.();
     },
@@ -234,6 +240,7 @@ export const useDeleteSharingMutation = (options?: MutationOptions) => {
         class: 'toast-success',
       });
       queryCache.invalidateQueries({ key: ['document-shares'] });
+      queryCache.invalidateQueries({ key: ['private-documents'] });
       queryCache.invalidateQueries({ key: ['group-member-documents', groupUuid] });
       options?.onSuccess?.();
     },
@@ -329,6 +336,7 @@ export const useUpdateSharingMutation = (options?: MutationOptions) => {
       });
       queryCache.invalidateQueries({ key: ['group-files'] });
       queryCache.invalidateQueries({ key: ['document-shares'] });
+      queryCache.invalidateQueries({ key: ['private-documents'] });
       queryCache.invalidateQueries({ key: ['group-member-documents', groupUuid] });
       options?.onSuccess?.();
     },

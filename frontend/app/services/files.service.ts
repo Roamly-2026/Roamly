@@ -21,11 +21,13 @@ export const filesService = {
 
   getPrivateDocumentUrl(
     fileId: number,
+    type?: 'view' | 'download',
   ): Promise<
     ApiResponse<{ url: string; file_name: string; mime_type: string; created_at: string }>
   > {
     const api = useApi();
-    return api(`/files/documents/${fileId}`);
+    const qs = type ? `?type=${type}` : '';
+    return api(`/files/documents/${fileId}${qs}`);
   },
 
   deletePrivateDocument(fileId: number): Promise<ApiResponse<null>> {

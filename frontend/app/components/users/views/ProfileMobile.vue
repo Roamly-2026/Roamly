@@ -249,6 +249,24 @@
               </div>
 
               <div :class="LAYOUT_CONFIG.documentCardMeta">
+                <div :class="['flex items-center justify-between', SPACING_TOKENS.mb.xs]">
+                  <span
+                    :class="[
+                      'inline-flex items-center border',
+                      RADIUS_TOKENS.full,
+                      SPACING_TOKENS.px.sm,
+                      SPACING_TOKENS.py['2xs'],
+                      SPACING_TOKENS.gap.xs,
+                      TEXT_SIZES.xs,
+                      FONT_WEIGHTS.medium,
+                      'bg-slate-500/15 text-slate-700 dark:text-slate-200 border-slate-500/30',
+                    ]"
+                  >
+                    <UIcon name="i-heroicons-lock-closed" :class="SIZE_TOKENS.icon.sm" />
+                    <span>{{ UI_TEXT.profile.privateBadge }}</span>
+                  </span>
+                </div>
+
                 <p>
                   {{ ' ' + UI_TEXT.common.uploadedAt + ' '
                   }}<span :class="TYPOGRAPHY_CONFIG.metaHighlight">
@@ -302,6 +320,61 @@
                     }}
                   </span>
                 </p>
+
+                <div :class="LAYOUT_CONFIG.divider"></div>
+
+                <div :class="['flex flex-col', SPACING_TOKENS.gap.xs]">
+                  <span :class="TYPOGRAPHY_CONFIG.captionMuted">{{
+                    UI_TEXT.profile.sharedWith
+                  }}</span>
+                  <div
+                    v-if="doc.file_shares && doc.file_shares.length > 0"
+                    :class="['flex flex-wrap', SPACING_TOKENS.gap.xs]"
+                  >
+                    <UTooltip
+                      v-for="share in doc.file_shares"
+                      :key="share.groups?.uuid ?? share.shared_at"
+                      :text="
+                        share.audience === 'DOCUMENT_REVIEWERS'
+                          ? UI_TEXT.documents.audienceReviewers
+                          : UI_TEXT.documents.audienceMembers
+                      "
+                    >
+                      <button
+                        type="button"
+                        :class="[
+                          'inline-flex items-center border cursor-pointer',
+                          RADIUS_TOKENS.full,
+                          SPACING_TOKENS.px.sm,
+                          SPACING_TOKENS.py['2xs'],
+                          SPACING_TOKENS.gap.xs,
+                          TEXT_SIZES.xs,
+                          FONT_WEIGHTS.medium,
+                          INTERACTION_TOKENS.base,
+                          share.audience === 'DOCUMENT_REVIEWERS'
+                            ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
+                            : 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/30 hover:bg-blue-500/25',
+                        ]"
+                        @click="emit('access', doc)"
+                      >
+                        <UIcon
+                          :name="
+                            share.audience === 'DOCUMENT_REVIEWERS'
+                              ? 'i-heroicons-shield-check'
+                              : 'i-heroicons-user-group'
+                          "
+                          :class="SIZE_TOKENS.icon.sm"
+                        />
+                        <span class="truncate max-w-32">{{
+                          share.groups?.name ?? UI_TEXT.common.unknown
+                        }}</span>
+                      </button>
+                    </UTooltip>
+                  </div>
+                  <span v-else :class="TYPOGRAPHY_CONFIG.captionMuted">
+                    {{ UI_TEXT.profile.notShared }}
+                  </span>
+                </div>
               </div>
             </BaseCard>
           </div>

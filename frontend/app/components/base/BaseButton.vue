@@ -1,7 +1,14 @@
 <!-- frontend/app/components/base/BaseButton.vue -->
 <template>
   <UTooltip :text="tooltip" :disabled="!tooltip || !canHover">
-    <UButton v-bind="$attrs" :variant="variant" :aria-label="ariaLabel">
+    <span v-if="isDisabled && tooltip" class="inline-flex">
+      <UButton v-bind="$attrs" :variant="variant" :aria-label="ariaLabel">
+        <template v-for="(_, slotName) in $slots" #[slotName]="slotProps">
+          <slot :name="slotName" v-bind="slotProps ?? {}" />
+        </template>
+      </UButton>
+    </span>
+    <UButton v-else v-bind="$attrs" :variant="variant" :aria-label="ariaLabel">
       <template v-for="(_, slotName) in $slots" #[slotName]="slotProps">
         <slot :name="slotName" v-bind="slotProps ?? {}" />
       </template>
@@ -29,6 +36,10 @@ const props = withDefaults(
 const attrs = useAttrs();
 const slots = useSlots();
 const canHover = useCanHover();
+
+const isDisabled = computed(
+  () => attrs.disabled !== undefined && attrs.disabled !== false && attrs.disabled !== 'false',
+);
 
 // Icon-only buttons get their tooltip text as accessible name (tooltips don't show on touch)
 const ariaLabel = computed(() => {
