@@ -214,13 +214,14 @@ export const useUpdateGroupRequirementsMutation = (
   return useMutation({
     mutation: (data: UpdateGroupRequirementsInput) =>
       groupsService.updateRequirements(unref(groupUuid)!, data),
-    onSuccess: () => {
+    onSuccess: (requirements) => {
       toast.add({
         title: UI_TEXT.common.success,
         description: UI_TEXT.requirements.saved,
         class: 'toast-success',
       });
-      queryCache.invalidateQueries({ key: ['groups', 'requirements', unref(groupUuid) ?? ''] });
+      // the PUT response is the new state, so the modal never shows the old content
+      queryCache.setQueryData(['groups', 'requirements', unref(groupUuid) ?? ''], requirements);
       options?.onSuccess?.();
     },
     onError: (error) => {
