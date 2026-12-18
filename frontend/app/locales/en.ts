@@ -577,6 +577,7 @@ export const UI_TEXT = {
   },
   requirements: {
     title: 'Group rules',
+    tooltip: 'Group rules',
     empty: 'This group has no rules yet.',
     rulesLabel: 'Rules',
     rulesPlaceholder: 'Describe the rules of the group...',

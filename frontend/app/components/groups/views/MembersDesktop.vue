@@ -57,7 +57,7 @@
           <BaseButton
             icon="i-heroicons-document-text"
             variant="glassIconButton"
-            :tooltip="UI_TEXT.requirements.title"
+            :tooltip="UI_TEXT.requirements.tooltip"
             @click="groupsStore.openRequirementsModal(groupUuid)"
           />
           <BaseButton
