@@ -75,3 +75,8 @@ export type UpdateGroupRequirementsInput = Pick<
   GroupRequirementsDto,
   'rulesText' | 'requiredDocumentTypes'
 >;
+
+export interface GroupTermsDto extends GroupRequirementsDto {
+  hasAcceptedLatest: boolean;
+  missingDocumentTypes: PrivateDocumentType[];
+}

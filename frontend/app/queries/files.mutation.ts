@@ -72,6 +72,7 @@ export const useDeletePrivateDocumentMutation = (options?: MutationOptions) => {
         class: 'toast-success',
       });
       queryCache.invalidateQueries({ key: ['private-documents'] });
+      queryCache.invalidateQueries({ key: ['groups', 'terms'] });
       options?.onSuccess?.();
     },
     onError: (error) => {
@@ -205,6 +206,7 @@ export const useShareDocumentMutation = (options?: MutationOptions) => {
       queryCache.invalidateQueries({ key: ['group-files'] });
       queryCache.invalidateQueries({ key: ['document-shares'] });
       queryCache.invalidateQueries({ key: ['group-member-documents', groupUuid] });
+      queryCache.invalidateQueries({ key: ['groups', 'terms'] });
       options?.onSuccess?.();
     },
     onError: (error) => {
@@ -235,6 +237,7 @@ export const useDeleteSharingMutation = (options?: MutationOptions) => {
       });
       queryCache.invalidateQueries({ key: ['document-shares'] });
       queryCache.invalidateQueries({ key: ['group-member-documents', groupUuid] });
+      queryCache.invalidateQueries({ key: ['groups', 'terms'] });
       options?.onSuccess?.();
     },
     onError: (error) => {

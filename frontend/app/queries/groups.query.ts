@@ -75,3 +75,15 @@ export const useGroupRequirementsQuery = (groupUuid: Ref<string | null> | string
     gcTime: 1000 * 60 * 10,
   });
 };
+
+export const useGroupTermsQuery = (groupUuid: Ref<string | null | undefined> | string) => {
+  const { isAuthenticated } = useAuth();
+  return useQuery({
+    key: () => ['groups', 'terms', unref(groupUuid) ?? ''] as const,
+    query: () => groupsService.getTerms(unref(groupUuid)!),
+    enabled: () => isAuthenticated.value && !!unref(groupUuid),
+    // shorter than the others, so rule changes by the owner show up soon
+    staleTime: 1000 * 60,
+    gcTime: 1000 * 60 * 10,
+  });
+};

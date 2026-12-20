@@ -222,6 +222,7 @@ export const useUpdateGroupRequirementsMutation = (
       });
       // the PUT response is the new state, so the modal never shows the old content
       queryCache.setQueryData(['groups', 'requirements', unref(groupUuid) ?? ''], requirements);
+      queryCache.invalidateQueries({ key: ['groups', 'terms', unref(groupUuid) ?? ''] });
       options?.onSuccess?.();
     },
     onError: (error) => {
@@ -230,6 +231,33 @@ export const useUpdateGroupRequirementsMutation = (
         description: getErrorMessage(error),
         class: 'toast-error',
       });
+      options?.onError?.(error);
+    },
+  });
+};
+
+export const useAcceptGroupTermsMutation = (
+  groupUuid: Ref<string | null | undefined>,
+  options?: MutationOptions,
+) => {
+  const queryCache = useQueryCache();
+  const toast = useToast();
+
+  return useMutation({
+    mutation: (rulesVersion: number) => groupsService.acceptTerms(unref(groupUuid)!, rulesVersion),
+    onSuccess: (terms) => {
+      // the response is the new state, so the modal closes without a refetch
+      queryCache.setQueryData(['groups', 'terms', unref(groupUuid) ?? ''], terms);
+      options?.onSuccess?.();
+    },
+    onError: (error) => {
+      toast.add({
+        title: UI_TEXT.common.error,
+        description: getErrorMessage(error),
+        class: 'toast-error',
+      });
+      // a 409 means the rules changed in the meantime, so load the new version
+      queryCache.invalidateQueries({ key: ['groups', 'terms', unref(groupUuid) ?? ''] });
       options?.onError?.(error);
     },
   });
