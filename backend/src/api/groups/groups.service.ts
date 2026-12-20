@@ -712,14 +712,24 @@ export const updateGroupRequirements = async (
 ): Promise<GroupRequirements> => {
   assertPermission(context, PERMISSIONS.GROUP_MANAGE);
 
-  const group = await prisma.groups.update({
-    where: { group_id: context.groupId },
-    data: {
-      rules_text: data.rulesText,
-      required_document_types: data.requiredDocumentTypes,
-      rules_version: { increment: 1 },
-    },
-    select: groupRequirementsSelect,
+  const group = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const updatedGroup = await tx.groups.update({
+      where: { group_id: context.groupId },
+      data: {
+        rules_text: data.rulesText,
+        required_document_types: data.requiredDocumentTypes,
+        rules_version: { increment: 1 },
+      },
+      select: groupRequirementsSelect,
+    });
+
+    // whoever saves the rules has seen them, so they don't have to accept them again
+    await tx.group_profiles.update({
+      where: { user_id_group_id: { user_id: context.userId, group_id: context.groupId } },
+      data: { accepted_rules_version: updatedGroup.rules_version },
+    });
+
+    return updatedGroup;
   });
 
   return toGroupRequirements(group, context);
