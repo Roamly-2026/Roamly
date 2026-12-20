@@ -77,6 +77,21 @@ router.put(
 );
 
 router.get(
+  '/:groupUuid/terms',
+  validateData(zodSchemas.groupUuidValidationSchema, 'params'),
+  requireGroupAccess,
+  groupsController.getGroupTerms,
+);
+
+router.post(
+  '/:groupUuid/terms/accept',
+  validateData(zodSchemas.groupUuidValidationSchema, 'params'),
+  validateData(zodSchemas.acceptGroupTermsSchema, 'body'),
+  requireGroupAccess,
+  groupsController.acceptGroupTerms,
+);
+
+router.get(
   '/:groupUuid/members',
   validateData(zodSchemas.groupUuidValidationSchema, 'params'),
   requireGroupAccess,
