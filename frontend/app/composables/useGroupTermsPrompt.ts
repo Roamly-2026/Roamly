@@ -17,18 +17,19 @@ export const useGroupTermsPrompt = (groupUuid: Ref<string | null>) => {
       const uuid = groupUuid.value;
       if (!current || current.hasAcceptedLatest || !uuid) return;
 
-      const key = `${uuid}:${current.rulesVersion}`;
-      if (promptedKeys.has(key) || groupsStore.isRequirementsModalOpen) return;
-      promptedKeys.add(key);
-
-      // the terms already carry the latest rules, so the modal shows the version being accepted
+      // the terms already carry the latest rules, so the modal always shows the version to accept
       queryCache.setQueryData(['groups', 'requirements', uuid], {
         rulesText: current.rulesText,
         requiredDocumentTypes: current.requiredDocumentTypes,
         rulesVersion: current.rulesVersion,
         appliesToMe: current.appliesToMe,
       });
-      groupsStore.openRequirementsModal(uuid);
+
+      const key = `${uuid}:${current.rulesVersion}`;
+      if (promptedKeys.has(key)) return;
+      promptedKeys.add(key);
+
+      if (!groupsStore.isRequirementsModalOpen) groupsStore.openRequirementsModal(uuid);
     },
     { immediate: true },
   );
