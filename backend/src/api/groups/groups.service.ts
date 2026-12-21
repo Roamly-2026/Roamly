@@ -351,6 +351,8 @@ export const joinAGroupByUuidIfUserIsInvited = async (
         group_id: group.group_id,
         system_role: invitation.system_role,
         custom_role_id: invitation.custom_role_id,
+        // the rules are shown right after joining, so the current version counts as seen
+        accepted_rules_version: group.rules_version,
       },
       include: {
         custom_role: true,
