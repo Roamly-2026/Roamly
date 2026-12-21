@@ -4,6 +4,7 @@
     <GeneralHeader />
 
     <main :class="appConfig.layout.mainDefault">
+      <GroupTermsNotice v-if="routeGroupUuid" :group-uuid="routeGroupUuid" />
       <slot />
     </main>
 
@@ -28,6 +29,13 @@ const { preferences } = useTheme();
 
 const route = useRoute();
 const appConfig = useAppConfig();
+
+// only the /groups/[uuid]/... pages are inside one group
+const routeGroupUuid = computed(() =>
+  typeof route.params.uuid === 'string' ? route.params.uuid : null,
+);
+
+useGroupTermsPrompt(routeGroupUuid);
 
 // The name of the current page
 const pageName = computed(() => {

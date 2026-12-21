@@ -587,6 +587,13 @@ export const UI_TEXT = {
     ownerExempt: 'These requirements do not apply to the group owner.',
     saved: 'Group rules saved!',
   },
+  terms: {
+    missingDocuments: 'This group requires documents you have not shared with it yet:',
+    viewRules: 'View rules',
+    goToDocuments: 'My documents',
+    changedDescription: 'The rules of this group have changed since you last read them.',
+    accept: 'I have read it',
+  },
   roles: {
     manageRolesTitle: 'Manage roles',
     viewRolesTitle: 'Group roles',

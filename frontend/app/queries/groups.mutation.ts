@@ -258,6 +258,7 @@ export const useAcceptGroupTermsMutation = (
       });
       // a 409 means the rules changed in the meantime, so load the new version
       queryCache.invalidateQueries({ key: ['groups', 'terms', unref(groupUuid) ?? ''] });
+      queryCache.invalidateQueries({ key: ['groups', 'requirements', unref(groupUuid) ?? ''] });
       options?.onError?.(error);
     },
   });
