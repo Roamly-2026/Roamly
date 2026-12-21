@@ -17,6 +17,9 @@
 
       <!-- VIEW MODE -->
       <div v-else-if="mode === 'view' && requirements" :class="LAYOUT_CONFIG.modalScrollBody">
+        <p v-if="needsAcceptance" :class="TYPOGRAPHY_CONFIG.modalText">
+          {{ UI_TEXT.terms.changedDescription }}
+        </p>
         <p v-if="isEmpty" :class="TYPOGRAPHY_CONFIG.emptyStateText">
           {{ UI_TEXT.requirements.empty }}
         </p>
@@ -124,6 +127,13 @@
             :class="TYPOGRAPHY_CONFIG.modalActionBtnOk"
             @click="startEdit"
           />
+          <BaseButton
+            v-if="needsAcceptance"
+            :label="UI_TEXT.terms.accept"
+            :class="TYPOGRAPHY_CONFIG.modalActionBtnOk"
+            :loading="isAccepting"
+            @click="handleAccept"
+          />
         </template>
         <template v-else>
           <BaseButton
@@ -147,8 +157,11 @@
 </template>
 
 <script setup lang="ts">
-import { useGroupRequirementsQuery } from '~/queries/groups.query';
-import { useUpdateGroupRequirementsMutation } from '~/queries/groups.mutation';
+import { useGroupRequirementsQuery, useGroupTermsQuery } from '~/queries/groups.query';
+import {
+  useAcceptGroupTermsMutation,
+  useUpdateGroupRequirementsMutation,
+} from '~/queries/groups.mutation';
 
 const RULES_TEXT_MAX_LENGTH = 5000;
 
@@ -172,6 +185,11 @@ const updateMutation = useUpdateGroupRequirementsMutation(groupUuid, {
   },
 });
 
+const { data: terms } = useGroupTermsQuery(groupUuid);
+const acceptMutation = useAcceptGroupTermsMutation(groupUuid, {
+  onSuccess: () => groupsStore.closeRequirementsModal(),
+});
+
 /* --- COMPUTED --- */
 const isSaving = computed(() => updateMutation.isLoading.value);
 const saveErrorText = computed(() =>
@@ -181,6 +199,15 @@ const isEmpty = computed(
   () =>
     !requirements.value?.rulesText && (requirements.value?.requiredDocumentTypes.length ?? 0) === 0,
 );
+
+// only offered for the version on screen, so nobody accepts rules they have not seen
+const needsAcceptance = computed(
+  () =>
+    !!terms.value &&
+    !terms.value.hasAcceptedLatest &&
+    terms.value.rulesVersion === requirements.value?.rulesVersion,
+);
+const isAccepting = computed(() => acceptMutation.isLoading.value);
 
 /* --- HANDLERS --- */
 const getDocumentTypeLabel = (type: PrivateDocumentType) =>
@@ -207,8 +234,12 @@ const handleSave = () => {
   });
 };
 
+const handleAccept = () => {
+  if (requirements.value) acceptMutation.mutate(requirements.value.rulesVersion);
+};
+
 const close = () => {
-  if (isSaving.value) return;
+  if (isSaving.value || isAccepting.value) return;
   groupsStore.closeRequirementsModal();
 };
 

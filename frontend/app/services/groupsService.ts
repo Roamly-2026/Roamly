@@ -8,6 +8,7 @@ import type {
   MyGroupPermissionsDto,
   GroupRequirementsDto,
   UpdateGroupRequirementsInput,
+  GroupTermsDto,
 } from '~/types/groups.type';
 import type {
   PaginatedGroupsResponse,
@@ -139,6 +140,21 @@ export const groupsService = {
       `/groups/${groupUuid}/requirements`,
       { method: 'PUT', body: data },
     );
+    return response.data;
+  },
+
+  async getTerms(groupUuid: string): Promise<GroupTermsDto> {
+    const api = useApi();
+    const response = await api<ApiResponse<GroupTermsDto>>(`/groups/${groupUuid}/terms`);
+    return response.data;
+  },
+
+  async acceptTerms(groupUuid: string, rulesVersion: number): Promise<GroupTermsDto> {
+    const api = useApi();
+    const response = await api<ApiResponse<GroupTermsDto>>(`/groups/${groupUuid}/terms/accept`, {
+      method: 'POST',
+      body: { rulesVersion },
+    });
     return response.data;
   },
 

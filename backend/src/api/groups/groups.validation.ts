@@ -77,3 +77,12 @@ export const updateGroupRequirementsSchema = z.object({
 });
 
 export type UpdateGroupRequirementsInput = z.infer<typeof updateGroupRequirementsSchema>;
+
+export const acceptGroupTermsSchema = z.object({
+  rulesVersion: z
+    .number({ message: 'rulesVersion must be a number!' })
+    .int('rulesVersion must be an integer!')
+    .min(1, 'rulesVersion must be greater than or equal to 1!'),
+});
+
+export type AcceptGroupTermsInput = z.infer<typeof acceptGroupTermsSchema>;

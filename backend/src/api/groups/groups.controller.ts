@@ -180,6 +180,30 @@ class GroupsController extends BaseController {
     },
   );
 
+  public getGroupTerms = this.handleAsync(async (_req: Request, res: Response): Promise<void> => {
+    const context = res.locals.permissions!;
+
+    const terms = await groupsService.getGroupTerms(context);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Group terms:',
+      data: terms,
+    });
+  });
+
+  public acceptGroupTerms = this.handleAsync(async (req: Request, res: Response): Promise<void> => {
+    const context = res.locals.permissions!;
+
+    const terms = await groupsService.acceptGroupTerms(context, req.body);
+
+    res.status(200).json({
+      status: 'success',
+      message: 'Group terms accepted successfully!',
+      data: terms,
+    });
+  });
+
   public removeUserFromGroup = this.handleAsync(
     async (req: Request, res: Response): Promise<void> => {
       const context = res.locals.permissions!;

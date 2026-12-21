@@ -124,3 +124,8 @@ export type GroupRequirements = {
   rulesVersion: number;
   appliesToMe: boolean;
 };
+
+export type GroupTerms = GroupRequirements & {
+  hasAcceptedLatest: boolean;
+  missingDocumentTypes: PrivateDocumentType[];
+};

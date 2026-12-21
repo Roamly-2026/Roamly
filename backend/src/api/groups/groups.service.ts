@@ -8,6 +8,7 @@ import {
   PaginatedInvites,
   CreatedGroup,
   GroupRequirements,
+  GroupTerms,
 } from '../../types/group.types';
 import {
   BadRequestError,
@@ -31,9 +32,11 @@ import {
   changeMemberRoleSchema,
   inviteUsersToYourGroupBodySchema,
   UpdateGroupRequirementsInput,
+  AcceptGroupTermsInput,
 } from './groups.validation';
 import { resolvePermissions } from '../../utils/permissions.utils';
 import { permissionListSchema } from '../shared/permission.validation';
+import { OWNERSHIP, PrivateDocumentType } from '../../constants/files.constants';
 
 export interface GroupMemberWithPermissions {
   users: {
@@ -348,6 +351,8 @@ export const joinAGroupByUuidIfUserIsInvited = async (
         group_id: group.group_id,
         system_role: invitation.system_role,
         custom_role_id: invitation.custom_role_id,
+        // the rules are shown right after joining, so the current version counts as seen
+        accepted_rules_version: group.rules_version,
       },
       include: {
         custom_role: true,
@@ -709,17 +714,112 @@ export const updateGroupRequirements = async (
 ): Promise<GroupRequirements> => {
   assertPermission(context, PERMISSIONS.GROUP_MANAGE);
 
-  const group = await prisma.groups.update({
-    where: { group_id: context.groupId },
-    data: {
-      rules_text: data.rulesText,
-      required_document_types: data.requiredDocumentTypes,
-      rules_version: { increment: 1 },
-    },
-    select: groupRequirementsSelect,
+  const group = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const updatedGroup = await tx.groups.update({
+      where: { group_id: context.groupId },
+      data: {
+        rules_text: data.rulesText,
+        required_document_types: data.requiredDocumentTypes,
+        rules_version: { increment: 1 },
+      },
+      select: groupRequirementsSelect,
+    });
+
+    // whoever saves the rules has seen them, so they don't have to accept them again
+    await tx.group_profiles.update({
+      where: { user_id_group_id: { user_id: context.userId, group_id: context.groupId } },
+      data: { accepted_rules_version: updatedGroup.rules_version },
+    });
+
+    return updatedGroup;
   });
 
   return toGroupRequirements(group, context);
+};
+
+// a document is still valid on its expiry date, so compare with the start of today (UTC, like @db.Date)
+const startOfTodayUtc = (): Date => new Date(new Date().toISOString().slice(0, 10));
+
+// a required type is fulfilled by a non-expired private document of that type shared with the group (any audience)
+const getMissingDocumentTypes = async (
+  context: PermissionContext,
+  requiredTypes: PrivateDocumentType[],
+): Promise<PrivateDocumentType[]> => {
+  if (requiredTypes.length === 0) {
+    return [];
+  }
+
+  const validDocuments = await prisma.documents.findMany({
+    where: {
+      document_type: { in: requiredTypes },
+      OR: [{ expiry_date: null }, { expiry_date: { gte: startOfTodayUtc() } }],
+      files: {
+        user_id: context.userId,
+        ownership_type: OWNERSHIP.PRIVATE,
+        file_shares: { some: { group_id: context.groupId } },
+      },
+    },
+    select: { document_type: true },
+    distinct: ['document_type'],
+  });
+
+  const fulfilledTypes = new Set(
+    validDocuments.map(
+      (document: { document_type: string | null }): string | null => document.document_type,
+    ),
+  );
+
+  return requiredTypes.filter((type: PrivateDocumentType): boolean => !fulfilledTypes.has(type));
+};
+
+export const getGroupTerms = async (context: PermissionContext): Promise<GroupTerms> => {
+  const [group, profile] = await Promise.all([
+    prisma.groups.findUniqueOrThrow({
+      where: { group_id: context.groupId },
+      select: groupRequirementsSelect,
+    }),
+    prisma.group_profiles.findUniqueOrThrow({
+      where: { user_id_group_id: { user_id: context.userId, group_id: context.groupId } },
+      select: { accepted_rules_version: true },
+    }),
+  ]);
+
+  const requirements = toGroupRequirements(group, context);
+
+  // the owner sets the rules, so nothing is pending for them
+  if (!requirements.appliesToMe) {
+    return { ...requirements, hasAcceptedLatest: true, missingDocumentTypes: [] };
+  }
+
+  return {
+    ...requirements,
+    hasAcceptedLatest: profile.accepted_rules_version >= group.rules_version,
+    missingDocumentTypes: await getMissingDocumentTypes(
+      context,
+      requirements.requiredDocumentTypes,
+    ),
+  };
+};
+
+export const acceptGroupTerms = async (
+  context: PermissionContext,
+  data: AcceptGroupTermsInput,
+): Promise<GroupTerms> => {
+  // only the version the user has seen can be accepted, a newer one has to be reviewed first
+  const { count } = await prisma.group_profiles.updateMany({
+    where: {
+      user_id: context.userId,
+      group_id: context.groupId,
+      groups: { rules_version: data.rulesVersion },
+    },
+    data: { accepted_rules_version: data.rulesVersion },
+  });
+
+  if (count === 0) {
+    throw new ConflictError('The group rules have changed, please review them again!');
+  }
+
+  return getGroupTerms(context);
 };
 
 export const removeUserFromGroup = async (

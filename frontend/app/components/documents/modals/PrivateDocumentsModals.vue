@@ -339,6 +339,7 @@ const handleUpdate = async (event: FormSubmitEvent<UpdateFormState>) => {
 
     await filesService.replacePrivateDocument(fileToUpdate.value.fileId, formData);
     queryCache.invalidateQueries({ key: ['private-documents'] });
+    queryCache.invalidateQueries({ key: ['groups', 'terms'] });
 
     toast.add({
       title: UI_TEXT.common.success,

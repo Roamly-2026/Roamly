@@ -1,4 +1,8 @@
 // frontend/app/utils/files.util.ts
+import { PRIVATE_DOCUMENT_TYPES } from '~/utils/constants/files.constants';
+
+export const getPrivateDocumentTypeLabel = (type: string): string =>
+  PRIVATE_DOCUMENT_TYPES.find((option) => option.value === type)?.label ?? type;
 
 export const formatFileSize = (bytes?: number | null): string => {
   if (!bytes || bytes <= 0) return '0 B';
